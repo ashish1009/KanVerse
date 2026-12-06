@@ -26,6 +26,8 @@
 		A10000110000000000000001 /* MetalSwapchain.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000120000000000000001 /* MetalSwapchain.hpp */; };
 		A10000120000000000000001 /* MetalSwapchain.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000130000000000000001 /* MetalSwapchain.mm */; };
 		A10000130000000000000001 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000140000000000000001 /* QuartzCore.framework */; };
+		A10000140000000000000001 /* MetalRenderer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000150000000000000001 /* MetalRenderer.hpp */; };
+		A10000150000000000000001 /* MetalRenderer.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000160000000000000001 /* MetalRenderer.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -49,6 +51,8 @@
 		A20000120000000000000001 /* MetalSwapchain.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalSwapchain.hpp; sourceTree = "<group>"; };
 		A20000130000000000000001 /* MetalSwapchain.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalSwapchain.mm; sourceTree = "<group>"; };
 		A20000140000000000000001 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		A20000150000000000000001 /* MetalRenderer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalRenderer.hpp; sourceTree = "<group>"; };
+		A20000160000000000000001 /* MetalRenderer.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalRenderer.mm; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -114,6 +118,7 @@
 			children = (
 				A200000F0000000000000001 /* MetalDevice.hpp */,
 				A20000120000000000000001 /* MetalSwapchain.hpp */,
+				A20000150000000000000001 /* MetalRenderer.hpp */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -178,6 +183,7 @@
 			children = (
 				A20000100000000000000001 /* MetalDevice.mm */,
 				A20000130000000000000001 /* MetalSwapchain.mm */,
+				A20000160000000000000001 /* MetalRenderer.mm */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -240,6 +246,7 @@
 				A100000B0000000000000001 /* PoolAllocator.hpp in Headers */,
 				A100000E0000000000000001 /* MetalDevice.hpp in Headers */,
 				A10000110000000000000001 /* MetalSwapchain.hpp in Headers */,
+				A10000140000000000000001 /* MetalRenderer.hpp in Headers */,
 				A10000020000000000000001 /* Window.hpp in Headers */,
 				A10000030000000000000001 /* MacWindow.hpp in Headers */,
 			);
@@ -312,6 +319,7 @@
 				A100000D0000000000000001 /* PoolAllocator.cpp in Sources */,
 				A100000F0000000000000001 /* MetalDevice.mm in Sources */,
 				A10000120000000000000001 /* MetalSwapchain.mm in Sources */,
+				A10000150000000000000001 /* MetalRenderer.mm in Sources */,
 				A10000050000000000000001 /* MacWindow.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

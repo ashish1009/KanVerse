@@ -200,7 +200,18 @@
 				EXECUTABLE_NAME = KanVerse_Kreator;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/../KanVerse_Core/Include";
 				LIBRARY_SEARCH_PATHS = "$(BUILT_PRODUCTS_DIR)";
-				OTHER_LDFLAGS = "-lKanVerse_Core -framework Cocoa -framework AppKit";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lKanVerse_Core",
+					"-framework",
+					"Cocoa",
+					"-framework",
+					"AppKit",
+					"-framework",
+					"Metal",
+					"-framework",
+					"QuartzCore",
+				);
 				PRODUCT_NAME = KanVerse_Kreator;
 			};
 			name = Debug;
@@ -214,7 +225,18 @@
 				EXECUTABLE_NAME = KanVerse_Kreator;
 				HEADER_SEARCH_PATHS = "$(SRCROOT)/../KanVerse_Core/Include";
 				LIBRARY_SEARCH_PATHS = "$(BUILT_PRODUCTS_DIR)";
-				OTHER_LDFLAGS = "-lKanVerse_Core -framework Cocoa -framework AppKit";
+				OTHER_LDFLAGS = (
+					"$(inherited)",
+					"-lKanVerse_Core",
+					"-framework",
+					"Cocoa",
+					"-framework",
+					"AppKit",
+					"-framework",
+					"Metal",
+					"-framework",
+					"QuartzCore",
+				);
 				PRODUCT_NAME = KanVerse_Kreator;
 			};
 			name = Release;

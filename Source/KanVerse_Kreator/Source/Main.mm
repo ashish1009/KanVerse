@@ -19,10 +19,12 @@
 #include <KanVerse/Core/Memory/PoolAllocator.hpp>
 #include <KanVerse/Core/Version.hpp>
 #include <KanVerse/Graphics/Metal/MetalDevice.hpp>
+#include <KanVerse/Graphics/Metal/MetalRenderer.hpp>
 #include <KanVerse/Graphics/Metal/MetalSwapchain.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 
 #include <cassert>
+#include <cmath>
 #include <cstdint>
 #include <memory>
 
@@ -156,6 +158,7 @@ int main(int argc, const char* argv[]) {
     KanVerse::Graphics::Metal::MetalSwapchain swapchain(
       metal_device,
       window != nullptr ? window->get_native_handle() : nullptr);
+    KanVerse::Graphics::Metal::MetalRenderer renderer(metal_device, swapchain);
 
     KV_LOG_INFO("Swapchain ready: {}x{} pixels.",
           swapchain.get_drawable_width(),
@@ -208,10 +211,14 @@ int main(int argc, const char* argv[]) {
 
         ++frame_count;
         const double dt_seconds = clock.get_delta_time_seconds();
+        const double elapsed_seconds = clock.get_elapsed_seconds();
 
-        void* drawable = swapchain.acquire_next_drawable();
-        assert(drawable != nullptr);
-        (void)drawable;
+        const double r = std::sin(elapsed_seconds) * std::sin(elapsed_seconds);
+        const double g = std::sin(elapsed_seconds + 2.0) * std::sin(elapsed_seconds + 2.0);
+        const double b = std::sin(elapsed_seconds + 4.0) * std::sin(elapsed_seconds + 4.0);
+
+        renderer.begin_frame(r, g, b, 1.0);
+        renderer.end_frame();
 
         TransientFramePacket* packet =
           frame_arena.emplace<TransientFramePacket>(frame_count, dt_seconds);
@@ -224,10 +231,13 @@ int main(int argc, const char* argv[]) {
         log_accumulator_seconds += dt_seconds;
 
         if (log_accumulator_seconds >= 1.0) {
-          KV_LOG_INFO("Frame: {} | dt: {:.3f} ms | Smoothed FPS: {:.1f} | Allocated: {}B / {}MB (Reset)",
-                frame_count,
-                dt_seconds * 1000.0,
+          const double cpu_encode_ms = renderer.get_last_cpu_encode_time_ms();
+          const double gpu_exec_ms = renderer.get_last_gpu_execution_time_ms();
+
+          KV_LOG_INFO("FPS: {:.1f} | CPU Encode: {:.3f}ms | GPU Exec: {:.3f}ms | Allocated: {}B / {}MB (Reset)",
                 clock.get_smoothed_fps(),
+                cpu_encode_ms,
+                gpu_exec_ms,
                 frame_arena.get_allocated_bytes(),
                 frame_arena.get_capacity() / (1024 * 1024));
           log_accumulator_seconds -= 1.0;

@@ -100,12 +100,12 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
   - *Objective:* Bind native Cocoa window surface to the Metal graphics pipeline.
   - *Architecture:* Create `Source/KanVerse_Core/RHI/Metal/MetalSwapchain.hpp/.mm`. Attach `CAMetalLayer` as the backing layer of `MacWindow` content view. Configure pixel format `MTLPixelFormatBGRA8Unorm` and enable display sync (V-Sync).
   - *Verification:* Acquire `nextDrawable` surface on each frame loop tick; verify drawable dimensions match window backing scale.
-- [ ] **Step 1.7: Metal Render Pass & Dynamic Clear Color Cycling**
+- [x] **Step 1.7: Metal Render Pass & Dynamic Clear Color Cycling**
   - *Objective:* Execute GPU command encoding to clear the display.
   - *Architecture:* Implement render loop creating `MTLCommandBuffer` and `MTLRenderCommandEncoder` with `MTLLoadActionClear`. Drive clear colors dynamically via sine wave functions evaluated against elapsed clock time:
   $$R(t) = \sin^2(t), \quad G(t) = \sin^2(t + 2.0), \quad B(t) = \sin^2(t + 4.0)$$
   - *Verification:* Application window smoothly oscillates through vibrant animated color spectrums at steady 60 FPS.
-- [ ] **Step 1.8: Metal Debug Validation & Pipeline Telemetry**
+- [x] **Step 1.8: Metal Debug Validation & Pipeline Telemetry**
   - *Objective:* Enable Metal API validation and command buffer completion handlers.
   - *Architecture:* Register `addCompletedHandler:` on `MTLCommandBuffer` to measure GPU execution duration versus CPU frame encode duration.
   - *Verification:* Terminal logs CPU encode time ($< 0.2\text{ ms}$) and GPU execution time without Metal validation errors.
@@ -120,7 +120,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 
 - [ ] **Step 2.0: Extract Graphics/Metal RHI into `KanVerse_Renderer` Module**
   - *Objective:* Separate graphics hardware & rendering concerns out of `KanVerse_Core` into a dedicated `KanVerse_Renderer` static library before adding shaders, buffers, and 3D pipelines.
-  - *Architecture:* Create `Source/KanVerse_Renderer/KanVerse_Renderer.xcodeproj` (`libKanVerse_Renderer.a`) linking `KanVerse_Core`. Move `Graphics/Metal/` (`MetalDevice`, `MetalSwapchain`, etc.) from `Source/KanVerse_Core/` to `Source/KanVerse_Renderer/`, register the project in `KanVerse.xcworkspace`, and link `-lKanVerse_Renderer` in `KanVerse_Kreator`.
+  - *Architecture:* Create `Source/KanVerse_Renderer/KanVerse_Renderer.xcodeproj` (`libKanVerse_Renderer.a`) linking `KanVerse_Core`. Move `Graphics/Metal/` (`MetalDevice`, `MetalSwapchain`, `MetalRenderer`) and `Metal.framework` / `QuartzCore.framework` linkage from `Source/KanVerse_Core/` to `Source/KanVerse_Renderer/`, register the project in `KanVerse.xcworkspace`, and link `-lKanVerse_Renderer` in `KanVerse_Kreator`.
   - *Verification:* `KanVerse_Core` remains pure OS/core/math/memory with zero Metal dependency; `KanVerse_Kreator` builds and runs identically via `KanVerse_Renderer`.
 - [ ] **Step 2.1: Column-Major SIMD Vector Library (`Vec2`, `Vec3`, `Vec4`)**
   - *Objective:* Fast, alignment-safe vector math without third-party dependencies.
