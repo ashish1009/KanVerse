@@ -1,17 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<Workspace
-   version = "1.0">
-   <Group
-      location = "group:Documents"
-      name = "Documents">
-      <FileRef
-         location = "group:KanVerse_Roadmap.md">
-      </FileRef>
-   </Group>
-   <FileRef
-      location = "group:Source/KanVerse_Kreator/KanVerse_Kreator.xcodeproj">
-   </FileRef>
-   <FileRef
-      location = "group:Source/KanVerse_Core/KanVerse_Core.xcodeproj">
-   </FileRef>
+<Workspace version="1.0">
+   <FileRef location="group:Source/KanVerse_Core/KanVerse_Core.xcodeproj"></FileRef>
+   <FileRef location="group:Source/KanVerse_Renderer/KanVerse_Renderer.xcodeproj"></FileRef>
+   <FileRef location="group:Source/KanVerse_Kreator/KanVerse_Kreator.xcodeproj"></FileRef>
 </Workspace>

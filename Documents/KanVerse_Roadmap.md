@@ -22,7 +22,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 ## Master Table of Contents
 
 - [x] [Phase 0: Workspace, Version Control & Platform Window Bootstrap](#phase-0-workspace-version-control--platform-window-bootstrap)
-- [ ] [Phase 1: Core Subsystems, Memory Arenas & Metal Graphics Hardware Interface (RHI)](#phase-1-core-subsystems-memory-arenas--metal-graphics-hardware-interface-rhi)
+- [x] [Phase 1: Core Subsystems, Memory Arenas & Metal Graphics Hardware Interface (RHI)](#phase-1-core-subsystems-memory-arenas--metal-graphics-hardware-interface-rhi)
 - [ ] [Phase 2: SIMD Math Engine, Vertex Buffers & 3D Primitives](#phase-2-simd-math-engine-vertex-buffers--3d-primitives)
 - [ ] [Phase 3: Spatial Node Hierarchy & First-Person 3D Camera System](#phase-3-spatial-node-hierarchy--first-person-3d-camera-system)
 - [ ] [Phase 4: Textures, Materials & Multi-Light Forward+ Rendering](#phase-4-textures-materials--multi-light-forward-rendering)
@@ -120,7 +120,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 
 ## Phase 2: SIMD Math Engine, Vertex Buffers & 3D Primitives
 
-- [ ] **Step 2.0: Extract Graphics/Metal RHI into `KanVerse_Renderer` Module**
+- [x] **Step 2.0: Extract Graphics/Metal RHI into `KanVerse_Renderer` Module**
   - *Objective:* Separate graphics hardware & rendering concerns out of `KanVerse_Core` into a dedicated `KanVerse_Renderer` static library before adding shaders, buffers, and 3D pipelines.
   - *Architecture:* Create `Source/KanVerse_Renderer/KanVerse_Renderer.xcodeproj` (`libKanVerse_Renderer.a`) linking `KanVerse_Core`. Move `Graphics/Metal/` (`MetalDevice`, `MetalSwapchain`, `MetalRenderer`) and `Metal.framework` / `QuartzCore.framework` linkage from `Source/KanVerse_Core/` to `Source/KanVerse_Renderer/`, register the project in `KanVerse.xcworkspace`, and link `-lKanVerse_Renderer` in `KanVerse_Kreator`.
   - *Verification:* `KanVerse_Core` remains pure OS/core/math/memory with zero Metal dependency; `KanVerse_Kreator` builds and runs identically via `KanVerse_Renderer`.

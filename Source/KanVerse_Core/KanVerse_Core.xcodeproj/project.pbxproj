@@ -20,14 +20,6 @@
 		A100000B0000000000000001 /* PoolAllocator.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200000C0000000000000001 /* PoolAllocator.hpp */; };
 		A100000C0000000000000001 /* LinearArena.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200000D0000000000000001 /* LinearArena.cpp */; };
 		A100000D0000000000000001 /* PoolAllocator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200000E0000000000000001 /* PoolAllocator.cpp */; };
-		A100000E0000000000000001 /* MetalDevice.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200000F0000000000000001 /* MetalDevice.hpp */; };
-		A100000F0000000000000001 /* MetalDevice.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000100000000000000001 /* MetalDevice.mm */; };
-		A10000100000000000000001 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000110000000000000001 /* Metal.framework */; };
-		A10000110000000000000001 /* MetalSwapchain.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000120000000000000001 /* MetalSwapchain.hpp */; };
-		A10000120000000000000001 /* MetalSwapchain.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000130000000000000001 /* MetalSwapchain.mm */; };
-		A10000130000000000000001 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = A20000140000000000000001 /* QuartzCore.framework */; };
-		A10000140000000000000001 /* MetalRenderer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000150000000000000001 /* MetalRenderer.hpp */; };
-		A10000150000000000000001 /* MetalRenderer.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000160000000000000001 /* MetalRenderer.mm */; };
 		A10000160000000000000001 /* EngineContext.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000170000000000000001 /* EngineContext.hpp */; };
 		A10000170000000000000001 /* EngineContext.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000180000000000000001 /* EngineContext.cpp */; };
 /* End PBXBuildFile section */
@@ -47,14 +39,6 @@
 		A200000C0000000000000001 /* PoolAllocator.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PoolAllocator.hpp; sourceTree = "<group>"; };
 		A200000D0000000000000001 /* LinearArena.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LinearArena.cpp; sourceTree = "<group>"; };
 		A200000E0000000000000001 /* PoolAllocator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PoolAllocator.cpp; sourceTree = "<group>"; };
-		A200000F0000000000000001 /* MetalDevice.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalDevice.hpp; sourceTree = "<group>"; };
-		A20000100000000000000001 /* MetalDevice.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalDevice.mm; sourceTree = "<group>"; };
-		A20000110000000000000001 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
-		A20000120000000000000001 /* MetalSwapchain.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalSwapchain.hpp; sourceTree = "<group>"; };
-		A20000130000000000000001 /* MetalSwapchain.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalSwapchain.mm; sourceTree = "<group>"; };
-		A20000140000000000000001 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
-		A20000150000000000000001 /* MetalRenderer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalRenderer.hpp; sourceTree = "<group>"; };
-		A20000160000000000000001 /* MetalRenderer.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalRenderer.mm; sourceTree = "<group>"; };
 		A20000170000000000000001 /* EngineContext.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = EngineContext.hpp; sourceTree = "<group>"; };
 		A20000180000000000000001 /* EngineContext.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = EngineContext.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
@@ -64,8 +48,6 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				A10000100000000000000001 /* Metal.framework in Frameworks */,
-				A10000130000000000000001 /* QuartzCore.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -77,18 +59,8 @@
 			children = (
 				A40000020000000000000001 /* Include */,
 				A40000070000000000000001 /* Source */,
-				A40000120000000000000001 /* Frameworks */,
 				A400000A0000000000000001 /* Products */,
 			);
-			sourceTree = "<group>";
-		};
-		A40000120000000000000001 /* Frameworks */ = {
-			isa = PBXGroup;
-			children = (
-				A20000110000000000000001 /* Metal.framework */,
-				A20000140000000000000001 /* QuartzCore.framework */,
-			);
-			name = Frameworks;
 			sourceTree = "<group>";
 		};
 		A40000020000000000000001 /* Include */ = {
@@ -103,28 +75,9 @@
 			isa = PBXGroup;
 			children = (
 				A40000040000000000000001 /* Core */,
-				A400000E0000000000000001 /* Graphics */,
 				A40000050000000000000001 /* Platform */,
 			);
 			path = KanVerse;
-			sourceTree = "<group>";
-		};
-		A400000E0000000000000001 /* Graphics */ = {
-			isa = PBXGroup;
-			children = (
-				A400000F0000000000000001 /* Metal */,
-			);
-			path = Graphics;
-			sourceTree = "<group>";
-		};
-		A400000F0000000000000001 /* Metal */ = {
-			isa = PBXGroup;
-			children = (
-				A200000F0000000000000001 /* MetalDevice.hpp */,
-				A20000120000000000000001 /* MetalSwapchain.hpp */,
-				A20000150000000000000001 /* MetalRenderer.hpp */,
-			);
-			path = Metal;
 			sourceTree = "<group>";
 		};
 		A40000040000000000000001 /* Core */ = {
@@ -169,28 +122,9 @@
 			isa = PBXGroup;
 			children = (
 				A40000080000000000000001 /* Core */,
-				A40000100000000000000001 /* Graphics */,
 				A40000090000000000000001 /* Platform */,
 			);
 			path = Source;
-			sourceTree = "<group>";
-		};
-		A40000100000000000000001 /* Graphics */ = {
-			isa = PBXGroup;
-			children = (
-				A40000110000000000000001 /* Metal */,
-			);
-			path = Graphics;
-			sourceTree = "<group>";
-		};
-		A40000110000000000000001 /* Metal */ = {
-			isa = PBXGroup;
-			children = (
-				A20000100000000000000001 /* MetalDevice.mm */,
-				A20000130000000000000001 /* MetalSwapchain.mm */,
-				A20000160000000000000001 /* MetalRenderer.mm */,
-			);
-			path = Metal;
 			sourceTree = "<group>";
 		};
 		A40000080000000000000001 /* Core */ = {
@@ -251,9 +185,6 @@
 				A10000160000000000000001 /* EngineContext.hpp in Headers */,
 				A100000A0000000000000001 /* LinearArena.hpp in Headers */,
 				A100000B0000000000000001 /* PoolAllocator.hpp in Headers */,
-				A100000E0000000000000001 /* MetalDevice.hpp in Headers */,
-				A10000110000000000000001 /* MetalSwapchain.hpp in Headers */,
-				A10000140000000000000001 /* MetalRenderer.hpp in Headers */,
 				A10000020000000000000001 /* Window.hpp in Headers */,
 				A10000030000000000000001 /* MacWindow.hpp in Headers */,
 			);
@@ -325,9 +256,6 @@
 				A10000170000000000000001 /* EngineContext.cpp in Sources */,
 				A100000C0000000000000001 /* LinearArena.cpp in Sources */,
 				A100000D0000000000000001 /* PoolAllocator.cpp in Sources */,
-				A100000F0000000000000001 /* MetalDevice.mm in Sources */,
-				A10000120000000000000001 /* MetalSwapchain.mm in Sources */,
-				A10000150000000000000001 /* MetalRenderer.mm in Sources */,
 				A10000050000000000000001 /* MacWindow.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

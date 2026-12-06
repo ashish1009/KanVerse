@@ -198,10 +198,14 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_OBJC_ARC = YES;
 				EXECUTABLE_NAME = KanVerse_Kreator;
-				HEADER_SEARCH_PATHS = "$(SRCROOT)/../KanVerse_Core/Include";
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Renderer/Include",
+				);
 				LIBRARY_SEARCH_PATHS = "$(BUILT_PRODUCTS_DIR)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lKanVerse_Renderer",
 					"-lKanVerse_Core",
 					"-framework",
 					"Cocoa",
@@ -223,10 +227,14 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_OBJC_ARC = YES;
 				EXECUTABLE_NAME = KanVerse_Kreator;
-				HEADER_SEARCH_PATHS = "$(SRCROOT)/../KanVerse_Core/Include";
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Renderer/Include",
+				);
 				LIBRARY_SEARCH_PATHS = "$(BUILT_PRODUCTS_DIR)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lKanVerse_Renderer",
 					"-lKanVerse_Core",
 					"-framework",
 					"Cocoa",

@@ -1,6 +1,6 @@
 /**
  * @file MetalSwapchain.mm
- * @brief Objective-C++ implementation of KanVerse::Graphics::Metal::MetalSwapchain.
+ * @brief Objective-C++ implementation of KanVerse::Renderer::Metal::MetalSwapchain.
  *
  * Creates and configures CAMetalLayer on the target NSWindow's contentView,
  * tracks NSWindowDidResizeNotification for dynamic HiDPI drawable resizing,
@@ -11,7 +11,7 @@
  */
 
 #include <KanVerse/Core/Logger.hpp>
-#include <KanVerse/Graphics/Metal/MetalSwapchain.hpp>
+#include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
 
 #import <AppKit/AppKit.h>
 #import <Foundation/Foundation.h>
@@ -20,7 +20,7 @@
 
 #include <algorithm>
 
-namespace KanVerse::Graphics::Metal {
+namespace KanVerse::Renderer::Metal {
 
 /**
  * @struct MetalSwapchain::Impl
@@ -183,4 +183,4 @@ std::uint32_t MetalSwapchain::get_drawable_height() const noexcept {
   return m_impl ? m_impl->drawable_height : 0U;
 }
 
-} // namespace KanVerse::Graphics::Metal
+} // namespace KanVerse::Renderer::Metal

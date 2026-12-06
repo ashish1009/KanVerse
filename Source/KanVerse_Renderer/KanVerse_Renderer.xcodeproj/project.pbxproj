@@ -1,0 +1,333 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		C10000010000000000000001 /* MetalDevice.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000010000000000000001 /* MetalDevice.hpp */; };
+		C10000020000000000000001 /* MetalSwapchain.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000020000000000000001 /* MetalSwapchain.hpp */; };
+		C10000030000000000000001 /* MetalRenderer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000030000000000000001 /* MetalRenderer.hpp */; };
+		C10000040000000000000001 /* MetalDevice.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000040000000000000001 /* MetalDevice.mm */; };
+		C10000050000000000000001 /* MetalSwapchain.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000050000000000000001 /* MetalSwapchain.mm */; };
+		C10000060000000000000001 /* MetalRenderer.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000060000000000000001 /* MetalRenderer.mm */; };
+		C10000070000000000000001 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C20000070000000000000001 /* Metal.framework */; };
+		C10000080000000000000001 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C20000080000000000000001 /* QuartzCore.framework */; };
+		C10000090000000000000001 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C20000090000000000000001 /* Cocoa.framework */; };
+		C100000A0000000000000001 /* IRenderer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200000B0000000000000001 /* IRenderer.hpp */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		C20000010000000000000001 /* MetalDevice.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalDevice.hpp; sourceTree = "<group>"; };
+		C20000020000000000000001 /* MetalSwapchain.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalSwapchain.hpp; sourceTree = "<group>"; };
+		C20000030000000000000001 /* MetalRenderer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalRenderer.hpp; sourceTree = "<group>"; };
+		C20000040000000000000001 /* MetalDevice.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalDevice.mm; sourceTree = "<group>"; };
+		C20000050000000000000001 /* MetalSwapchain.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalSwapchain.mm; sourceTree = "<group>"; };
+		C20000060000000000000001 /* MetalRenderer.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalRenderer.mm; sourceTree = "<group>"; };
+		C20000070000000000000001 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		C20000080000000000000001 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		C20000090000000000000001 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		C200000A0000000000000001 /* libKanVerse_Renderer.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_Renderer.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		C200000B0000000000000001 /* IRenderer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IRenderer.hpp; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		C30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C10000070000000000000001 /* Metal.framework in Frameworks */,
+				C10000080000000000000001 /* QuartzCore.framework in Frameworks */,
+				C10000090000000000000001 /* Cocoa.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		C40000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				C40000020000000000000001 /* Include */,
+				C40000060000000000000001 /* Source */,
+				C40000080000000000000001 /* Frameworks */,
+				C40000090000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		C40000020000000000000001 /* Include */ = {
+			isa = PBXGroup;
+			children = (
+				C40000030000000000000001 /* KanVerse */,
+			);
+			path = Include;
+			sourceTree = "<group>";
+		};
+		C40000030000000000000001 /* KanVerse */ = {
+			isa = PBXGroup;
+			children = (
+				C40000040000000000000001 /* Renderer */,
+			);
+			path = KanVerse;
+			sourceTree = "<group>";
+		};
+		C40000040000000000000001 /* Renderer */ = {
+			isa = PBXGroup;
+			children = (
+				C200000B0000000000000001 /* IRenderer.hpp */,
+				C40000050000000000000001 /* Metal */,
+			);
+			path = Renderer;
+			sourceTree = "<group>";
+		};
+		C40000050000000000000001 /* Metal */ = {
+			isa = PBXGroup;
+			children = (
+				C20000010000000000000001 /* MetalDevice.hpp */,
+				C20000020000000000000001 /* MetalSwapchain.hpp */,
+				C20000030000000000000001 /* MetalRenderer.hpp */,
+			);
+			path = Metal;
+			sourceTree = "<group>";
+		};
+		C40000060000000000000001 /* Source */ = {
+			isa = PBXGroup;
+			children = (
+				C40000070000000000000001 /* Metal */,
+			);
+			path = Source;
+			sourceTree = "<group>";
+		};
+		C40000070000000000000001 /* Metal */ = {
+			isa = PBXGroup;
+			children = (
+				C20000040000000000000001 /* MetalDevice.mm */,
+				C20000050000000000000001 /* MetalSwapchain.mm */,
+				C20000060000000000000001 /* MetalRenderer.mm */,
+			);
+			path = Metal;
+			sourceTree = "<group>";
+		};
+		C40000080000000000000001 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				C20000070000000000000001 /* Metal.framework */,
+				C20000080000000000000001 /* QuartzCore.framework */,
+				C20000090000000000000001 /* Cocoa.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C40000090000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				C200000A0000000000000001 /* libKanVerse_Renderer.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		C50000010000000000000001 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C100000A0000000000000001 /* IRenderer.hpp in Headers */,
+				C10000010000000000000001 /* MetalDevice.hpp in Headers */,
+				C10000020000000000000001 /* MetalSwapchain.hpp in Headers */,
+				C10000030000000000000001 /* MetalRenderer.hpp in Headers */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		C60000010000000000000001 /* KanVerse_Renderer */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C80000020000000000000001 /* Build configuration list for PBXNativeTarget "KanVerse_Renderer" */;
+			buildPhases = (
+				C50000010000000000000001 /* Headers */,
+				C70000010000000000000001 /* Sources */,
+				C30000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KanVerse_Renderer;
+			productName = KanVerse_Renderer;
+			productReference = C200000A0000000000000001 /* libKanVerse_Renderer.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		C90000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			indentWidth = 2;
+			tabWidth = 2;
+			usesTabs = 0;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					C60000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = C80000010000000000000001 /* Build configuration list for PBXProject "KanVerse_Renderer" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = C40000010000000000000001;
+			productRefGroup = C40000090000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				C60000010000000000000001 /* KanVerse_Renderer */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C70000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C10000040000000000000001 /* MetalDevice.mm in Sources */,
+				C10000050000000000000001 /* MetalSwapchain.mm in Sources */,
+				C10000060000000000000001 /* MetalRenderer.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		CA0000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		CA0000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		CA0000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				EXECUTABLE_PREFIX = lib;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
+					"$(SRCROOT)/../KanVerse_Core/Include",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		CA0000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				EXECUTABLE_PREFIX = lib;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
+					"$(SRCROOT)/../KanVerse_Core/Include",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		C80000010000000000000001 /* Build configuration list for PBXProject "KanVerse_Renderer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA0000010000000000000001 /* Debug */,
+				CA0000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		C80000020000000000000001 /* Build configuration list for PBXNativeTarget "KanVerse_Renderer" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CA0000030000000000000001 /* Debug */,
+				CA0000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = C90000010000000000000001 /* Project object */;
+}

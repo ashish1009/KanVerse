@@ -2,7 +2,7 @@
  * @file MetalDevice.hpp
  * @brief Apple Metal GPU device and master command queue abstraction.
  *
- * Declares KanVerse::Graphics::Metal::MetalDevice, which acquires the default
+ * Declares KanVerse::Renderer::Metal::MetalDevice, which acquires the default
  * Apple Silicon/macOS MTLDevice, caches hardware capabilities, and owns the
  * root MTLCommandQueue behind an opaque PIMPL boundary.
  *
@@ -16,7 +16,7 @@
 #include <memory>
 #include <string_view>
 
-namespace KanVerse::Graphics::Metal {
+namespace KanVerse::Renderer::Metal {
 
 /**
  * @class MetalDevice
@@ -99,4 +99,8 @@ private:
   std::unique_ptr<Impl> m_impl;
 };
 
-} // namespace KanVerse::Graphics::Metal
+} // namespace KanVerse::Renderer::Metal
+
+namespace KanVerse::Graphics {
+namespace Metal = ::KanVerse::Renderer::Metal;
+} // namespace KanVerse::Graphics

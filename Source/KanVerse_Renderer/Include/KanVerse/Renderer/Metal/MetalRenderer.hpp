@@ -1,10 +1,11 @@
 /**
  * @file MetalRenderer.hpp
- * @brief Metal render pass and frame command encoding abstraction.
+ * @brief Metal render pass, frame command encoding, and pipeline telemetry.
  *
- * Declares KanVerse::Graphics::Metal::MetalRenderer, which coordinates per-frame
- * MTLCommandBuffer creation, MTLRenderPassDescriptor clear-color encoding,
- * and drawable presentation via MetalDevice and MetalSwapchain.
+ * Declares KanVerse::Renderer::Metal::MetalRenderer, implementing
+ * KanVerse::Renderer::IRenderer to coordinate per-frame MTLCommandBuffer
+ * creation, MTLRenderPassDescriptor clear-color encoding, drawable
+ * presentation, and CPU/GPU execution telemetry.
  *
  * @author KanVerse Engine Core Team
  * @date 2026
@@ -12,12 +13,13 @@
 
 #pragma once
 
-#include <KanVerse/Graphics/Metal/MetalDevice.hpp>
-#include <KanVerse/Graphics/Metal/MetalSwapchain.hpp>
+#include <KanVerse/Renderer/IRenderer.hpp>
+#include <KanVerse/Renderer/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
 
 #include <memory>
 
-namespace KanVerse::Graphics::Metal {
+namespace KanVerse::Renderer::Metal {
 
 /**
  * @class MetalRenderer
@@ -26,7 +28,7 @@ namespace KanVerse::Graphics::Metal {
  * Isolates Objective-C Metal command buffer and render command encoder types
  * behind a PIMPL boundary so pure C++ engine layers remain backend-agnostic.
  */
-class MetalRenderer final {
+class MetalRenderer final : public KanVerse::Renderer::IRenderer {
 public:
   /**
    * @brief Constructs a MetalRenderer bound to a MetalDevice and MetalSwapchain.
@@ -39,7 +41,7 @@ public:
   /**
    * @brief Releases any active Metal encoding state via RAII.
    */
-  ~MetalRenderer() noexcept;
+  ~MetalRenderer() noexcept override;
 
   /// Non-copyable renderer resource.
   MetalRenderer(const MetalRenderer&) = delete;
@@ -62,7 +64,7 @@ public:
    * @param b Blue clear color component in [0.0, 1.0].
    * @param a Alpha clear color component in [0.0, 1.0] (defaults to 1.0).
    */
-  void begin_frame(double r, double g, double b, double a = 1.0) noexcept;
+  void begin_frame(double r, double g, double b, double a = 1.0) noexcept override;
 
   /**
    * @brief Finishes render command encoding, presents the drawable, and commits.
@@ -70,7 +72,7 @@ public:
    * Calls endEncoding on the active MTLRenderCommandEncoder, schedules
    * presentDrawable: on the MTLCommandBuffer, and commits work to the GPU.
    */
-  void end_frame() noexcept;
+  void end_frame() noexcept override;
 
   /**
    * @brief Returns the active per-frame MTLCommandBuffer handle, if any.
@@ -91,7 +93,7 @@ public:
    *
    * @return Elapsed CPU time between begin_frame() and end_frame() in milliseconds.
    */
-  [[nodiscard]] double get_last_cpu_encode_time_ms() const noexcept;
+  [[nodiscard]] double get_last_cpu_encode_time_ms() const noexcept override;
 
   /**
    * @brief Returns the GPU execution duration for the most recently completed frame.
@@ -100,14 +102,14 @@ public:
    *
    * @return Last recorded GPU execution duration in milliseconds.
    */
-  [[nodiscard]] double get_last_gpu_execution_time_ms() const noexcept;
+  [[nodiscard]] double get_last_gpu_execution_time_ms() const noexcept override;
 
   /**
    * @brief Returns the rolling 60-frame average GPU execution duration.
    *
    * @return Smoothed average GPU execution time in milliseconds.
    */
-  [[nodiscard]] double get_avg_gpu_execution_time_ms() const noexcept;
+  [[nodiscard]] double get_avg_gpu_execution_time_ms() const noexcept override;
 
 private:
   /// Forward-declared Objective-C++ per-frame command encoding state.
@@ -117,4 +119,8 @@ private:
   std::unique_ptr<Impl> m_impl;
 };
 
-} // namespace KanVerse::Graphics::Metal
+} // namespace KanVerse::Renderer::Metal
+
+namespace KanVerse::Graphics {
+namespace Metal = ::KanVerse::Renderer::Metal;
+} // namespace KanVerse::Graphics

@@ -2,7 +2,7 @@
  * @file MetalSwapchain.hpp
  * @brief CAMetalLayer swapchain bridge between MacWindow and Metal rendering.
  *
- * Declares KanVerse::Graphics::Metal::MetalSwapchain, which attaches a
+ * Declares KanVerse::Renderer::Metal::MetalSwapchain, which attaches a
  * CAMetalLayer to a native NSWindow content view, synchronizes HiDPI backing
  * scale and window resize events, enables V-Sync presentation, and acquires
  * CAMetalDrawable surfaces per frame.
@@ -13,12 +13,12 @@
 
 #pragma once
 
-#include <KanVerse/Graphics/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 
 #include <cstdint>
 #include <memory>
 
-namespace KanVerse::Graphics::Metal {
+namespace KanVerse::Renderer::Metal {
 
 /**
  * @class MetalSwapchain
@@ -103,4 +103,8 @@ private:
   std::unique_ptr<Impl> m_impl;
 };
 
-} // namespace KanVerse::Graphics::Metal
+} // namespace KanVerse::Renderer::Metal
+
+namespace KanVerse::Graphics {
+namespace Metal = ::KanVerse::Renderer::Metal;
+} // namespace KanVerse::Graphics

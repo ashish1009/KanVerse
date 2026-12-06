@@ -16,8 +16,12 @@
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Core/Version.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
+#include <KanVerse/Renderer/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
+#include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
 
 #include <cassert>
+#include <cmath>
 #include <cstdint>
 #include <memory>
 
@@ -154,7 +158,13 @@ int main(int argc, const char* argv[]) {
     config.target_fps = 60.0;
     config.transient_arena_size = 64UZ * 1024UZ * 1024UZ;
 
-    KanVerse::Core::EngineContext engine(config, window->get_native_handle());
+    KanVerse::Core::EngineContext engine(config);
+
+    KanVerse::Renderer::Metal::MetalDevice metal_device;
+    KanVerse::Renderer::Metal::MetalSwapchain swapchain(
+      metal_device,
+      window->get_native_handle());
+    KanVerse::Renderer::Metal::MetalRenderer renderer(metal_device, swapchain);
 
     // Startup sanity check: 64-byte alignment, arena reset, and O(1) pool block reuse.
     {
@@ -201,6 +211,13 @@ int main(int argc, const char* argv[]) {
         auto& clock = engine.get_clock();
         auto& arena = engine.get_frame_arena();
         const double dt_seconds = clock.get_delta_time_seconds();
+        const double t = clock.get_elapsed_seconds();
+
+        const double r = std::sin(t) * std::sin(t);
+        const double g = std::sin(t + 2.0) * std::sin(t + 2.0);
+        const double b = std::sin(t + 4.0) * std::sin(t + 4.0);
+
+        renderer.begin_frame(r, g, b, 1.0);
 
         TransientFramePacket* packet =
           arena.emplace<TransientFramePacket>(engine.get_frame_count(), dt_seconds);
@@ -208,11 +225,11 @@ int main(int argc, const char* argv[]) {
         assert((reinterpret_cast<std::uintptr_t>(packet) % 64) == 0);
         (void)packet;
 
+        renderer.end_frame();
         engine.end_frame();
 
         log_accumulator_seconds += dt_seconds;
         if (log_accumulator_seconds >= 1.0) {
-          const auto& renderer = engine.get_renderer();
           KV_LOG_INFO("FPS: {:.1f} | CPU Encode: {:.3f}ms | GPU Exec: {:.3f}ms | Allocated: {}B / {}MB (Reset) | Peak: {}B",
                 clock.get_smoothed_fps(),
                 renderer.get_last_cpu_encode_time_ms(),

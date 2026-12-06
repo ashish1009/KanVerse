@@ -1,6 +1,6 @@
 /**
  * @file MetalDevice.mm
- * @brief Objective-C++ implementation of KanVerse::Graphics::Metal::MetalDevice.
+ * @brief Objective-C++ implementation of KanVerse::Renderer::Metal::MetalDevice.
  *
  * Acquires MTLCreateSystemDefaultDevice(), caches GPU hardware properties
  * without runtime heap allocations, creates the root MTLCommandQueue, and logs
@@ -11,7 +11,7 @@
  */
 
 #include <KanVerse/Core/Logger.hpp>
-#include <KanVerse/Graphics/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -19,7 +19,7 @@
 #include <array>
 #include <cstdio>
 
-namespace KanVerse::Graphics::Metal {
+namespace KanVerse::Renderer::Metal {
 
 /**
  * @struct MetalDevice::Impl
@@ -140,4 +140,4 @@ std::uint64_t MetalDevice::get_max_buffer_length() const noexcept {
   return m_impl ? m_impl->max_buffer_length : 0ULL;
 }
 
-} // namespace KanVerse::Graphics::Metal
+} // namespace KanVerse::Renderer::Metal

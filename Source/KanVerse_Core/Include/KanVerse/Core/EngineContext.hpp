@@ -1,11 +1,10 @@
 /**
  * @file EngineContext.hpp
- * @brief Master Phase 1 subsystem orchestrator and lifecycle manager.
+ * @brief Master Core subsystem orchestrator and lifecycle manager.
  *
  * Declares KanVerse::Core::EngineConfig and KanVerse::Core::EngineContext,
- * unifying Clock, LinearArena, PoolAllocator, MetalDevice, MetalSwapchain,
- * and MetalRenderer under deterministic initialization and reverse LIFO
- * teardown.
+ * unifying Clock, LinearArena, and PoolAllocator under deterministic
+ * initialization and reverse LIFO teardown with zero rendering dependencies.
  *
  * @author KanVerse Engine Core Team
  * @date 2026
@@ -16,9 +15,6 @@
 #include <KanVerse/Core/Clock.hpp>
 #include <KanVerse/Core/Memory/LinearArena.hpp>
 #include <KanVerse/Core/Memory/PoolAllocator.hpp>
-#include <KanVerse/Graphics/Metal/MetalDevice.hpp>
-#include <KanVerse/Graphics/Metal/MetalRenderer.hpp>
-#include <KanVerse/Graphics/Metal/MetalSwapchain.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -56,19 +52,18 @@ struct EngineConfig final {
  * @class EngineContext
  * @brief Unified lifecycle owner and service locator for core engine subsystems.
  *
- * Initializes Clock, LinearArena, PoolAllocator, MetalDevice, MetalSwapchain,
- * and MetalRenderer in strict dependency order and tears them down in reverse
- * LIFO order on destruction.
+ * Initializes Clock, LinearArena, and PoolAllocator in strict dependency order,
+ * manages per-frame timing and transient arena resets, and tears down
+ * subsystems in reverse LIFO order on destruction.
  */
 class EngineContext final {
 public:
   /**
-   * @brief Initializes all core and Metal subsystems in dependency order.
+   * @brief Initializes all core subsystems in dependency order.
    *
    * @param config Engine startup configuration parameters.
-   * @param native_window_handle Opaque OS window handle (NSWindow* on macOS).
    */
-  explicit EngineContext(const EngineConfig& config, void* native_window_handle) noexcept;
+  explicit EngineContext(const EngineConfig& config) noexcept;
 
   /**
    * @brief Logs memory telemetry and tears down subsystems in reverse LIFO order.
@@ -85,12 +80,12 @@ public:
   EngineContext& operator=(EngineContext&&) = delete;
 
   /**
-   * @brief Advances the frame clock and begins the Metal clear render pass.
+   * @brief Advances the frame clock and increments the frame counter.
    */
   void begin_frame() noexcept;
 
   /**
-   * @brief Submits the Metal frame, resets the transient arena, and paces FPS.
+   * @brief Resets the transient frame arena and paces to the target frame rate.
    */
   void end_frame() noexcept;
 
@@ -134,27 +129,6 @@ public:
    */
   [[nodiscard]] Memory::PoolAllocator& get_entity_pool() noexcept;
 
-  /**
-   * @brief Returns a mutable reference to the MetalDevice.
-   *
-   * @return Reference to MetalDevice.
-   */
-  [[nodiscard]] Graphics::Metal::MetalDevice& get_metal_device() noexcept;
-
-  /**
-   * @brief Returns a mutable reference to the MetalSwapchain.
-   *
-   * @return Reference to MetalSwapchain.
-   */
-  [[nodiscard]] Graphics::Metal::MetalSwapchain& get_swapchain() noexcept;
-
-  /**
-   * @brief Returns a mutable reference to the MetalRenderer.
-   *
-   * @return Reference to MetalRenderer.
-   */
-  [[nodiscard]] Graphics::Metal::MetalRenderer& get_renderer() noexcept;
-
 private:
   /// Startup configuration snapshot.
   EngineConfig m_config{};
@@ -167,15 +141,6 @@ private:
 
   /// Persistent fixed-block entity pool allocator.
   Memory::PoolAllocator m_entity_pool;
-
-  /// Metal GPU device and master command queue.
-  Graphics::Metal::MetalDevice m_metal_device;
-
-  /// CAMetalLayer swapchain bound to the native window surface.
-  Graphics::Metal::MetalSwapchain m_swapchain;
-
-  /// Metal render pass encoder and GPU/CPU telemetry tracker.
-  Graphics::Metal::MetalRenderer m_renderer;
 
   /// Running state flag controlled by request_shutdown().
   bool m_is_running{true};

@@ -1,6 +1,6 @@
 /**
  * @file MetalRenderer.mm
- * @brief Objective-C++ implementation of KanVerse::Graphics::Metal::MetalRenderer.
+ * @brief Objective-C++ implementation of KanVerse::Renderer::Metal::MetalRenderer.
  *
  * Implements per-frame MTLCommandBuffer allocation, MTLRenderPassDescriptor
  * configuration (MTLLoadActionClear / MTLStoreActionStore), render command
@@ -12,7 +12,7 @@
  */
 
 #include <KanVerse/Core/Logger.hpp>
-#include <KanVerse/Graphics/Metal/MetalRenderer.hpp>
+#include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -27,7 +27,7 @@
 #include <mach/mach_time.h>
 #include <mutex>
 
-namespace KanVerse::Graphics::Metal {
+namespace KanVerse::Renderer::Metal {
 
 namespace {
 
@@ -310,4 +310,4 @@ double MetalRenderer::get_avg_gpu_execution_time_ms() const noexcept {
   return m_impl->telemetry->avg_gpu_exec_ms.load(std::memory_order_acquire);
 }
 
-} // namespace KanVerse::Graphics::Metal
+} // namespace KanVerse::Renderer::Metal
