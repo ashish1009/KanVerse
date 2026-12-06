@@ -10,3 +10,12 @@
 4. Memory: Zero runtime heap allocations (`malloc`, `free`, `new`, `delete`) inside the game loop; use arenas.
 5. Compilation Verification: Always run `xcodebuild` via the terminal and verify that the build succeeds with 0 errors and 0 warnings before completing the task.
 
+
+### 3. Code Style & Indentation Invariants
+- **Indentation:** Strictly use **2 spaces** per indentation level across all C++23 (`.hpp`, `.cpp`), Objective-C++ (`.mm`), Metal (`.metal`), and build scripts.
+- **Tabs vs Spaces:** Never emit hard tab characters (`\t`). Always use soft spaces (`indent = 2`).
+- **Xcode Text Settings:** Any generated or modified `.pbxproj` file must specify:
+  ```text
+  indentWidth = 2;
+  tabWidth = 2;
+  usesTabs = 0;

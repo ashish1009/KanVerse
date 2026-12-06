@@ -29,8 +29,8 @@ static_assert(!get_version_string().empty(), "Version string must not be empty")
  * @return Non-owning std::string_view of the engine semantic version.
  */
 [[nodiscard]] std::string_view query_linked_version_string() noexcept {
-    constexpr std::string_view version = get_version_string();
-    return version;
+  constexpr std::string_view version = get_version_string();
+  return version;
 }
 
 } // namespace KanVerse::Core

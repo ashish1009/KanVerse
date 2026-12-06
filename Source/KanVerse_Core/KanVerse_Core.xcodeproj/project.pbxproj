@@ -208,6 +208,9 @@
 /* Begin PBXProject section */
 		A90000010000000000000001 /* Project object */ = {
 			isa = PBXProject;
+			indentWidth = 2;
+			tabWidth = 2;
+			usesTabs = 0;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1600;

@@ -25,14 +25,14 @@ namespace KanVerse::Core {
  * integers with compile-time defaults.
  */
 struct EngineVersion final {
-    /// Major version number (incremented on incompatible architectural changes).
-    std::uint32_t major{0};
+  /// Major version number (incremented on incompatible architectural changes).
+  std::uint32_t major{0};
 
-    /// Minor version number (incremented on backwards-compatible feature additions).
-    std::uint32_t minor{1};
+  /// Minor version number (incremented on backwards-compatible feature additions).
+  std::uint32_t minor{1};
 
-    /// Patch version number (incremented on backwards-compatible bug fixes).
-    std::uint32_t patch{0};
+  /// Patch version number (incremented on backwards-compatible bug fixes).
+  std::uint32_t patch{0};
 };
 
 /**
@@ -43,7 +43,7 @@ struct EngineVersion final {
  * @return Compile-time std::string_view containing "KanVerse Engine".
  */
 [[nodiscard]] consteval std::string_view get_engine_name() noexcept {
-    return "KanVerse Engine";
+  return "KanVerse Engine";
 }
 
 /**
@@ -55,7 +55,7 @@ struct EngineVersion final {
  * @see EngineVersion
  */
 [[nodiscard]] consteval std::string_view get_version_string() noexcept {
-    return "0.1.0-dev";
+  return "0.1.0-dev";
 }
 
 } // namespace KanVerse::Core

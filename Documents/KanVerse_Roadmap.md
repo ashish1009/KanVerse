@@ -1,6 +1,6 @@
 # KanVerse Master Engineering Roadmap: Vertical 3D Engine & Game Architecture
 
-A micro-detailed, phase-by-phase implementation roadmap for the **KanVerse** engine and game ecosystem. 
+A micro-detailed, phase-by-phase implementation roadmap for the **KanVerse** engine and game ecosystem.
 Unlike horizontal engineering frameworks that implement headless libraries in isolation, this roadmap is **strictly vertical**: every single step is integrated directly into the running executable and verified via live on-screen runtime rendering or direct input interaction.
 
 ---
@@ -103,7 +103,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 1.7: Metal Render Pass & Dynamic Clear Color Cycling**
   - *Objective:* Execute GPU command encoding to clear the display.
   - *Architecture:* Implement render loop creating `MTLCommandBuffer` and `MTLRenderCommandEncoder` with `MTLLoadActionClear`. Drive clear colors dynamically via sine wave functions evaluated against elapsed clock time:
-    $$R(t) = \sin^2(t), \quad G(t) = \sin^2(t + 2.0), \quad B(t) = \sin^2(t + 4.0)$$
+  $$R(t) = \sin^2(t), \quad G(t) = \sin^2(t + 2.0), \quad B(t) = \sin^2(t + 4.0)$$
   - *Verification:* Application window smoothly oscillates through vibrant animated color spectrums at steady 60 FPS.
 - [ ] **Step 1.8: Metal Debug Validation & Pipeline Telemetry**
   - *Objective:* Enable Metal API validation and command buffer completion handlers.
@@ -166,7 +166,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 3.2: Spatial 3D Node (`Node3D`) & Transform Solver**
   - *Objective:* Hierarchical spatial transformation with dirty-flag propagation.
   - *Architecture:* Implement `Source/KanVerse_Core/Scene/Node3D.hpp/.cpp`. Store local translation (`Vec3`), rotation (`Quat`), and scale (`Vec3`). Maintain cached `Mat4x4 m_world_matrix` and a dirty bit flag:
-    $$\text{World}_{\text{child}} = \text{World}_{\text{parent}} \times \text{Local}_{\text{child}}$$
+  $$\text{World}_{\text{child}} = \text{World}_{\text{parent}} \times \text{Local}_{\text{child}}$$
   - *Verification:* Move and rotate parent node; child node's world transform matrix updates automatically.
 - [ ] **Step 3.3: MeshInstance3D Node**
   - *Objective:* Attach procedural or imported geometry to spatial nodes.
@@ -175,8 +175,8 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 3.4: Camera3D Node & View-Projection Extraction**
   - *Objective:* Dedicated spatial camera node driving viewport viewpoints.
   - *Architecture:* Implement `Source/KanVerse_Core/Scene/Camera3D.hpp/.cpp` inheriting `Node3D`. Compute view matrix from the inverse of its own world matrix:
-    $$\text{View} = \text{World}_{\text{camera}}^{-1}$$
-    Recalculate perspective projection matrix dynamically on window resize events.
+  $$\text{View} = \text{World}_{\text{camera}}^{-1}$$
+  Recalculate perspective projection matrix dynamically on window resize events.
   - *Verification:* Moving `Camera3D` through scene space alters viewport perspective cleanly without distorting object matrices.
 - [ ] **Step 3.5: Native Input System (Raw Keyboard & Mouse Deltas)**
   - *Objective:* Low-latency input capture without OS repeat delays.
@@ -214,7 +214,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 4.4: Blinn-Phong Shading Pipeline (`Phong.metal`)**
   - *Objective:* Physically inspired lighting calculation with diffuse and specular reflections.
   - *Architecture:* Author `Assets/Shaders/Phong.metal`. Evaluate Lambertian diffuse and Blinn-Phong half-angle specular highlights:
-    $$\mathbf{H} = \frac{\mathbf{L} + \mathbf{V}}{\|\mathbf{L} + \mathbf{V}\|}, \quad I_{\text{spec}} = (\max(0.0, \mathbf{N} \cdot \mathbf{H}))^{\text{shininess}}$$
+  $$\mathbf{H} = \frac{\mathbf{L} + \mathbf{V}}{\|\mathbf{L} + \mathbf{V}\|}, \quad I_{\text{spec}} = (\max(0.0, \mathbf{N} \cdot \mathbf{H}))^{\text{shininess}}$$
   - *Verification:* Shiny surfaces display specular highlights that move realistically as the player circles the object.
 - [ ] **Step 4.5: Directional Sun Light System**
   - *Objective:* Global illumination source simulating sun/moon light.
@@ -223,7 +223,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 4.6: Dynamic Point Light Array & Quadratic Attenuation**
   - *Objective:* Support localized indoor lighting sources with realistic distance falloff.
   - *Architecture:* Implement uniform buffer structure holding up to 16 point lights (position, color, intensity, radius). Apply attenuation formula:
-    $$\text{Atten}(d) = \max\left(0.0, 1.0 - \frac{d}{\text{radius}}\right)^2$$
+  $$\text{Atten}(d) = \max\left(0.0, 1.0 - \frac{d}{\text{radius}}\right)^2$$
   - *Verification:* Three dynamic point lights (Red, Green, Blue) orbit in the world, casting vibrant localized colored light onto nearby walls and floors.
 - [ ] **Step 4.7: Custom Framebuffer & Off-Screen Render Targets**
   - *Objective:* Render scenes to off-screen textures for picture-in-picture and post-processing passes.
@@ -249,11 +249,11 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 5.4: Declarative Text Scene Format (`.scene`)**
   - *Objective:* Human-readable scene composition separating level design from compiled C++ code.
   - *Architecture:* Design declarative grammar defining node hierarchies, local transforms, and attached components:
-    ```text
-    Node3D "Courtyard_Root" pos=[0,0,0] rot=[0,0,0,1] scale=[1,1,1]
-      MeshInstance3D "Wall_North" mesh="Assets/Models/Wall.obj" mat="Brick" pos=[0,0,10]
-      PointLight "Lantern" color=[1,0.8,0.4] intensity=4.0 radius=8.0 pos=[0,2,0]
-    ```
+  ```text
+  Node3D "Courtyard_Root" pos=[0,0,0] rot=[0,0,0,1] scale=[1,1,1]
+    MeshInstance3D "Wall_North" mesh="Assets/Models/Wall.obj" mat="Brick" pos=[0,0,10]
+    PointLight "Lantern" color=[1,0.8,0.4] intensity=4.0 radius=8.0 pos=[0,2,0]
+  ```
   - *Verification:* Text parser converts `.scene` string into a fully constructed in-memory node hierarchy.
 - [ ] **Step 5.5: Full Scene Save & Load Roundtrip**
   - *Objective:* Instant level persistence and dynamic level streaming.
@@ -304,8 +304,8 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 7.3: 3D Spatial Listener & Positional Attenuation**
   - *Objective:* Realistic 3D stereo panning and distance-based volume falloff.
   - *Architecture:* Create `AudioListener3D` tracking `Camera3D` position and forward/up vectors. Create `AudioSource3D` spatial node calculating azimuth angle $\theta$ for stereo channel panning:
-    $$\text{Pan}_{\text{L}} = \frac{1.0 - \sin\theta}{2}, \quad \text{Pan}_{\text{R}} = \frac{1.0 + \sin\theta}{2}$$
-    Apply inverse-square distance attenuation.
+  $$\text{Pan}_{\text{L}} = \frac{1.0 - \sin\theta}{2}, \quad \text{Pan}_{\text{R}} = \frac{1.0 + \sin\theta}{2}$$
+  Apply inverse-square distance attenuation.
   - *Verification:* A sound emitter placed in the scene pans smoothly from left to right ear as the player circles it, fading naturally with distance.
 - [ ] **Step 7.4: Multi-Channel Audio Mixer & Sound Trigger Bus**
   - *Objective:* Mix up to 32 simultaneous sound effects (gunfire, footsteps, wind ambiance).
@@ -319,7 +319,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 8.1: Signed Distance Field (SDF) Font Atlas Generator**
   - *Objective:* Resolution-independent, crisp vector-style typography.
   - *Architecture:* Implement font descriptor parser loading pre-baked SDF character glyph metrics and distance textures. Author `Assets/Shaders/FontSDF.metal` evaluating smooth distance fields:
-    $$\alpha = \text{smoothstep}(0.5 - \text{edge}, 0.5 + \text{edge}, \text{distance})$$
+  $$\alpha = \text{smoothstep}(0.5 - \text{edge}, 0.5 + \text{edge}, \text{distance})$$
   - *Verification:* Text strings render razor-sharp at extreme high resolutions and close-up scales without pixelation.
 - [ ] **Step 8.2: 2D Orthographic UI Layout Engine**
   - *Objective:* Anchor-based UI widget hierarchy for menus and HUDs.
@@ -362,8 +362,8 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 10.2: Grid-Based Voxel Fire Propagation System**
   - *Objective:* Combustible materials catching fire, burning, spreading, and collapsing.
   - *Architecture:* Implement `Source/KanVerse_Core/Systems/FireSystem.hpp/.cpp`. Maintain a 3D spatial voxel grid tracking fuel, temperature, and combustion states for flammable objects (wooden crates, wall beams). Apply thermal diffusion:
-    $$\Delta T_i = \sum_{j \in \text{neighbors}} k \cdot (T_j - T_i) \cdot \Delta t$$
-    Ignited voxels spawn fire particles and localized flickering dynamic point lights.
+  $$\Delta T_i = \sum_{j \in \text{neighbors}} k \cdot (T_j - T_i) \cdot \Delta t$$
+  Ignited voxels spawn fire particles and localized flickering dynamic point lights.
   - *Verification:* Lighting one corner of a wooden crate causes fire to spread naturally across adjacent wood structures, burning fuel and leaving charred remnants.
 - [ ] **Step 10.3: Interactive Trigger Volumes (`Area3D`) & Puzzle Switches**
   - *Objective:* Logic-driven gameplay puzzle mechanisms.
@@ -398,19 +398,19 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 - [ ] **Step 12.1: Open Urban / Compound Level Environment Assembly**
   - *Objective:* Unify all engine systems into a complete, seamless multi-zone sandbox.
   - *Architecture:* Author master `Level0.scene` containing:
-    - Open streets with drivable paths and parked vehicles (GTA style).
-    - Multi-story interior buildings with cover lanes, destructible crates, and enemy patrols (Call of Duty style).
-    - Elevated rooftops with moving platforms, bounce pads, and puzzle switches (Mario style).
+  - Open streets with drivable paths and parked vehicles (GTA style).
+  - Multi-story interior buildings with cover lanes, destructible crates, and enemy patrols (Call of Duty style).
+  - Elevated rooftops with moving platforms, bounce pads, and puzzle switches (Mario style).
   - *Verification:* The player seamlessly drives down the street, exits the car, fights through a building, and platform-jumps across rooftops with stable 60 FPS performance.
 - [ ] **Step 12.2: Objective Manager & Complete Game Loop**
   - *Objective:* Full game progression with clear objectives and win/loss states.
   - *Architecture:* Implement `MissionManager` tracking sequential objectives:
-    1. *Infiltrate the Compound.*
-    2. *Burn the Evidence Crate with Fire.*
-    3. *Solve the Rooftop Security Switch Puzzle.*
-    4. *Eliminate the Enemy Commander.*
-    5. *Escape via Getaway Vehicle.*
-    Handle player health depletion, death screen, checkpoint reloading, and mission victory screen.
+  1. *Infiltrate the Compound.*
+  2. *Burn the Evidence Crate with Fire.*
+  3. *Solve the Rooftop Security Switch Puzzle.*
+  4. *Eliminate the Enemy Commander.*
+  5. *Escape via Getaway Vehicle.*
+  Handle player health depletion, death screen, checkpoint reloading, and mission victory screen.
   - *Verification:* The user plays through the complete mission loop from title screen to victory screen without crashes or progression blockers.
 
 ---
