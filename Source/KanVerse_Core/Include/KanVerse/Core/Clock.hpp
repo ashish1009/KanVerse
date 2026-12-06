@@ -44,6 +44,17 @@ public:
   void tick() noexcept;
 
   /**
+   * @brief Sleeps and micro-spins to lock execution to the target frame rate.
+   *
+   * Measures time elapsed since the previous tick(), sleeps for the majority of
+   * the remaining frame budget to avoid CPU pegging, and performs a brief
+   * monotonic spin-wait for sub-millisecond precision.
+   *
+   * @param target_fps Desired frame rate in frames per second (defaults to 60.0).
+   */
+  void wait_for_target_frame_rate(double target_fps = 60.0) noexcept;
+
+  /**
    * @brief Returns the duration of the most recent frame in seconds.
    *
    * @return Frame delta time ($\Delta t$) in seconds.

@@ -88,15 +88,15 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
   - *Objective:* Eliminate runtime `malloc`/`free` during the frame tick.
   - *Architecture:* Implement `Source/KanVerse_Core/Memory/LinearArena.hpp/.cpp`. Reserve a 64 MB virtual memory block; implement pointer bump allocation with cache-line alignment (`alignas(64)`). Implement `reset()` to zero the offset at the end of each frame.
   - *Verification:* Allocate 10,000 transient math structs per frame; verify arena memory pointer resets to offset 0 with zero OS allocator overhead.
-- [ ] **Step 1.4: Fixed-Size Pool Allocator (Persistent Subsystems)**
+- [x] **Step 1.4: Fixed-Size Pool Allocator (Persistent Subsystems)**
   - *Objective:* Fast $O(1)$ allocation and deallocation for persistent engine entities.
   - *Architecture:* Implement `Source/KanVerse_Core/Memory/PoolAllocator.hpp` using an intrusive singly-linked free list within a contiguous 256 MB block.
   - *Verification:* Allocate and free 50,000 blocks in random sequence; assert zero fragmentation and zero pointer leaks.
-- [ ] **Step 1.5: Metal Device & Command Queue Initialization**
+- [x] **Step 1.5: Metal Device & Command Queue Initialization**
   - *Objective:* Interface with Apple Silicon GPU hardware.
   - *Architecture:* Create `Source/KanVerse_Core/RHI/Metal/MetalDevice.hpp/.mm`. Acquire default system `MTLCreateSystemDefaultDevice()`, inspect GPU name, and instantiate master `MTLCommandQueue`.
   - *Verification:* Application boots and logs GPU device descriptor (e.g., `"Apple M2 / Apple M3"`) to console.
-- [ ] **Step 1.6: CAMetalLayer & Swapchain Bridge**
+- [x] **Step 1.6: CAMetalLayer & Swapchain Bridge**
   - *Objective:* Bind native Cocoa window surface to the Metal graphics pipeline.
   - *Architecture:* Create `Source/KanVerse_Core/RHI/Metal/MetalSwapchain.hpp/.mm`. Attach `CAMetalLayer` as the backing layer of `MacWindow` content view. Configure pixel format `MTLPixelFormatBGRA8Unorm` and enable display sync (V-Sync).
   - *Verification:* Acquire `nextDrawable` surface on each frame loop tick; verify drawable dimensions match window backing scale.
@@ -118,6 +118,10 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 
 ## Phase 2: SIMD Math Engine, Vertex Buffers & 3D Primitives
 
+- [ ] **Step 2.0: Extract Graphics/Metal RHI into `KanVerse_Renderer` Module**
+  - *Objective:* Separate graphics hardware & rendering concerns out of `KanVerse_Core` into a dedicated `KanVerse_Renderer` static library before adding shaders, buffers, and 3D pipelines.
+  - *Architecture:* Create `Source/KanVerse_Renderer/KanVerse_Renderer.xcodeproj` (`libKanVerse_Renderer.a`) linking `KanVerse_Core`. Move `Graphics/Metal/` (`MetalDevice`, `MetalSwapchain`, etc.) from `Source/KanVerse_Core/` to `Source/KanVerse_Renderer/`, register the project in `KanVerse.xcworkspace`, and link `-lKanVerse_Renderer` in `KanVerse_Kreator`.
+  - *Verification:* `KanVerse_Core` remains pure OS/core/math/memory with zero Metal dependency; `KanVerse_Kreator` builds and runs identically via `KanVerse_Renderer`.
 - [ ] **Step 2.1: Column-Major SIMD Vector Library (`Vec2`, `Vec3`, `Vec4`)**
   - *Objective:* Fast, alignment-safe vector math without third-party dependencies.
   - *Architecture:* Create `Source/KanVerse_Core/Math/MathTypes.hpp`. Implement standard vector operators (addition, subtraction, scaling, dot product, cross product, normalization) optimized with ARM NEON intrinsics where applicable.

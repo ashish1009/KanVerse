@@ -18,6 +18,8 @@
 #include <KanVerse/Core/Memory/LinearArena.hpp>
 #include <KanVerse/Core/Memory/PoolAllocator.hpp>
 #include <KanVerse/Core/Version.hpp>
+#include <KanVerse/Graphics/Metal/MetalDevice.hpp>
+#include <KanVerse/Graphics/Metal/MetalSwapchain.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 
 #include <cassert>
@@ -150,6 +152,14 @@ int main(int argc, const char* argv[]) {
 
     KanVerse::Core::Memory::LinearArena frame_arena;
     KanVerse::Core::Memory::PoolAllocator entity_pool(64, 1024, 64);
+    KanVerse::Graphics::Metal::MetalDevice metal_device;
+    KanVerse::Graphics::Metal::MetalSwapchain swapchain(
+      metal_device,
+      window != nullptr ? window->get_native_handle() : nullptr);
+
+    KV_LOG_INFO("Swapchain ready: {}x{} pixels.",
+          swapchain.get_drawable_width(),
+          swapchain.get_drawable_height());
 
     // Startup sanity check: 64-byte alignment, arena reset, and O(1) pool block reuse.
     {
@@ -192,30 +202,38 @@ int main(int argc, const char* argv[]) {
     double log_accumulator_seconds = 0.0;
 
     while (window != nullptr && !window->should_close()) {
-      window->poll_events();
-      clock.tick();
+      @autoreleasepool {
+        window->poll_events();
+        clock.tick();
 
-      ++frame_count;
-      const double dt_seconds = clock.get_delta_time_seconds();
+        ++frame_count;
+        const double dt_seconds = clock.get_delta_time_seconds();
 
-      TransientFramePacket* packet =
-        frame_arena.emplace<TransientFramePacket>(frame_count, dt_seconds);
-      assert(packet != nullptr);
-      assert((reinterpret_cast<std::uintptr_t>(packet) % 64) == 0);
-      (void)packet;
+        void* drawable = swapchain.acquire_next_drawable();
+        assert(drawable != nullptr);
+        (void)drawable;
 
-      frame_arena.reset();
+        TransientFramePacket* packet =
+          frame_arena.emplace<TransientFramePacket>(frame_count, dt_seconds);
+        assert(packet != nullptr);
+        assert((reinterpret_cast<std::uintptr_t>(packet) % 64) == 0);
+        (void)packet;
 
-      log_accumulator_seconds += dt_seconds;
+        frame_arena.reset();
 
-      if (log_accumulator_seconds >= 1.0) {
-        KV_LOG_INFO("Frame: {} | dt: {:.3f} ms | Smoothed FPS: {:.1f} | Allocated: {}B / {}MB (Reset)",
-              frame_count,
-              dt_seconds * 1000.0,
-              clock.get_smoothed_fps(),
-              frame_arena.get_allocated_bytes(),
-              frame_arena.get_capacity() / (1024 * 1024));
-        log_accumulator_seconds -= 1.0;
+        log_accumulator_seconds += dt_seconds;
+
+        if (log_accumulator_seconds >= 1.0) {
+          KV_LOG_INFO("Frame: {} | dt: {:.3f} ms | Smoothed FPS: {:.1f} | Allocated: {}B / {}MB (Reset)",
+                frame_count,
+                dt_seconds * 1000.0,
+                clock.get_smoothed_fps(),
+                frame_arena.get_allocated_bytes(),
+                frame_arena.get_capacity() / (1024 * 1024));
+          log_accumulator_seconds -= 1.0;
+        }
+
+        clock.wait_for_target_frame_rate(60.0);
       }
     }
   }
