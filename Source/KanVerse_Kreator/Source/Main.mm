@@ -213,6 +213,38 @@ int main(int argc, const char* argv[]) {
       KV_LOG_INFO("Vector math subsystem verified: Vec2, Vec3, Vec4 SIMD checks passed.");
     }
 
+    // Startup verification: Mat4x4 layout, analytical inverse, perspective, and look_at.
+    {
+      using namespace KanVerse::Math;
+      static_assert(sizeof(Mat4x4) == 64, "Mat4x4 must be exactly 64 bytes");
+      static_assert(alignof(Mat4x4) == 16, "Mat4x4 must be 16-byte aligned");
+
+      const Mat4x4 T = Mat4x4::translate(Vec3{10.0f, -5.0f, 2.5f});
+      const Mat4x4 R = Mat4x4::rotate(radians(45.0f), Vec3::up());
+      const Mat4x4 M = T * R;
+      const Mat4x4 invM = M.inverse();
+      const Mat4x4 result = M * invM;
+
+      for (int col = 0; col < 4; ++col) {
+        for (int row = 0; row < 4; ++row) {
+          const float expected = (col == row) ? 1.0f : 0.0f;
+          assert(approx_equal(result.m[col][row], expected, 1e-5f));
+        }
+      }
+
+      const Mat4x4 proj = Mat4x4::perspective(radians(60.0f), 16.0f / 9.0f, 0.1f, 100.0f);
+      const Vec4 near_pt = proj * Vec4{0.0f, 0.0f, -0.1f, 1.0f};
+      const Vec4 far_pt = proj * Vec4{0.0f, 0.0f, -100.0f, 1.0f};
+      assert(approx_equal(near_pt.z / near_pt.w, 0.0f, 1e-5f));
+      assert(approx_equal(far_pt.z / far_pt.w, 1.0f, 1e-5f));
+
+      const Mat4x4 view = Mat4x4::look_at(Vec3{0.0f, 0.0f, 5.0f}, Vec3::zero(), Vec3::up());
+      const Vec3 view_origin = view.transform_point(Vec3::zero());
+      assert(approx_equal(view_origin.z, -5.0f, 1e-5f));
+
+      KV_LOG_INFO("Matrix math engine verified: 4x4 SIMD column-major checks passed.");
+    }
+
     /**
      * @struct TransientFramePacket
      * @brief Per-frame scratch payload allocated from EngineContext::get_frame_arena().

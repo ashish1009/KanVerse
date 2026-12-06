@@ -128,7 +128,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
   - *Objective:* Fast, alignment-safe vector math without third-party dependencies.
   - *Architecture:* Create `Source/KanVerse_Core/Math/MathTypes.hpp`. Implement standard vector operators (addition, subtraction, scaling, dot product, cross product, normalization) optimized with ARM NEON intrinsics where applicable.
   - *Verification:* Unit assertions verify vector cross products and normalization within floating-point tolerance $\epsilon = 10^{-6}$.
-- [ ] **Step 2.2: 4x4 Matrix Engine (`Mat4x4`) & Transform Projections**
+- [x] **Step 2.2: 4x4 Matrix Engine (`Mat4x4`) & Transform Projections**
   - *Objective:* Column-major matrix transformations matching Metal GPU conventions.
   - *Architecture:* Implement `Mat4x4` struct with translation, scaling, axis-angle rotation, and matrix multiplication. Implement `Mat4x4::perspective(fov, aspect, near, far)` and `Mat4x4::look_at(eye, target, up)`.
   - *Verification:* Multiplying matrix by its analytical inverse produces exact identity matrix $I_4$.

@@ -27,6 +27,7 @@
 		A100001A0000000000000001 /* Vec3.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001B0000000000000001 /* Vec3.hpp */; };
 		A100001B0000000000000001 /* Vec4.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001C0000000000000001 /* Vec4.hpp */; };
 		A100001C0000000000000001 /* Math.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001D0000000000000001 /* Math.hpp */; };
+		A100001D0000000000000001 /* Mat4x4.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001E0000000000000001 /* Mat4x4.hpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -51,6 +52,7 @@
 		A200001B0000000000000001 /* Vec3.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Vec3.hpp; sourceTree = "<group>"; };
 		A200001C0000000000000001 /* Vec4.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Vec4.hpp; sourceTree = "<group>"; };
 		A200001D0000000000000001 /* Math.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Math.hpp; sourceTree = "<group>"; };
+		A200001E0000000000000001 /* Mat4x4.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Mat4x4.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -99,6 +101,7 @@
 				A200001B0000000000000001 /* Vec3.hpp */,
 				A200001C0000000000000001 /* Vec4.hpp */,
 				A200001D0000000000000001 /* Math.hpp */,
+				A200001E0000000000000001 /* Mat4x4.hpp */,
 			);
 			path = Math;
 			sourceTree = "<group>";
@@ -213,6 +216,7 @@
 				A100001A0000000000000001 /* Vec3.hpp in Headers */,
 				A100001B0000000000000001 /* Vec4.hpp in Headers */,
 				A100001C0000000000000001 /* Math.hpp in Headers */,
+				A100001D0000000000000001 /* Mat4x4.hpp in Headers */,
 				A10000020000000000000001 /* Window.hpp in Headers */,
 				A10000030000000000000001 /* MacWindow.hpp in Headers */,
 			);
