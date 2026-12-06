@@ -15,6 +15,7 @@
 #include <KanVerse/Core/EngineContext.hpp>
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Core/Version.hpp>
+#include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
@@ -188,6 +189,28 @@ int main(int argc, const char* argv[]) {
       assert(block_b == block_a);
       pool.free_block(block_b);
       assert(pool.get_active_count() == 0);
+    }
+
+    // Startup verification: SIMD vector sizes, alignments, cross product, and normalization.
+    {
+      using namespace KanVerse::Math;
+      static_assert(sizeof(Vec2) == 8, "Vec2 must be 8 bytes");
+      static_assert(sizeof(Vec3) == 16, "Vec3 must be 16 bytes");
+      static_assert(sizeof(Vec4) == 16, "Vec4 must be 16 bytes");
+      static_assert(alignof(Vec4) == 16, "Vec4 must be 16-byte aligned");
+
+      const Vec3 right = Vec3::right();
+      const Vec3 up = Vec3::up();
+      const Vec3 cross_result = Vec3::cross(right, up);
+      assert(approx_equal(cross_result.x, 0.0f));
+      assert(approx_equal(cross_result.y, 0.0f));
+      assert(approx_equal(cross_result.z, 1.0f));
+
+      const Vec3 norm_vec = Vec3{3.0f, 4.0f, 0.0f}.normalized();
+      assert(approx_equal(norm_vec.length(), 1.0f));
+      assert(approx_equal(Vec4::dot(Vec4{1.0f, 2.0f, 3.0f, 4.0f}, Vec4{2.0f, 3.0f, 4.0f, 5.0f}), 40.0f));
+
+      KV_LOG_INFO("Vector math subsystem verified: Vec2, Vec3, Vec4 SIMD checks passed.");
     }
 
     /**

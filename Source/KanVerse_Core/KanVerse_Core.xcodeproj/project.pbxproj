@@ -22,6 +22,11 @@
 		A100000D0000000000000001 /* PoolAllocator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200000E0000000000000001 /* PoolAllocator.cpp */; };
 		A10000160000000000000001 /* EngineContext.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000170000000000000001 /* EngineContext.hpp */; };
 		A10000170000000000000001 /* EngineContext.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000180000000000000001 /* EngineContext.cpp */; };
+		A10000180000000000000001 /* MathCommon.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000190000000000000001 /* MathCommon.hpp */; };
+		A10000190000000000000001 /* Vec2.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001A0000000000000001 /* Vec2.hpp */; };
+		A100001A0000000000000001 /* Vec3.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001B0000000000000001 /* Vec3.hpp */; };
+		A100001B0000000000000001 /* Vec4.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001C0000000000000001 /* Vec4.hpp */; };
+		A100001C0000000000000001 /* Math.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001D0000000000000001 /* Math.hpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -41,6 +46,11 @@
 		A200000E0000000000000001 /* PoolAllocator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PoolAllocator.cpp; sourceTree = "<group>"; };
 		A20000170000000000000001 /* EngineContext.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = EngineContext.hpp; sourceTree = "<group>"; };
 		A20000180000000000000001 /* EngineContext.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = EngineContext.cpp; sourceTree = "<group>"; };
+		A20000190000000000000001 /* MathCommon.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MathCommon.hpp; sourceTree = "<group>"; };
+		A200001A0000000000000001 /* Vec2.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Vec2.hpp; sourceTree = "<group>"; };
+		A200001B0000000000000001 /* Vec3.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Vec3.hpp; sourceTree = "<group>"; };
+		A200001C0000000000000001 /* Vec4.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Vec4.hpp; sourceTree = "<group>"; };
+		A200001D0000000000000001 /* Math.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Math.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -75,9 +85,22 @@
 			isa = PBXGroup;
 			children = (
 				A40000040000000000000001 /* Core */,
+				A40000130000000000000001 /* Math */,
 				A40000050000000000000001 /* Platform */,
 			);
 			path = KanVerse;
+			sourceTree = "<group>";
+		};
+		A40000130000000000000001 /* Math */ = {
+			isa = PBXGroup;
+			children = (
+				A20000190000000000000001 /* MathCommon.hpp */,
+				A200001A0000000000000001 /* Vec2.hpp */,
+				A200001B0000000000000001 /* Vec3.hpp */,
+				A200001C0000000000000001 /* Vec4.hpp */,
+				A200001D0000000000000001 /* Math.hpp */,
+			);
+			path = Math;
 			sourceTree = "<group>";
 		};
 		A40000040000000000000001 /* Core */ = {
@@ -185,6 +208,11 @@
 				A10000160000000000000001 /* EngineContext.hpp in Headers */,
 				A100000A0000000000000001 /* LinearArena.hpp in Headers */,
 				A100000B0000000000000001 /* PoolAllocator.hpp in Headers */,
+				A10000180000000000000001 /* MathCommon.hpp in Headers */,
+				A10000190000000000000001 /* Vec2.hpp in Headers */,
+				A100001A0000000000000001 /* Vec3.hpp in Headers */,
+				A100001B0000000000000001 /* Vec4.hpp in Headers */,
+				A100001C0000000000000001 /* Math.hpp in Headers */,
 				A10000020000000000000001 /* Window.hpp in Headers */,
 				A10000030000000000000001 /* MacWindow.hpp in Headers */,
 			);

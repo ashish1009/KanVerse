@@ -124,7 +124,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
   - *Objective:* Separate graphics hardware & rendering concerns out of `KanVerse_Core` into a dedicated `KanVerse_Renderer` static library before adding shaders, buffers, and 3D pipelines.
   - *Architecture:* Create `Source/KanVerse_Renderer/KanVerse_Renderer.xcodeproj` (`libKanVerse_Renderer.a`) linking `KanVerse_Core`. Move `Graphics/Metal/` (`MetalDevice`, `MetalSwapchain`, `MetalRenderer`) and `Metal.framework` / `QuartzCore.framework` linkage from `Source/KanVerse_Core/` to `Source/KanVerse_Renderer/`, register the project in `KanVerse.xcworkspace`, and link `-lKanVerse_Renderer` in `KanVerse_Kreator`.
   - *Verification:* `KanVerse_Core` remains pure OS/core/math/memory with zero Metal dependency; `KanVerse_Kreator` builds and runs identically via `KanVerse_Renderer`.
-- [ ] **Step 2.1: Column-Major SIMD Vector Library (`Vec2`, `Vec3`, `Vec4`)**
+- [x] **Step 2.1: Column-Major SIMD Vector Library (`Vec2`, `Vec3`, `Vec4`)**
   - *Objective:* Fast, alignment-safe vector math without third-party dependencies.
   - *Architecture:* Create `Source/KanVerse_Core/Math/MathTypes.hpp`. Implement standard vector operators (addition, subtraction, scaling, dot product, cross product, normalization) optimized with ARM NEON intrinsics where applicable.
   - *Verification:* Unit assertions verify vector cross products and normalization within floating-point tolerance $\epsilon = 10^{-6}$.
