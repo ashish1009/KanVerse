@@ -245,6 +245,32 @@ int main(int argc, const char* argv[]) {
       KV_LOG_INFO("Matrix math engine verified: 4x4 SIMD column-major checks passed.");
     }
 
+    // Startup verification: Quat layout, Z-90 rotation, concatenation norm, and slerp.
+    {
+      using namespace KanVerse::Math;
+      static_assert(sizeof(Quat) == 16, "Quat must be exactly 16 bytes");
+      static_assert(alignof(Quat) == 16, "Quat must be 16-byte aligned");
+
+      const Quat rot_z90 = Quat::from_axis_angle(Vec3{0.0f, 0.0f, 1.0f}, HALF_PI);
+      const Vec3 rotated = rot_z90 * Vec3{1.0f, 0.0f, 0.0f};
+      assert(approx_equal(rotated.x, 0.0f, 1e-5f));
+      assert(approx_equal(rotated.y, 1.0f, 1e-5f));
+      assert(approx_equal(rotated.z, 0.0f, 1e-5f));
+
+      const Quat q1 = Quat::identity();
+      const Quat q2 = Quat::from_axis_angle(Vec3{0.0f, 1.0f, 0.0f}, HALF_PI);
+      const Quat concat = (rot_z90 * q2).normalized();
+      assert(approx_equal(concat.length(), 1.0f, 1e-5f));
+
+      const Quat half_turn = Quat::slerp(q1, q2, 0.5f);
+      assert(approx_equal(half_turn.length(), 1.0f, 1e-5f));
+      const Vec3 half_vec = half_turn * Vec3{0.0f, 0.0f, 1.0f};
+      assert(approx_equal(half_vec.x, std::sin(HALF_PI * 0.5f), 1e-5f));
+      assert(approx_equal(half_vec.z, std::cos(HALF_PI * 0.5f), 1e-5f));
+
+      KV_LOG_INFO("Quaternion subsystem verified: gimbal-lock-free math checks passed.");
+    }
+
     /**
      * @struct TransientFramePacket
      * @brief Per-frame scratch payload allocated from EngineContext::get_frame_arena().

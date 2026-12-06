@@ -132,7 +132,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
   - *Objective:* Column-major matrix transformations matching Metal GPU conventions.
   - *Architecture:* Implement `Mat4x4` struct with translation, scaling, axis-angle rotation, and matrix multiplication. Implement `Mat4x4::perspective(fov, aspect, near, far)` and `Mat4x4::look_at(eye, target, up)`.
   - *Verification:* Multiplying matrix by its analytical inverse produces exact identity matrix $I_4$.
-- [ ] **Step 2.3: Gimbal-Lock-Free Quaternion Math (`Quat`)**
+- [x] **Step 2.3: Gimbal-Lock-Free Quaternion Math (`Quat`)**
   - *Objective:* Full 3D rotation representation without Euler angle singularities.
   - *Architecture:* Implement `Quat` with Hamilton product, conjugate, norm, spherical linear interpolation (`slerp`), and conversion to `Mat4x4`.
   - *Verification:* Slerp smoothly interpolates between two $90^\circ$ orientation vectors; asserts unit norm preservation.
@@ -165,6 +165,10 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 
 ## Phase 3: Spatial Node Hierarchy & First-Person 3D Camera System
 
+- [ ] **Step 3.0: Extract Platform Layer into `KanVerse_Platform` Module**
+  - *Objective:* Isolate all OS windowing, AppKit/Cocoa bridging, and upcoming input/HID subsystems out of `KanVerse_Core` into a dedicated `KanVerse_Platform` static library.
+  - *Architecture:* Create `Source/KanVerse_Platform/KanVerse_Platform.xcodeproj` (`libKanVerse_Platform.a`) linking `KanVerse_Core` + `AppKit`/`Cocoa`. Move `Platform/` (`IWindow`, `MacWindow`) from `Source/KanVerse_Core/` to `Source/KanVerse_Platform/`, register it in `KanVerse.xcworkspace`, and link `-lKanVerse_Platform` in `KanVerse_Kreator`.
+  - *Verification:* `KanVerse_Core` becomes 100% pure C++23 with zero Objective-C/AppKit dependencies; `KanVerse_Kreator` builds and runs identically.
 - [ ] **Step 3.1: Core Node Entity Tree (`Node`)**
   - *Objective:* Establish hierarchical scene-graph infrastructure for all engine objects.
   - *Architecture:* Create `Source/KanVerse_Core/Scene/Node.hpp/.cpp`. Implement parent-child tree pointers (`m_parent`, `m_children`), name tags, and virtual lifecycle hooks: `on_enter_tree()`, `on_ready()`, `on_process(float dt)`, and `on_exit_tree()`.
