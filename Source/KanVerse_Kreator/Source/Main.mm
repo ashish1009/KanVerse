@@ -2,9 +2,10 @@
  * @file Main.mm
  * @brief Programmatic macOS application entry point for KanVerse_Kreator.
  *
- * Bootstraps NSApplication without Storyboard or XIB resources, logs engine
- * identity and version metadata, instantiates the primary 1280x720
- * KanVerse::Platform::MacWindow viewport, and runs the native Cocoa event loop.
+ * Bootstraps NSApplication without Storyboard or XIB resources, initializes
+ * the primary 1280x720 KanVerse::Platform::MacWindow viewport, logs startup
+ * diagnostics via KanVerse::Core::Logger, and drives the real-time engine
+ * frame loop with KanVerse::Core::Clock.
  *
  * @author KanVerse Engine Core Team
  * @date 2026
@@ -12,10 +13,12 @@
 
 #import <Cocoa/Cocoa.h>
 
+#include <KanVerse/Core/Clock.hpp>
+#include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Core/Version.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 
-#include <iostream>
+#include <cstdint>
 #include <memory>
 
 /**
@@ -31,9 +34,25 @@
     std::unique_ptr<KanVerse::Platform::IWindow> m_window;
 }
 
+/**
+ * @brief Initializes the main menu, startup logs, and primary viewport window.
+ */
+- (void)initializeViewport;
+
+/**
+ * @brief Returns a non-owning pointer to the primary viewport window.
+ *
+ * @return Non-owning IWindow* managed by the application delegate.
+ */
+- (KanVerse::Platform::IWindow*)mainWindow;
+
 @end
 
 @implementation KanVerseAppDelegate
+
+- (KanVerse::Platform::IWindow*)mainWindow {
+    return m_window.get();
+}
 
 /**
  * @brief Constructs and assigns the programmatic Cocoa main menu bar.
@@ -56,15 +75,16 @@
     [NSApp setMainMenu:mainMenu];
 }
 
-- (void)applicationDidFinishLaunching:(NSNotification*)notification {
-    (void)notification;
+- (void)initializeViewport {
+    if (m_window != nullptr) {
+        return;
+    }
 
     [self setupMainMenu];
 
-    std::cout << KanVerse::Core::get_engine_name()
-              << " v"
-              << KanVerse::Core::get_version_string()
-              << '\n';
+    KV_LOG_INFO("Starting {} v{}",
+                KanVerse::Core::get_engine_name(),
+                KanVerse::Core::get_version_string());
 
     m_window = std::make_unique<KanVerse::Platform::MacWindow>(
         "KanVerse Kreator - Viewport",
@@ -81,6 +101,11 @@
     }
 }
 
+- (void)applicationDidFinishLaunching:(NSNotification*)notification {
+    (void)notification;
+    [self initializeViewport];
+}
+
 - (BOOL)applicationShouldTerminateAfterLastWindowClosed:(NSApplication*)sender {
     (void)sender;
     return YES;
@@ -88,6 +113,7 @@
 
 - (void)applicationWillTerminate:(NSNotification*)notification {
     (void)notification;
+    KV_LOG_INFO("Shutting down {}", KanVerse::Core::get_engine_name());
     m_window.reset();
 }
 
@@ -97,7 +123,7 @@
  * @brief Native macOS entry point for KanVerse_Kreator.
  *
  * Configures NSApplication with regular activation policy, attaches
- * KanVerseAppDelegate, and enters the Cocoa run loop.
+ * KanVerseAppDelegate, and drives the monotonic frame loop until window close.
  *
  * @param argc Command-line argument count.
  * @param argv Command-line argument vector.
@@ -113,8 +139,31 @@ int main(int argc, const char* argv[]) {
 
         KanVerseAppDelegate* delegate = [[KanVerseAppDelegate alloc] init];
         [app setDelegate:delegate];
+        [app finishLaunching];
+        [delegate initializeViewport];
 
-        [app run];
+        KanVerse::Platform::IWindow* window = [delegate mainWindow];
+        KanVerse::Core::Clock clock;
+
+        std::uint64_t frame_count = 0;
+        double log_accumulator_seconds = 0.0;
+
+        while (window != nullptr && !window->should_close()) {
+            window->poll_events();
+            clock.tick();
+
+            ++frame_count;
+            const double dt_seconds = clock.get_delta_time_seconds();
+            log_accumulator_seconds += dt_seconds;
+
+            if (log_accumulator_seconds >= 1.0) {
+                KV_LOG_INFO("Frame: {} | dt: {:.3f} ms | Smoothed FPS: {:.1f}",
+                            frame_count,
+                            dt_seconds * 1000.0,
+                            clock.get_smoothed_fps());
+                log_accumulator_seconds -= 1.0;
+            }
+        }
     }
 
     return 0;

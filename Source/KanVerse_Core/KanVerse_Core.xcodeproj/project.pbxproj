@@ -12,6 +12,10 @@
 		A10000030000000000000001 /* MacWindow.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* MacWindow.hpp */; };
 		A10000040000000000000001 /* Version.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* Version.cpp */; };
 		A10000050000000000000001 /* MacWindow.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* MacWindow.mm */; };
+		A10000060000000000000001 /* Logger.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000070000000000000001 /* Logger.hpp */; };
+		A10000070000000000000001 /* Clock.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000080000000000000001 /* Clock.hpp */; };
+		A10000080000000000000001 /* Logger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000090000000000000001 /* Logger.cpp */; };
+		A10000090000000000000001 /* Clock.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200000A0000000000000001 /* Clock.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +25,10 @@
 		A20000040000000000000001 /* Version.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Version.cpp; sourceTree = "<group>"; };
 		A20000050000000000000001 /* MacWindow.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MacWindow.mm; sourceTree = "<group>"; };
 		A20000060000000000000001 /* libKanVerse_Core.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_Core.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		A20000070000000000000001 /* Logger.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Logger.hpp; sourceTree = "<group>"; };
+		A20000080000000000000001 /* Clock.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Clock.hpp; sourceTree = "<group>"; };
+		A20000090000000000000001 /* Logger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Logger.cpp; sourceTree = "<group>"; };
+		A200000A0000000000000001 /* Clock.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Clock.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -64,6 +72,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000010000000000000001 /* Version.hpp */,
+				A20000070000000000000001 /* Logger.hpp */,
+				A20000080000000000000001 /* Clock.hpp */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -98,6 +108,8 @@
 			isa = PBXGroup;
 			children = (
 				A20000040000000000000001 /* Version.cpp */,
+				A20000090000000000000001 /* Logger.cpp */,
+				A200000A0000000000000001 /* Clock.cpp */,
 			);
 			path = Core;
 			sourceTree = "<group>";
@@ -134,6 +146,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000010000000000000001 /* Version.hpp in Headers */,
+				A10000060000000000000001 /* Logger.hpp in Headers */,
+				A10000070000000000000001 /* Clock.hpp in Headers */,
 				A10000020000000000000001 /* Window.hpp in Headers */,
 				A10000030000000000000001 /* MacWindow.hpp in Headers */,
 			);
@@ -197,6 +211,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				A10000040000000000000001 /* Version.cpp in Sources */,
+				A10000080000000000000001 /* Logger.cpp in Sources */,
+				A10000090000000000000001 /* Clock.cpp in Sources */,
 				A10000050000000000000001 /* MacWindow.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

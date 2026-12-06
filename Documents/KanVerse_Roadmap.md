@@ -76,11 +76,11 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
 
 ## Phase 1: Core Subsystems, Memory Arenas & Metal Graphics Hardware Interface (RHI)
 
-- [ ] **Step 1.1: Zero-Allocation Diagnostic Logger**
+- [x] **Step 1.1: Zero-Allocation Diagnostic Logger**
   - *Objective:* High-throughput, thread-safe console logging with zero runtime heap allocation.
   - *Architecture:* Create `Source/KanVerse_Core/Core/Logger.hpp/.cpp`. Implement compile-time formatted macros `KV_LOG_INFO`, `KV_LOG_WARN`, `KV_LOG_ERROR` using fixed stack-allocated scratch buffers (4096 bytes) and ANSI terminal color escape codes.
   - *Verification:* Log mixed variable types (`int`, `float`, `const char*`); console outputs color-coded lines with timestamp tags.
-- [ ] **Step 1.2: Monotonic High-Resolution Clock & Frame Pacer**
+- [x] **Step 1.2: Monotonic High-Resolution Clock & Frame Pacer**
   - *Objective:* High-precision microsecond frame timing and FPS calculations.
   - *Architecture:* Implement `Source/KanVerse_Core/Core/Clock.hpp/.cpp` wrapping Apple's `mach_absolute_time` and `mach_timebase_info`. Compute delta time ($\Delta t$), total elapsed runtime, and rolling 60-frame average FPS.
   - *Verification:* Console outputs smoothed frame time ($\Delta t \approx 16.66\text{ ms}$) and locked 60 FPS readout every second.

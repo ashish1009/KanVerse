@@ -9,6 +9,7 @@
  * @date 2026
  */
 
+#include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 
 #import <AppKit/AppKit.h>
@@ -55,6 +56,7 @@
 - (void)windowWillClose:(NSNotification*)notification {
     (void)notification;
     _shouldClose = YES;
+    KV_LOG_INFO("MacWindow received close request.");
 }
 
 - (void)windowDidResize:(NSNotification*)notification {
@@ -64,6 +66,17 @@
         _contentWidth = static_cast<std::uint32_t>(bounds.size.width);
         _contentHeight = static_cast<std::uint32_t>(bounds.size.height);
     }
+    KV_LOG_TRACE("MacWindow focus/state changed.");
+}
+
+- (void)windowDidBecomeKey:(NSNotification*)notification {
+    (void)notification;
+    KV_LOG_TRACE("MacWindow focus/state changed.");
+}
+
+- (void)windowDidResignKey:(NSNotification*)notification {
+    (void)notification;
+    KV_LOG_TRACE("MacWindow focus/state changed.");
 }
 
 @end
@@ -105,6 +118,7 @@ MacWindow::MacWindow(const std::string& title,
                                                            defer:NO];
 
         if (window == nil) {
+            KV_LOG_WARN("Failed to allocate NSWindow for \"{}\".", title);
             return;
         }
 
@@ -132,6 +146,8 @@ MacWindow::MacWindow(const std::string& title,
 
         m_impl->window = window;
         m_impl->delegate = delegate;
+
+        KV_LOG_INFO("MacWindow created: \"{}\" ({}x{})", title, width, height);
     }
 }
 
@@ -152,6 +168,7 @@ MacWindow::~MacWindow() noexcept {
     }
 
     m_impl.reset();
+    KV_LOG_INFO("MacWindow destroyed cleanly.");
 }
 
 void MacWindow::poll_events() noexcept {
