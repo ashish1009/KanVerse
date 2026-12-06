@@ -136,7 +136,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
   - *Objective:* Full 3D rotation representation without Euler angle singularities.
   - *Architecture:* Implement `Quat` with Hamilton product, conjugate, norm, spherical linear interpolation (`slerp`), and conversion to `Mat4x4`.
   - *Verification:* Slerp smoothly interpolates between two $90^\circ$ orientation vectors; asserts unit norm preservation.
-- [ ] **Step 2.4: Metal Shading Language (MSL) Pipeline & Basic Shader**
+- [x] **Step 2.4: Metal Shading Language (MSL) Pipeline & Basic Shader**
   - *Objective:* Compile GPU shader programs from raw source code at runtime.
   - *Architecture:* Create `Assets/Shaders/Basic.metal`. Write vertex and fragment shaders accepting 3D positions (`float3`) and vertex colors (`float4`). Implement `Source/KanVerse_Core/RHI/Metal/MetalPipeline.hpp/.mm` compiling `MTLRenderPipelineState`.
   - *Verification:* Shader compiles cleanly on boot; logs pipeline state object creation confirmation.

@@ -17,6 +17,9 @@
 		C10000080000000000000001 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C20000080000000000000001 /* QuartzCore.framework */; };
 		C10000090000000000000001 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C20000090000000000000001 /* Cocoa.framework */; };
 		C100000A0000000000000001 /* IRenderer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200000B0000000000000001 /* IRenderer.hpp */; };
+		C100000B0000000000000001 /* MetalPipeline.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200000C0000000000000001 /* MetalPipeline.hpp */; };
+		C100000C0000000000000001 /* BasicShaderSource.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200000D0000000000000001 /* BasicShaderSource.hpp */; };
+		C100000D0000000000000001 /* MetalPipeline.mm in Sources */ = {isa = PBXBuildFile; fileRef = C200000E0000000000000001 /* MetalPipeline.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -31,6 +34,9 @@
 		C20000090000000000000001 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		C200000A0000000000000001 /* libKanVerse_Renderer.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_Renderer.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		C200000B0000000000000001 /* IRenderer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IRenderer.hpp; sourceTree = "<group>"; };
+		C200000C0000000000000001 /* MetalPipeline.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalPipeline.hpp; sourceTree = "<group>"; };
+		C200000D0000000000000001 /* BasicShaderSource.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = BasicShaderSource.hpp; sourceTree = "<group>"; };
+		C200000E0000000000000001 /* MetalPipeline.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalPipeline.mm; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -78,6 +84,7 @@
 			children = (
 				C200000B0000000000000001 /* IRenderer.hpp */,
 				C40000050000000000000001 /* Metal */,
+				C400000A0000000000000001 /* Shaders */,
 			);
 			path = Renderer;
 			sourceTree = "<group>";
@@ -88,8 +95,17 @@
 				C20000010000000000000001 /* MetalDevice.hpp */,
 				C20000020000000000000001 /* MetalSwapchain.hpp */,
 				C20000030000000000000001 /* MetalRenderer.hpp */,
+				C200000C0000000000000001 /* MetalPipeline.hpp */,
 			);
 			path = Metal;
+			sourceTree = "<group>";
+		};
+		C400000A0000000000000001 /* Shaders */ = {
+			isa = PBXGroup;
+			children = (
+				C200000D0000000000000001 /* BasicShaderSource.hpp */,
+			);
+			path = Shaders;
 			sourceTree = "<group>";
 		};
 		C40000060000000000000001 /* Source */ = {
@@ -106,6 +122,7 @@
 				C20000040000000000000001 /* MetalDevice.mm */,
 				C20000050000000000000001 /* MetalSwapchain.mm */,
 				C20000060000000000000001 /* MetalRenderer.mm */,
+				C200000E0000000000000001 /* MetalPipeline.mm */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -139,6 +156,8 @@
 				C10000010000000000000001 /* MetalDevice.hpp in Headers */,
 				C10000020000000000000001 /* MetalSwapchain.hpp in Headers */,
 				C10000030000000000000001 /* MetalRenderer.hpp in Headers */,
+				C100000B0000000000000001 /* MetalPipeline.hpp in Headers */,
+				C100000C0000000000000001 /* BasicShaderSource.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -205,6 +224,7 @@
 				C10000040000000000000001 /* MetalDevice.mm in Sources */,
 				C10000050000000000000001 /* MetalSwapchain.mm in Sources */,
 				C10000060000000000000001 /* MetalRenderer.mm in Sources */,
+				C100000D0000000000000001 /* MetalPipeline.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

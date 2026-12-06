@@ -18,8 +18,10 @@
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
+#include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
 
 #include <cassert>
 #include <cmath>
@@ -166,6 +168,10 @@ int main(int argc, const char* argv[]) {
       metal_device,
       window->get_native_handle());
     KanVerse::Renderer::Metal::MetalRenderer renderer(metal_device, swapchain);
+    KanVerse::Renderer::Metal::MetalPipeline pipeline(
+      metal_device,
+      KanVerse::Renderer::Shaders::k_basic_shader_source);
+    assert(pipeline.is_valid());
 
     // Startup sanity check: 64-byte alignment, arena reset, and O(1) pool block reuse.
     {
