@@ -16,6 +16,10 @@
 		A10000070000000000000001 /* Clock.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000080000000000000001 /* Clock.hpp */; };
 		A10000080000000000000001 /* Logger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000090000000000000001 /* Logger.cpp */; };
 		A10000090000000000000001 /* Clock.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200000A0000000000000001 /* Clock.cpp */; };
+		A100000A0000000000000001 /* LinearArena.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200000B0000000000000001 /* LinearArena.hpp */; };
+		A100000B0000000000000001 /* PoolAllocator.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200000C0000000000000001 /* PoolAllocator.hpp */; };
+		A100000C0000000000000001 /* LinearArena.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200000D0000000000000001 /* LinearArena.cpp */; };
+		A100000D0000000000000001 /* PoolAllocator.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200000E0000000000000001 /* PoolAllocator.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +33,10 @@
 		A20000080000000000000001 /* Clock.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Clock.hpp; sourceTree = "<group>"; };
 		A20000090000000000000001 /* Logger.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Logger.cpp; sourceTree = "<group>"; };
 		A200000A0000000000000001 /* Clock.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Clock.cpp; sourceTree = "<group>"; };
+		A200000B0000000000000001 /* LinearArena.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = LinearArena.hpp; sourceTree = "<group>"; };
+		A200000C0000000000000001 /* PoolAllocator.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PoolAllocator.hpp; sourceTree = "<group>"; };
+		A200000D0000000000000001 /* LinearArena.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LinearArena.cpp; sourceTree = "<group>"; };
+		A200000E0000000000000001 /* PoolAllocator.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PoolAllocator.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -74,8 +82,18 @@
 				A20000010000000000000001 /* Version.hpp */,
 				A20000070000000000000001 /* Logger.hpp */,
 				A20000080000000000000001 /* Clock.hpp */,
+				A400000C0000000000000001 /* Memory */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		A400000C0000000000000001 /* Memory */ = {
+			isa = PBXGroup;
+			children = (
+				A200000B0000000000000001 /* LinearArena.hpp */,
+				A200000C0000000000000001 /* PoolAllocator.hpp */,
+			);
+			path = Memory;
 			sourceTree = "<group>";
 		};
 		A40000050000000000000001 /* Platform */ = {
@@ -110,8 +128,18 @@
 				A20000040000000000000001 /* Version.cpp */,
 				A20000090000000000000001 /* Logger.cpp */,
 				A200000A0000000000000001 /* Clock.cpp */,
+				A400000D0000000000000001 /* Memory */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		A400000D0000000000000001 /* Memory */ = {
+			isa = PBXGroup;
+			children = (
+				A200000D0000000000000001 /* LinearArena.cpp */,
+				A200000E0000000000000001 /* PoolAllocator.cpp */,
+			);
+			path = Memory;
 			sourceTree = "<group>";
 		};
 		A40000090000000000000001 /* Platform */ = {
@@ -148,6 +176,8 @@
 				A10000010000000000000001 /* Version.hpp in Headers */,
 				A10000060000000000000001 /* Logger.hpp in Headers */,
 				A10000070000000000000001 /* Clock.hpp in Headers */,
+				A100000A0000000000000001 /* LinearArena.hpp in Headers */,
+				A100000B0000000000000001 /* PoolAllocator.hpp in Headers */,
 				A10000020000000000000001 /* Window.hpp in Headers */,
 				A10000030000000000000001 /* MacWindow.hpp in Headers */,
 			);
@@ -213,6 +243,8 @@
 				A10000040000000000000001 /* Version.cpp in Sources */,
 				A10000080000000000000001 /* Logger.cpp in Sources */,
 				A10000090000000000000001 /* Clock.cpp in Sources */,
+				A100000C0000000000000001 /* LinearArena.cpp in Sources */,
+				A100000D0000000000000001 /* PoolAllocator.cpp in Sources */,
 				A10000050000000000000001 /* MacWindow.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;

@@ -15,9 +15,12 @@
 
 #include <KanVerse/Core/Clock.hpp>
 #include <KanVerse/Core/Logger.hpp>
+#include <KanVerse/Core/Memory/LinearArena.hpp>
+#include <KanVerse/Core/Memory/PoolAllocator.hpp>
 #include <KanVerse/Core/Version.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 
+#include <cassert>
 #include <cstdint>
 #include <memory>
 
@@ -145,6 +148,46 @@ int main(int argc, const char* argv[]) {
         KanVerse::Platform::IWindow* window = [delegate mainWindow];
         KanVerse::Core::Clock clock;
 
+        KanVerse::Core::Memory::LinearArena frame_arena;
+        KanVerse::Core::Memory::PoolAllocator entity_pool(64, 1024, 64);
+
+        // Startup sanity check: 64-byte alignment, arena reset, and O(1) pool block reuse.
+        {
+            void* unaligned_probe = frame_arena.allocate(1, 1);
+            void* aligned_probe = frame_arena.allocate(64, 64);
+            assert(unaligned_probe != nullptr);
+            assert(aligned_probe != nullptr);
+            assert((reinterpret_cast<std::uintptr_t>(aligned_probe) % 64) == 0);
+            frame_arena.reset();
+            assert(frame_arena.get_allocated_bytes() == 0);
+
+            void* block_a = entity_pool.allocate_block();
+            assert(block_a != nullptr);
+            assert(entity_pool.get_active_count() == 1);
+            entity_pool.free_block(block_a);
+            assert(entity_pool.get_active_count() == 0);
+            void* block_b = entity_pool.allocate_block();
+            assert(block_b == block_a);
+            entity_pool.free_block(block_b);
+            assert(entity_pool.get_active_count() == 0);
+
+            KV_LOG_INFO("Memory allocators initialized (LinearArena: {} MB, PoolAllocator: {}x{} B).",
+                        frame_arena.get_capacity() / (1024 * 1024),
+                        entity_pool.get_capacity(),
+                        entity_pool.get_block_size());
+        }
+
+        /**
+         * @struct TransientFramePacket
+         * @brief Per-frame scratch payload allocated from LinearArena.
+         */
+        struct alignas(64) TransientFramePacket {
+            /// Monotonic frame counter.
+            std::uint64_t frame_index{0};
+            /// Frame delta time in seconds.
+            double delta_seconds{0.0};
+        };
+
         std::uint64_t frame_count = 0;
         double log_accumulator_seconds = 0.0;
 
@@ -154,13 +197,24 @@ int main(int argc, const char* argv[]) {
 
             ++frame_count;
             const double dt_seconds = clock.get_delta_time_seconds();
+
+            TransientFramePacket* packet =
+                frame_arena.emplace<TransientFramePacket>(frame_count, dt_seconds);
+            assert(packet != nullptr);
+            assert((reinterpret_cast<std::uintptr_t>(packet) % 64) == 0);
+            (void)packet;
+
+            frame_arena.reset();
+
             log_accumulator_seconds += dt_seconds;
 
             if (log_accumulator_seconds >= 1.0) {
-                KV_LOG_INFO("Frame: {} | dt: {:.3f} ms | Smoothed FPS: {:.1f}",
+                KV_LOG_INFO("Frame: {} | dt: {:.3f} ms | Smoothed FPS: {:.1f} | Allocated: {}B / {}MB (Reset)",
                             frame_count,
                             dt_seconds * 1000.0,
-                            clock.get_smoothed_fps());
+                            clock.get_smoothed_fps(),
+                            frame_arena.get_allocated_bytes(),
+                            frame_arena.get_capacity() / (1024 * 1024));
                 log_accumulator_seconds -= 1.0;
             }
         }

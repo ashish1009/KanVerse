@@ -84,7 +84,7 @@ Unlike horizontal engineering frameworks that implement headless libraries in is
   - *Objective:* High-precision microsecond frame timing and FPS calculations.
   - *Architecture:* Implement `Source/KanVerse_Core/Core/Clock.hpp/.cpp` wrapping Apple's `mach_absolute_time` and `mach_timebase_info`. Compute delta time ($\Delta t$), total elapsed runtime, and rolling 60-frame average FPS.
   - *Verification:* Console outputs smoothed frame time ($\Delta t \approx 16.66\text{ ms}$) and locked 60 FPS readout every second.
-- [ ] **Step 1.3: Linear Memory Arena (Transient Scratch Allocator)**
+- [x] **Step 1.3: Linear Memory Arena (Transient Scratch Allocator)**
   - *Objective:* Eliminate runtime `malloc`/`free` during the frame tick.
   - *Architecture:* Implement `Source/KanVerse_Core/Memory/LinearArena.hpp/.cpp`. Reserve a 64 MB virtual memory block; implement pointer bump allocation with cache-line alignment (`alignas(64)`). Implement `reset()` to zero the offset at the end of each frame.
   - *Verification:* Allocate 10,000 transient math structs per frame; verify arena memory pointer resets to offset 0 with zero OS allocator overhead.
