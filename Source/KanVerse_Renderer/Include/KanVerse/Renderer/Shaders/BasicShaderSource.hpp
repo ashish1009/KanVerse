@@ -3,8 +3,7 @@
  * @brief Embedded Metal Shading Language (MSL) source for basic 2D/3D rendering.
  *
  * Provides a compile-time string view containing vertex and fragment shaders
- * supporting 3D position and RGBA vertex color inputs for runtime compilation
- * via MetalPipeline.
+ * decoding the interleaved Vertex struct (position + color) from buffer(0).
  *
  * @author KanVerse Engine Core Team
  * @date 2026
@@ -21,9 +20,9 @@ inline constexpr std::string_view k_basic_shader_source = R"metal(
 #include <metal_stdlib>
 using namespace metal;
 
-struct VertexInput {
-  float3 position [[attribute(0)]];
-  float4 color    [[attribute(1)]];
+struct Vertex {
+  float3 position;
+  float4 color;
 };
 
 struct RasterizerData {
@@ -32,11 +31,10 @@ struct RasterizerData {
 };
 
 vertex RasterizerData vertex_main(uint vertexID [[vertex_id]],
-                                  constant float3* positions [[buffer(0)]],
-                                  constant float4* colors [[buffer(1)]]) {
+                                  constant Vertex* vertices [[buffer(0)]]) {
   RasterizerData out;
-  out.position = float4(positions[vertexID], 1.0);
-  out.color = colors[vertexID];
+  out.position = float4(vertices[vertexID].position, 1.0);
+  out.color = vertices[vertexID].color;
   return out;
 }
 

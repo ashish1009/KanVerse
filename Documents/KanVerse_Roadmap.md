@@ -84,7 +84,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 2.4:** Metal Shading Language (MSL) Pipeline & Basic Shader
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Metal/MetalPipeline.hpp`, `Source/Metal/MetalPipeline.mm`, `Include/KanVerse/Renderer/Shaders/BasicShaderSource.hpp`
   - *Verification:* Runtime MSL compilation succeeds and `pipeline.is_valid()` passes on startup.
-- [ ] **Step 2.5:** Metal Vertex & Index Buffers (`MetalBuffer` & `VertexInputLayout`)
+- [x] **Step 2.5:** Metal Vertex & Index Buffers (`MetalBuffer` & `VertexInputLayout`)
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Metal/MetalBuffer.hpp`, `Source/Metal/MetalBuffer.mm`
   - *Verification:* Upload indexed quad/triangle buffers via `MTLResourceStorageModeShared` and render a crisp colored 2D triangle in `KanVerse_Kreator` at 60 FPS.
 - [ ] **Step 2.6:** Uniform Ring Buffer, Depth-Stencil/Rasterizer/Blend States & First 3D Rotating Cube

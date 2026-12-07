@@ -20,6 +20,9 @@
 		C100000B0000000000000001 /* MetalPipeline.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200000C0000000000000001 /* MetalPipeline.hpp */; };
 		C100000C0000000000000001 /* BasicShaderSource.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200000D0000000000000001 /* BasicShaderSource.hpp */; };
 		C100000D0000000000000001 /* MetalPipeline.mm in Sources */ = {isa = PBXBuildFile; fileRef = C200000E0000000000000001 /* MetalPipeline.mm */; };
+		C100000E0000000000000001 /* MetalBuffer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200000F0000000000000001 /* MetalBuffer.hpp */; };
+		C100000F0000000000000001 /* VertexLayout.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000100000000000000001 /* VertexLayout.hpp */; };
+		C10000100000000000000001 /* MetalBuffer.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000110000000000000001 /* MetalBuffer.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -37,6 +40,9 @@
 		C200000C0000000000000001 /* MetalPipeline.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalPipeline.hpp; sourceTree = "<group>"; };
 		C200000D0000000000000001 /* BasicShaderSource.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = BasicShaderSource.hpp; sourceTree = "<group>"; };
 		C200000E0000000000000001 /* MetalPipeline.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalPipeline.mm; sourceTree = "<group>"; };
+		C200000F0000000000000001 /* MetalBuffer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalBuffer.hpp; sourceTree = "<group>"; };
+		C20000100000000000000001 /* VertexLayout.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = VertexLayout.hpp; sourceTree = "<group>"; };
+		C20000110000000000000001 /* MetalBuffer.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalBuffer.mm; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -83,6 +89,7 @@
 			isa = PBXGroup;
 			children = (
 				C200000B0000000000000001 /* IRenderer.hpp */,
+				C20000100000000000000001 /* VertexLayout.hpp */,
 				C40000050000000000000001 /* Metal */,
 				C400000A0000000000000001 /* Shaders */,
 			);
@@ -96,16 +103,9 @@
 				C20000020000000000000001 /* MetalSwapchain.hpp */,
 				C20000030000000000000001 /* MetalRenderer.hpp */,
 				C200000C0000000000000001 /* MetalPipeline.hpp */,
+				C200000F0000000000000001 /* MetalBuffer.hpp */,
 			);
 			path = Metal;
-			sourceTree = "<group>";
-		};
-		C400000A0000000000000001 /* Shaders */ = {
-			isa = PBXGroup;
-			children = (
-				C200000D0000000000000001 /* BasicShaderSource.hpp */,
-			);
-			path = Shaders;
 			sourceTree = "<group>";
 		};
 		C40000060000000000000001 /* Source */ = {
@@ -123,6 +123,7 @@
 				C20000050000000000000001 /* MetalSwapchain.mm */,
 				C20000060000000000000001 /* MetalRenderer.mm */,
 				C200000E0000000000000001 /* MetalPipeline.mm */,
+				C20000110000000000000001 /* MetalBuffer.mm */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -145,6 +146,14 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
+		C400000A0000000000000001 /* Shaders */ = {
+			isa = PBXGroup;
+			children = (
+				C200000D0000000000000001 /* BasicShaderSource.hpp */,
+			);
+			path = Shaders;
+			sourceTree = "<group>";
+		};
 /* End PBXGroup section */
 
 /* Begin PBXHeadersBuildPhase section */
@@ -153,10 +162,12 @@
 			buildActionMask = 2147483647;
 			files = (
 				C100000A0000000000000001 /* IRenderer.hpp in Headers */,
+				C100000F0000000000000001 /* VertexLayout.hpp in Headers */,
 				C10000010000000000000001 /* MetalDevice.hpp in Headers */,
 				C10000020000000000000001 /* MetalSwapchain.hpp in Headers */,
 				C10000030000000000000001 /* MetalRenderer.hpp in Headers */,
 				C100000B0000000000000001 /* MetalPipeline.hpp in Headers */,
+				C100000E0000000000000001 /* MetalBuffer.hpp in Headers */,
 				C100000C0000000000000001 /* BasicShaderSource.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -186,12 +197,9 @@
 /* Begin PBXProject section */
 		C90000010000000000000001 /* Project object */ = {
 			isa = PBXProject;
-			indentWidth = 2;
-			tabWidth = 2;
-			usesTabs = 0;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
-				LastUpgradeCheck = 1600;
+				LastUpgradeCheck = 2620;
 				TargetAttributes = {
 					C60000010000000000000001 = {
 						CreatedOnToolsVersion = 16.0;
@@ -225,6 +233,7 @@
 				C10000050000000000000001 /* MetalSwapchain.mm in Sources */,
 				C10000060000000000000001 /* MetalRenderer.mm in Sources */,
 				C100000D0000000000000001 /* MetalPipeline.mm in Sources */,
+				C10000100000000000000001 /* MetalBuffer.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -239,29 +248,46 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
 				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
 				CLANG_WARN_EMPTY_BODY = YES;
 				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = dwarf;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
 				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
 				GCC_OPTIMIZATION_LEVEL = 0;
 				GCC_PREPROCESSOR_DEFINITIONS = (
 					"DEBUG=1",
 					"$(inherited)",
 				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				ONLY_ACTIVE_ARCH = YES;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 			};
 			name = Debug;
 		};
@@ -273,23 +299,40 @@
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_MODULES = YES;
 				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
 				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
 				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
 				CLANG_WARN_EMPTY_BODY = YES;
 				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
 				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
 				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
 				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
 				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
 				ENABLE_NS_ASSERTIONS = NO;
 				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
 				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
 				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
 				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
 				GCC_WARN_UNUSED_FUNCTION = YES;
 				GCC_WARN_UNUSED_VARIABLE = YES;
 				MACOSX_DEPLOYMENT_TARGET = 14.0;
 				SDKROOT = macosx;
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
 			};
 			name = Release;
 		};
@@ -299,6 +342,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_OBJC_ARC = YES;
+				DEAD_CODE_STRIPPING = YES;
 				EXECUTABLE_PREFIX = lib;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Include",
@@ -315,6 +359,7 @@
 				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
 				CLANG_CXX_LIBRARY = "libc++";
 				CLANG_ENABLE_OBJC_ARC = YES;
+				DEAD_CODE_STRIPPING = YES;
 				EXECUTABLE_PREFIX = lib;
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Include",
@@ -347,7 +392,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = C90000010000000000000001 /* Project object */;
 }

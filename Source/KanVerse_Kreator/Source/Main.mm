@@ -17,11 +17,13 @@
 #include <KanVerse/Core/Version.hpp>
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
+#include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 #include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
 #include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
+#include <KanVerse/Renderer/VertexLayout.hpp>
 
 #include <cassert>
 #include <cmath>
@@ -173,6 +175,19 @@ int main(int argc, const char* argv[]) {
       KanVerse::Renderer::Shaders::k_basic_shader_source);
     assert(pipeline.is_valid());
 
+    const KanVerse::Renderer::Vertex triangle_vertices[] = {
+      { KanVerse::Math::Vec3{ 0.0f,  0.5f, 0.0f}, KanVerse::Math::Vec4{1.0f, 0.0f, 0.0f, 1.0f} },
+      { KanVerse::Math::Vec3{-0.5f, -0.5f, 0.0f}, KanVerse::Math::Vec4{0.0f, 1.0f, 0.0f, 1.0f} },
+      { KanVerse::Math::Vec3{ 0.5f, -0.5f, 0.0f}, KanVerse::Math::Vec4{0.0f, 0.0f, 1.0f, 1.0f} }
+    };
+
+    KanVerse::Renderer::Metal::MetalBuffer vertex_buffer(
+      metal_device,
+      triangle_vertices,
+      sizeof(triangle_vertices),
+      KanVerse::Renderer::Metal::BufferType::Vertex);
+    assert(vertex_buffer.get_native_buffer() != nullptr);
+
     // Startup sanity check: 64-byte alignment, arena reset, and O(1) pool block reuse.
     {
       auto& arena = engine.get_frame_arena();
@@ -305,6 +320,9 @@ int main(int argc, const char* argv[]) {
         const double b = std::sin(t + 4.0) * std::sin(t + 4.0);
 
         renderer.begin_frame(r, g, b, 1.0);
+        renderer.set_pipeline(pipeline);
+        renderer.set_vertex_buffer(vertex_buffer, 0, 0);
+        renderer.draw_primitives(KanVerse::Renderer::PrimitiveType::Triangle, 0, 3);
 
         TransientFramePacket* packet =
           arena.emplace<TransientFramePacket>(engine.get_frame_count(), dt_seconds);

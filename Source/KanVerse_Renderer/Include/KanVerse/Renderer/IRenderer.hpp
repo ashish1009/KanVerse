@@ -11,7 +11,26 @@
 
 #pragma once
 
+#include <cstdint>
+
 namespace KanVerse::Renderer {
+
+/**
+ * @enum PrimitiveType
+ * @brief Backend-agnostic topology mode for draw calls.
+ */
+enum class PrimitiveType : std::uint8_t {
+  /// Individual points.
+  Point = 0,
+  /// Independent line segments.
+  Line,
+  /// Connected line strip.
+  LineStrip,
+  /// Independent triangles.
+  Triangle,
+  /// Connected triangle strip.
+  TriangleStrip
+};
 
 /**
  * @class IRenderer

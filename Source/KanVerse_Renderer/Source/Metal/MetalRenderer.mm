@@ -12,7 +12,12 @@
  */
 
 #include <KanVerse/Core/Logger.hpp>
+#include <KanVerse/Renderer/IRenderer.hpp>
+#include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
+#include <KanVerse/Renderer/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
+#include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
 
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
@@ -99,6 +104,24 @@ struct PipelineTelemetry {
     }
   }
 };
+
+/**
+ * @brief Maps KanVerse::Renderer::PrimitiveType to Metal's MTLPrimitiveType.
+ *
+ * @param type Backend-agnostic primitive topology.
+ * @return Matching MTLPrimitiveType enum value.
+ */
+[[nodiscard]] constexpr MTLPrimitiveType to_mtl_primitive_type(
+  KanVerse::Renderer::PrimitiveType type) noexcept {
+  switch (type) {
+    case KanVerse::Renderer::PrimitiveType::Point:         return MTLPrimitiveTypePoint;
+    case KanVerse::Renderer::PrimitiveType::Line:          return MTLPrimitiveTypeLine;
+    case KanVerse::Renderer::PrimitiveType::LineStrip:     return MTLPrimitiveTypeLineStrip;
+    case KanVerse::Renderer::PrimitiveType::Triangle:      return MTLPrimitiveTypeTriangle;
+    case KanVerse::Renderer::PrimitiveType::TriangleStrip: return MTLPrimitiveTypeTriangleStrip;
+  }
+  return MTLPrimitiveTypeTriangle;
+}
 
 } // namespace
 
@@ -276,6 +299,70 @@ void MetalRenderer::end_frame() noexcept {
   }
 
   m_impl->current_drawable = nil;
+}
+
+void MetalRenderer::set_pipeline(const MetalPipeline& pipeline) noexcept {
+  if (!m_impl || m_impl->current_encoder == nil || !pipeline.is_valid()) {
+    return;
+  }
+
+  id<MTLRenderPipelineState> pso =
+    (__bridge id<MTLRenderPipelineState>)pipeline.get_native_pipeline_state();
+  if (pso != nil) {
+    [m_impl->current_encoder setRenderPipelineState:pso];
+  }
+}
+
+void MetalRenderer::set_vertex_buffer(const MetalBuffer& buffer,
+                                      std::uint32_t index,
+                                      std::size_t offset) noexcept {
+  if (!m_impl || m_impl->current_encoder == nil) {
+    return;
+  }
+
+  id<MTLBuffer> mtl_buffer = (__bridge id<MTLBuffer>)buffer.get_native_buffer();
+  if (mtl_buffer != nil) {
+    [m_impl->current_encoder setVertexBuffer:mtl_buffer
+                                      offset:static_cast<NSUInteger>(offset)
+                                     atIndex:static_cast<NSUInteger>(index)];
+  }
+}
+
+void MetalRenderer::draw_primitives(PrimitiveType type,
+                                    std::size_t vertex_start,
+                                    std::size_t vertex_count) noexcept {
+  if (!m_impl || m_impl->current_encoder == nil || vertex_count == 0) {
+    return;
+  }
+
+  [m_impl->current_encoder drawPrimitives:to_mtl_primitive_type(type)
+                              vertexStart:static_cast<NSUInteger>(vertex_start)
+                              vertexCount:static_cast<NSUInteger>(vertex_count)];
+}
+
+void MetalRenderer::draw_indexed_primitives(PrimitiveType type,
+                                            std::size_t index_count,
+                                            const MetalBuffer& index_buffer,
+                                            std::size_t index_offset,
+                                            bool use_uint32_indices) noexcept {
+  if (!m_impl || m_impl->current_encoder == nil || index_count == 0) {
+    return;
+  }
+
+  id<MTLBuffer> mtl_index_buffer =
+    (__bridge id<MTLBuffer>)index_buffer.get_native_buffer();
+  if (mtl_index_buffer == nil) {
+    return;
+  }
+
+  const MTLIndexType index_type =
+    use_uint32_indices ? MTLIndexTypeUInt32 : MTLIndexTypeUInt16;
+
+  [m_impl->current_encoder drawIndexedPrimitives:to_mtl_primitive_type(type)
+                                      indexCount:static_cast<NSUInteger>(index_count)
+                                       indexType:index_type
+                                     indexBuffer:mtl_index_buffer
+                               indexBufferOffset:static_cast<NSUInteger>(index_offset)];
 }
 
 void* MetalRenderer::get_current_command_buffer() const noexcept {

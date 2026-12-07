@@ -14,9 +14,13 @@
 #pragma once
 
 #include <KanVerse/Renderer/IRenderer.hpp>
+#include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
 
+#include <cstddef>
+#include <cstdint>
 #include <memory>
 
 namespace KanVerse::Renderer::Metal {
@@ -73,6 +77,50 @@ public:
    * presentDrawable: on the MTLCommandBuffer, and commits work to the GPU.
    */
   void end_frame() noexcept override;
+
+  /**
+   * @brief Binds a compiled MetalPipeline state to the active render encoder.
+   *
+   * @param pipeline Valid compiled MetalPipeline to bind.
+   */
+  void set_pipeline(const MetalPipeline& pipeline) noexcept;
+
+  /**
+   * @brief Binds a MetalBuffer as a vertex buffer at the specified shader slot.
+   *
+   * @param buffer GPU vertex buffer to bind.
+   * @param index Vertex buffer binding slot index (defaults to 0).
+   * @param offset Byte offset into the buffer (defaults to 0).
+   */
+  void set_vertex_buffer(const MetalBuffer& buffer,
+                         std::uint32_t index = 0,
+                         std::size_t offset = 0) noexcept;
+
+  /**
+   * @brief Issues a non-indexed draw call on the active render encoder.
+   *
+   * @param type Primitive topology (e.g., PrimitiveType::Triangle).
+   * @param vertex_start Starting vertex index.
+   * @param vertex_count Number of vertices to draw.
+   */
+  void draw_primitives(PrimitiveType type,
+                       std::size_t vertex_start,
+                       std::size_t vertex_count) noexcept;
+
+  /**
+   * @brief Issues an indexed draw call using a MetalBuffer index buffer.
+   *
+   * @param type Primitive topology (e.g., PrimitiveType::Triangle).
+   * @param index_count Number of indices to draw.
+   * @param index_buffer GPU index buffer (BufferType::Index).
+   * @param index_offset Byte offset into the index buffer (defaults to 0).
+   * @param use_uint32_indices True for 32-bit uint32 indices, false for 16-bit uint16 (default).
+   */
+  void draw_indexed_primitives(PrimitiveType type,
+                               std::size_t index_count,
+                               const MetalBuffer& index_buffer,
+                               std::size_t index_offset = 0,
+                               bool use_uint32_indices = false) noexcept;
 
   /**
    * @brief Returns the active per-frame MTLCommandBuffer handle, if any.
