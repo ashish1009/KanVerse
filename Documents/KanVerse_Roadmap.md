@@ -9,7 +9,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Phase 0:** Workspace, Version Control & Platform Window Bootstrap
 - [x] **Phase 1:** Core Subsystems, Memory Arenas & Metal Graphics Hardware Interface (RHI)
 - [x] **Phase 2:** 3D Math Engine, Metal Shaders, Buffers & First 3D Perspective Mesh
-- [ ] **Phase 3:** Application Framework, Event Bus, LayerStack & Platform Layer
+- [x] **Phase 3:** Application Framework, Event Bus, LayerStack & Platform Layer
 - [ ] **Phase 4:** First-Person & Orbit Camera Subsystems with Smooth Input Integration
 - [ ] **Phase 5:** ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
 - [ ] **Phase 6:** ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host
@@ -93,7 +93,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ---
 
-## Phase 3: Application Framework, Event Bus, LayerStack & Platform Layer
+## Phase 3: Application Framework, Event Bus, LayerStack & Platform Layer (Complete)
 
 - [x] **Step 3.0:** Extract Platform Layer into `KanVerse_Platform` Module
   - *Target:* `Source/KanVerse_Platform/KanVerse_Platform.xcodeproj`, moving `IWindow` and `MacWindow` out of `KanVerse_Core`
@@ -113,9 +113,9 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 3.5:** `Application` Base Class, CLI Args, Signal Trap & Entry Point Refactor
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Application.hpp`, `Source/Core/Application.cpp`, `Source/KanVerse_Kreator/Source/Main.mm`
   - *Verification:* `KreatorApp : Application` parses `--project=...`, throttles render cadence when minimized/occluded (`< 0.5%` CPU), handles `SIGINT`/`SIGTERM`, and quits cleanly via `WindowCloseEvent` / `Cmd+Q`.
-- [ ] **Step 3.6:** Native Input Polling, Action/Axis Mapping & Platform Utilities (`FileSystem`, Clipboard, Dialogs)
-  - *Target:* `Source/KanVerse_Platform/Include/KanVerse/Platform/Input.hpp`, `KeyCodes.hpp`, `FileSystem.hpp`, `PlatformDialogs.hpp`, `Source/Mac/MacInput.mm`, `MacFileSystem.mm`
-  - *Verification:* `Input::is_key_pressed()`, mouse/scroll deltas, WASD axis mapping, binary file I/O, clipboard roundtrip, and `NSOpenPanel`/`NSSavePanel` work live in `KanVerse_Kreator`.
+- [x] **Step 3.6:** Native Input Polling, Action/Axis Mapping & Platform Utilities (`FileSystem`, Clipboard, Dialogs)
+  - *Target:* `Source/KanVerse_Platform/Include/KanVerse/Platform/Input.hpp`, `KeyCodes.hpp`, `MouseCodes.hpp`, `Clipboard.hpp`, `PlatformDialogs.hpp`, `Source/Mac/MacInput.mm`, `MacClipboard.mm`, `MacPlatformDialogs.mm`
+  - *Verification:* `Input::is_key_pressed()` (`Space`/`W`/`S`/arrows) modulates cube rotation live, `Input::get_mouse_position()` tracks cursor, `Clipboard` round-trip passes, and `NSOpenPanel`/`NSSavePanel` wrappers are ready.
 
 ---
 

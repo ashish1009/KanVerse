@@ -12,6 +12,14 @@
 		D10000030000000000000001 /* MacWindow.mm in Sources */ = {isa = PBXBuildFile; fileRef = D20000030000000000000001 /* MacWindow.mm */; };
 		D10000040000000000000001 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D20000040000000000000001 /* Cocoa.framework */; };
 		D10000050000000000000001 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D20000050000000000000001 /* QuartzCore.framework */; };
+		D10000060000000000000001 /* KeyCodes.hpp in Headers */ = {isa = PBXBuildFile; fileRef = D20000070000000000000001 /* KeyCodes.hpp */; };
+		D10000070000000000000001 /* MouseCodes.hpp in Headers */ = {isa = PBXBuildFile; fileRef = D20000080000000000000001 /* MouseCodes.hpp */; };
+		D10000080000000000000001 /* Input.hpp in Headers */ = {isa = PBXBuildFile; fileRef = D20000090000000000000001 /* Input.hpp */; };
+		D10000090000000000000001 /* PlatformDialogs.hpp in Headers */ = {isa = PBXBuildFile; fileRef = D200000A0000000000000001 /* PlatformDialogs.hpp */; };
+		D100000A0000000000000001 /* Clipboard.hpp in Headers */ = {isa = PBXBuildFile; fileRef = D200000B0000000000000001 /* Clipboard.hpp */; };
+		D100000B0000000000000001 /* MacInput.mm in Sources */ = {isa = PBXBuildFile; fileRef = D200000C0000000000000001 /* MacInput.mm */; };
+		D100000C0000000000000001 /* MacPlatformDialogs.mm in Sources */ = {isa = PBXBuildFile; fileRef = D200000D0000000000000001 /* MacPlatformDialogs.mm */; };
+		D100000D0000000000000001 /* MacClipboard.mm in Sources */ = {isa = PBXBuildFile; fileRef = D200000E0000000000000001 /* MacClipboard.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +29,14 @@
 		D20000040000000000000001 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
 		D20000050000000000000001 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		D20000060000000000000001 /* libKanVerse_Platform.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_Platform.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		D20000070000000000000001 /* KeyCodes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = KeyCodes.hpp; sourceTree = "<group>"; };
+		D20000080000000000000001 /* MouseCodes.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MouseCodes.hpp; sourceTree = "<group>"; };
+		D20000090000000000000001 /* Input.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Input.hpp; sourceTree = "<group>"; };
+		D200000A0000000000000001 /* PlatformDialogs.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PlatformDialogs.hpp; sourceTree = "<group>"; };
+		D200000B0000000000000001 /* Clipboard.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Clipboard.hpp; sourceTree = "<group>"; };
+		D200000C0000000000000001 /* MacInput.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MacInput.mm; sourceTree = "<group>"; };
+		D200000D0000000000000001 /* MacPlatformDialogs.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MacPlatformDialogs.mm; sourceTree = "<group>"; };
+		D200000E0000000000000001 /* MacClipboard.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MacClipboard.mm; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -66,6 +82,11 @@
 			isa = PBXGroup;
 			children = (
 				D20000010000000000000001 /* Window.hpp */,
+				D20000070000000000000001 /* KeyCodes.hpp */,
+				D20000080000000000000001 /* MouseCodes.hpp */,
+				D20000090000000000000001 /* Input.hpp */,
+				D200000A0000000000000001 /* PlatformDialogs.hpp */,
+				D200000B0000000000000001 /* Clipboard.hpp */,
 				D40000050000000000000001 /* Mac */,
 			);
 			path = Platform;
@@ -91,6 +112,9 @@
 			isa = PBXGroup;
 			children = (
 				D20000030000000000000001 /* MacWindow.mm */,
+				D200000C0000000000000001 /* MacInput.mm */,
+				D200000D0000000000000001 /* MacPlatformDialogs.mm */,
+				D200000E0000000000000001 /* MacClipboard.mm */,
 			);
 			path = Mac;
 			sourceTree = "<group>";
@@ -120,6 +144,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				D10000010000000000000001 /* Window.hpp in Headers */,
+				D10000060000000000000001 /* KeyCodes.hpp in Headers */,
+				D10000070000000000000001 /* MouseCodes.hpp in Headers */,
+				D10000080000000000000001 /* Input.hpp in Headers */,
+				D10000090000000000000001 /* PlatformDialogs.hpp in Headers */,
+				D100000A0000000000000001 /* Clipboard.hpp in Headers */,
 				D10000020000000000000001 /* MacWindow.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -185,6 +214,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				D10000030000000000000001 /* MacWindow.mm in Sources */,
+				D100000B0000000000000001 /* MacInput.mm in Sources */,
+				D100000C0000000000000001 /* MacPlatformDialogs.mm in Sources */,
+				D100000D0000000000000001 /* MacClipboard.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

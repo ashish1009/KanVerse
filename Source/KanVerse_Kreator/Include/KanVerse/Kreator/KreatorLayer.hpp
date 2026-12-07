@@ -95,6 +95,12 @@ private:
 
   /// Accumulator for 1-second console telemetry logging.
   double m_log_accumulator_seconds{0.0};
+
+  /// Current accumulated rotation angle of the 3D cube in radians.
+  float m_cube_angle{0.0f};
+
+  /// Current cube angular velocity multiplier (modulated by Input polling).
+  float m_rotation_speed{1.0f};
 };
 
 } // namespace KanVerse::Kreator

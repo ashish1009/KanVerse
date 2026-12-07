@@ -13,6 +13,8 @@
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Kreator/KreatorLayer.hpp>
 #include <KanVerse/Math/Math.hpp>
+#include <KanVerse/Platform/Clipboard.hpp>
+#include <KanVerse/Platform/Input.hpp>
 #include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
 #include <KanVerse/Renderer/VertexLayout.hpp>
 
@@ -138,6 +140,14 @@ KreatorLayer::KreatorLayer(void* native_window_handle)
 }
 
 void KreatorLayer::on_attach() {
+  KV_LOG_INFO("Input subsystem initialized. Hardware polling operational.");
+
+  KanVerse::Platform::Clipboard::set_text("KanVerse Engine Clipboard Test");
+  KV_CORE_ASSERT(
+    KanVerse::Platform::Clipboard::get_text() == "KanVerse Engine Clipboard Test",
+    "Clipboard round-trip verification failed!");
+  KV_LOG_INFO("Clipboard subsystem verified: Round-trip string matches.");
+
   KV_LOG_INFO("Pushed Layer: '{}'", get_name());
 }
 
@@ -155,6 +165,18 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
   KV_CORE_ASSERT(packet != nullptr, "LinearArena failed to emplace TransientFramePacket!");
   KV_CORE_ASSERT((reinterpret_cast<std::uintptr_t>(packet) % 64) == 0,
                  "TransientFramePacket misaligned!");
+
+  using KanVerse::Platform::Input;
+  using KanVerse::Platform::KeyCode;
+
+  m_rotation_speed = Input::is_key_pressed(KeyCode::Space) ? 4.0f : 1.0f;
+  if (Input::is_key_pressed(KeyCode::W) || Input::is_key_pressed(KeyCode::Up)) {
+    m_rotation_speed += 2.0f;
+  }
+  if (Input::is_key_pressed(KeyCode::S) || Input::is_key_pressed(KeyCode::Down)) {
+    m_rotation_speed = -m_rotation_speed;
+  }
+  m_cube_angle += m_rotation_speed * ts.get_seconds();
 
   m_log_accumulator_seconds += static_cast<double>(ts.get_seconds());
   if (m_log_accumulator_seconds >= 1.0) {
@@ -192,7 +214,7 @@ void KreatorLayer::on_render() {
     KanVerse::Math::Vec3::zero(),
     KanVerse::Math::Vec3::up());
   const KanVerse::Math::Mat4x4 model = KanVerse::Math::Mat4x4::rotate(
-    static_cast<float>(t),
+    m_cube_angle,
     KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f});
 
   const TransformUniforms uniforms{projection * view * model};
