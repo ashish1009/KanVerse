@@ -95,7 +95,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ## Phase 3: Application Framework, Event Bus, LayerStack & Platform Layer
 
-- [ ] **Step 3.0:** Extract Platform Layer into `KanVerse_Platform` Module
+- [x] **Step 3.0:** Extract Platform Layer into `KanVerse_Platform` Module
   - *Target:* `Source/KanVerse_Platform/KanVerse_Platform.xcodeproj`, moving `IWindow` and `MacWindow` out of `KanVerse_Core`
   - *Verification:* `KanVerse_Core` is 100% pure C++23 with zero Objective-C/AppKit code; `KanVerse_Kreator` builds and runs identically.
 - [ ] **Step 3.1:** Core Assertions (`KV_ASSERT`), `TimeStep`, & Thread-Safe 64-bit `UUID` Generator

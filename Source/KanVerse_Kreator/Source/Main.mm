@@ -17,6 +17,7 @@
 #include <KanVerse/Core/Version.hpp>
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
+#include <KanVerse/Platform/Window.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>

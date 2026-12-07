@@ -1,0 +1,313 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		D10000010000000000000001 /* Window.hpp in Headers */ = {isa = PBXBuildFile; fileRef = D20000010000000000000001 /* Window.hpp */; };
+		D10000020000000000000001 /* MacWindow.hpp in Headers */ = {isa = PBXBuildFile; fileRef = D20000020000000000000001 /* MacWindow.hpp */; };
+		D10000030000000000000001 /* MacWindow.mm in Sources */ = {isa = PBXBuildFile; fileRef = D20000030000000000000001 /* MacWindow.mm */; };
+		D10000040000000000000001 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D20000040000000000000001 /* Cocoa.framework */; };
+		D10000050000000000000001 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = D20000050000000000000001 /* QuartzCore.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		D20000010000000000000001 /* Window.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Window.hpp; sourceTree = "<group>"; };
+		D20000020000000000000001 /* MacWindow.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MacWindow.hpp; sourceTree = "<group>"; };
+		D20000030000000000000001 /* MacWindow.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MacWindow.mm; sourceTree = "<group>"; };
+		D20000040000000000000001 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		D20000050000000000000001 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		D20000060000000000000001 /* libKanVerse_Platform.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_Platform.a; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		D30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D10000040000000000000001 /* Cocoa.framework in Frameworks */,
+				D10000050000000000000001 /* QuartzCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		D40000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				D40000020000000000000001 /* Include */,
+				D40000060000000000000001 /* Source */,
+				D40000080000000000000001 /* Frameworks */,
+				D40000090000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		D40000020000000000000001 /* Include */ = {
+			isa = PBXGroup;
+			children = (
+				D40000030000000000000001 /* KanVerse */,
+			);
+			path = Include;
+			sourceTree = "<group>";
+		};
+		D40000030000000000000001 /* KanVerse */ = {
+			isa = PBXGroup;
+			children = (
+				D40000040000000000000001 /* Platform */,
+			);
+			path = KanVerse;
+			sourceTree = "<group>";
+		};
+		D40000040000000000000001 /* Platform */ = {
+			isa = PBXGroup;
+			children = (
+				D20000010000000000000001 /* Window.hpp */,
+				D40000050000000000000001 /* Mac */,
+			);
+			path = Platform;
+			sourceTree = "<group>";
+		};
+		D40000050000000000000001 /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				D20000020000000000000001 /* MacWindow.hpp */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		D40000060000000000000001 /* Source */ = {
+			isa = PBXGroup;
+			children = (
+				D40000070000000000000001 /* Mac */,
+			);
+			path = Source;
+			sourceTree = "<group>";
+		};
+		D40000070000000000000001 /* Mac */ = {
+			isa = PBXGroup;
+			children = (
+				D20000030000000000000001 /* MacWindow.mm */,
+			);
+			path = Mac;
+			sourceTree = "<group>";
+		};
+		D40000080000000000000001 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				D20000040000000000000001 /* Cocoa.framework */,
+				D20000050000000000000001 /* QuartzCore.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		D40000090000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				D20000060000000000000001 /* libKanVerse_Platform.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		D50000010000000000000001 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D10000010000000000000001 /* Window.hpp in Headers */,
+				D10000020000000000000001 /* MacWindow.hpp in Headers */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		D60000010000000000000001 /* KanVerse_Platform */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D80000020000000000000001 /* Build configuration list for PBXNativeTarget "KanVerse_Platform" */;
+			buildPhases = (
+				D50000010000000000000001 /* Headers */,
+				D70000010000000000000001 /* Sources */,
+				D30000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KanVerse_Platform;
+			productName = KanVerse_Platform;
+			productReference = D20000060000000000000001 /* libKanVerse_Platform.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D90000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			indentWidth = 2;
+			tabWidth = 2;
+			usesTabs = 0;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 1600;
+				TargetAttributes = {
+					D60000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = D80000010000000000000001 /* Build configuration list for PBXProject "KanVerse_Platform" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = D40000010000000000000001;
+			productRefGroup = D40000090000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				D60000010000000000000001 /* KanVerse_Platform */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		D70000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				D10000030000000000000001 /* MacWindow.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		DA0000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		DA0000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		DA0000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				EXECUTABLE_PREFIX = lib;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
+					"$(SRCROOT)/../KanVerse_Core/Include",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		DA0000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				EXECUTABLE_PREFIX = lib;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
+					"$(SRCROOT)/../KanVerse_Core/Include",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		D80000010000000000000001 /* Build configuration list for PBXProject "KanVerse_Platform" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DA0000010000000000000001 /* Debug */,
+				DA0000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		D80000020000000000000001 /* Build configuration list for PBXNativeTarget "KanVerse_Platform" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				DA0000030000000000000001 /* Debug */,
+				DA0000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+	};
+	rootObject = D90000010000000000000001 /* Project object */;
+}

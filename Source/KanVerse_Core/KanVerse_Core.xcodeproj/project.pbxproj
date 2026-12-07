@@ -8,10 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		A10000010000000000000001 /* Version.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000010000000000000001 /* Version.hpp */; };
-		A10000020000000000000001 /* Window.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000020000000000000001 /* Window.hpp */; };
-		A10000030000000000000001 /* MacWindow.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000030000000000000001 /* MacWindow.hpp */; };
 		A10000040000000000000001 /* Version.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000040000000000000001 /* Version.cpp */; };
-		A10000050000000000000001 /* MacWindow.mm in Sources */ = {isa = PBXBuildFile; fileRef = A20000050000000000000001 /* MacWindow.mm */; };
 		A10000060000000000000001 /* Logger.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000070000000000000001 /* Logger.hpp */; };
 		A10000070000000000000001 /* Clock.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000080000000000000001 /* Clock.hpp */; };
 		A10000080000000000000001 /* Logger.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000090000000000000001 /* Logger.cpp */; };
@@ -33,10 +30,7 @@
 
 /* Begin PBXFileReference section */
 		A20000010000000000000001 /* Version.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Version.hpp; sourceTree = "<group>"; };
-		A20000020000000000000001 /* Window.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Window.hpp; sourceTree = "<group>"; };
-		A20000030000000000000001 /* MacWindow.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MacWindow.hpp; sourceTree = "<group>"; };
 		A20000040000000000000001 /* Version.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Version.cpp; sourceTree = "<group>"; };
-		A20000050000000000000001 /* MacWindow.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MacWindow.mm; sourceTree = "<group>"; };
 		A20000060000000000000001 /* libKanVerse_Core.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_Core.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		A20000070000000000000001 /* Logger.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Logger.hpp; sourceTree = "<group>"; };
 		A20000080000000000000001 /* Clock.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Clock.hpp; sourceTree = "<group>"; };
@@ -90,7 +84,6 @@
 			children = (
 				A40000040000000000000001 /* Core */,
 				A40000130000000000000001 /* Math */,
-				A40000050000000000000001 /* Platform */,
 			);
 			path = KanVerse;
 			sourceTree = "<group>";
@@ -130,28 +123,10 @@
 			path = Memory;
 			sourceTree = "<group>";
 		};
-		A40000050000000000000001 /* Platform */ = {
-			isa = PBXGroup;
-			children = (
-				A20000020000000000000001 /* Window.hpp */,
-				A40000060000000000000001 /* Mac */,
-			);
-			path = Platform;
-			sourceTree = "<group>";
-		};
-		A40000060000000000000001 /* Mac */ = {
-			isa = PBXGroup;
-			children = (
-				A20000030000000000000001 /* MacWindow.hpp */,
-			);
-			path = Mac;
-			sourceTree = "<group>";
-		};
 		A40000070000000000000001 /* Source */ = {
 			isa = PBXGroup;
 			children = (
 				A40000080000000000000001 /* Core */,
-				A40000090000000000000001 /* Platform */,
 			);
 			path = Source;
 			sourceTree = "<group>";
@@ -175,22 +150,6 @@
 				A200000E0000000000000001 /* PoolAllocator.cpp */,
 			);
 			path = Memory;
-			sourceTree = "<group>";
-		};
-		A40000090000000000000001 /* Platform */ = {
-			isa = PBXGroup;
-			children = (
-				A400000B0000000000000001 /* Mac */,
-			);
-			path = Platform;
-			sourceTree = "<group>";
-		};
-		A400000B0000000000000001 /* Mac */ = {
-			isa = PBXGroup;
-			children = (
-				A20000050000000000000001 /* MacWindow.mm */,
-			);
-			path = Mac;
 			sourceTree = "<group>";
 		};
 		A400000A0000000000000001 /* Products */ = {
@@ -221,8 +180,6 @@
 				A100001C0000000000000001 /* Math.hpp in Headers */,
 				A100001D0000000000000001 /* Mat4x4.hpp in Headers */,
 				A100001E0000000000000001 /* Quat.hpp in Headers */,
-				A10000020000000000000001 /* Window.hpp in Headers */,
-				A10000030000000000000001 /* MacWindow.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -292,7 +249,6 @@
 				A10000170000000000000001 /* EngineContext.cpp in Sources */,
 				A100000C0000000000000001 /* LinearArena.cpp in Sources */,
 				A100000D0000000000000001 /* PoolAllocator.cpp in Sources */,
-				A10000050000000000000001 /* MacWindow.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
