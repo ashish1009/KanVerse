@@ -82,6 +82,9 @@ MetalPipeline::MetalPipeline(MetalDevice& device,
     desc.vertexFunction = vert_func;
     desc.fragmentFunction = frag_func;
     desc.colorAttachments[0].pixelFormat = static_cast<MTLPixelFormat>(config.color_pixel_format);
+    if (config.depth_pixel_format != 0) {
+      desc.depthAttachmentPixelFormat = static_cast<MTLPixelFormat>(config.depth_pixel_format);
+    }
 
     id<MTLRenderPipelineState> pso = [mtl_device newRenderPipelineStateWithDescriptor:desc
                                                                                 error:&error];

@@ -18,6 +18,7 @@
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
+#include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 #include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
@@ -175,18 +176,76 @@ int main(int argc, const char* argv[]) {
       KanVerse::Renderer::Shaders::k_basic_shader_source);
     assert(pipeline.is_valid());
 
-    const KanVerse::Renderer::Vertex triangle_vertices[] = {
-      { KanVerse::Math::Vec3{ 0.0f,  0.5f, 0.0f}, KanVerse::Math::Vec4{1.0f, 0.0f, 0.0f, 1.0f} },
-      { KanVerse::Math::Vec3{-0.5f, -0.5f, 0.0f}, KanVerse::Math::Vec4{0.0f, 1.0f, 0.0f, 1.0f} },
-      { KanVerse::Math::Vec3{ 0.5f, -0.5f, 0.0f}, KanVerse::Math::Vec4{0.0f, 0.0f, 1.0f, 1.0f} }
+    KanVerse::Renderer::Metal::MetalDepthState depth_state(metal_device, true);
+    assert(depth_state.get_native_depth_state() != nullptr);
+
+    /**
+     * @struct TransformUniforms
+     * @brief 64-byte MVP uniform payload bound to vertex shader buffer(1).
+     */
+    struct alignas(16) TransformUniforms {
+      /// Combined Model-View-Projection matrix.
+      KanVerse::Math::Mat4x4 mvp{};
+    };
+    static_assert(sizeof(TransformUniforms) == 64, "TransformUniforms must be 64 bytes");
+
+    using KanVerse::Math::Vec3;
+    using KanVerse::Math::Vec4;
+    const KanVerse::Renderer::Vertex cube_vertices[] = {
+      // Front face (+Z, Red)
+      { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.95f, 0.25f, 0.25f, 1.0f} },
+      { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.95f, 0.35f, 0.25f, 1.0f} },
+      { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{1.00f, 0.45f, 0.30f, 1.0f} },
+      { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.90f, 0.20f, 0.20f, 1.0f} },
+      // Back face (-Z, Cyan)
+      { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.15f, 0.80f, 0.90f, 1.0f} },
+      { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.15f, 0.85f, 0.95f, 1.0f} },
+      { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.25f, 0.90f, 1.00f, 1.0f} },
+      { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{0.10f, 0.75f, 0.85f, 1.0f} },
+      // Left face (-X, Green)
+      { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.20f, 0.85f, 0.35f, 1.0f} },
+      { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.25f, 0.90f, 0.40f, 1.0f} },
+      { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.35f, 0.95f, 0.45f, 1.0f} },
+      { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.15f, 0.80f, 0.30f, 1.0f} },
+      // Right face (+X, Magenta)
+      { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.85f, 0.25f, 0.85f, 1.0f} },
+      { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.90f, 0.30f, 0.90f, 1.0f} },
+      { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{0.95f, 0.40f, 0.95f, 1.0f} },
+      { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{0.80f, 0.20f, 0.80f, 1.0f} },
+      // Top face (+Y, Yellow)
+      { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.95f, 0.85f, 0.20f, 1.0f} },
+      { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{1.00f, 0.90f, 0.25f, 1.0f} },
+      { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{1.00f, 0.95f, 0.35f, 1.0f} },
+      { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.90f, 0.80f, 0.15f, 1.0f} },
+      // Bottom face (-Y, Blue)
+      { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.20f, 0.40f, 0.95f, 1.0f} },
+      { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.25f, 0.45f, 1.00f, 1.0f} },
+      { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.35f, 0.55f, 1.00f, 1.0f} },
+      { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.15f, 0.35f, 0.90f, 1.0f} }
+    };
+
+    const std::uint16_t cube_indices[] = {
+       0,  1,  2,   0,  2,  3, // Front
+       4,  5,  6,   4,  6,  7, // Back
+       8,  9, 10,   8, 10, 11, // Left
+      12, 13, 14,  12, 14, 15, // Right
+      16, 17, 18,  16, 18, 19, // Top
+      20, 21, 22,  20, 22, 23  // Bottom
     };
 
     KanVerse::Renderer::Metal::MetalBuffer vertex_buffer(
       metal_device,
-      triangle_vertices,
-      sizeof(triangle_vertices),
+      cube_vertices,
+      sizeof(cube_vertices),
       KanVerse::Renderer::Metal::BufferType::Vertex);
     assert(vertex_buffer.get_native_buffer() != nullptr);
+
+    KanVerse::Renderer::Metal::MetalBuffer index_buffer(
+      metal_device,
+      cube_indices,
+      sizeof(cube_indices),
+      KanVerse::Renderer::Metal::BufferType::Index);
+    assert(index_buffer.get_native_buffer() != nullptr);
 
     // Startup sanity check: 64-byte alignment, arena reset, and O(1) pool block reuse.
     {
@@ -319,10 +378,39 @@ int main(int argc, const char* argv[]) {
         const double g = std::sin(t + 2.0) * std::sin(t + 2.0);
         const double b = std::sin(t + 4.0) * std::sin(t + 4.0);
 
+        const std::uint32_t dw = swapchain.get_drawable_width();
+        const std::uint32_t dh = swapchain.get_drawable_height();
+        const float aspect_ratio = (dh > 0)
+          ? (static_cast<float>(dw) / static_cast<float>(dh))
+          : (16.0f / 9.0f);
+
+        const KanVerse::Math::Mat4x4 projection = KanVerse::Math::Mat4x4::perspective(
+          KanVerse::Math::radians(60.0f),
+          aspect_ratio,
+          0.1f,
+          100.0f);
+        const KanVerse::Math::Mat4x4 view = KanVerse::Math::Mat4x4::look_at(
+          KanVerse::Math::Vec3{0.0f, 2.0f, -4.0f},
+          KanVerse::Math::Vec3::zero(),
+          KanVerse::Math::Vec3::up());
+        const KanVerse::Math::Mat4x4 model = KanVerse::Math::Mat4x4::rotate(
+          static_cast<float>(t),
+          KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f});
+
+        const TransformUniforms uniforms{projection * view * model};
+
         renderer.begin_frame(r, g, b, 1.0);
         renderer.set_pipeline(pipeline);
+        renderer.set_depth_state(depth_state);
+        renderer.set_cull_mode(KanVerse::Renderer::CullMode::Back);
         renderer.set_vertex_buffer(vertex_buffer, 0, 0);
-        renderer.draw_primitives(KanVerse::Renderer::PrimitiveType::Triangle, 0, 3);
+        renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
+        renderer.draw_indexed_primitives(
+          KanVerse::Renderer::PrimitiveType::Triangle,
+          36,
+          index_buffer,
+          0,
+          false);
 
         TransientFramePacket* packet =
           arena.emplace<TransientFramePacket>(engine.get_frame_count(), dt_seconds);

@@ -35,6 +35,9 @@ struct PipelineConfig final {
 
   /// Target color attachment pixel format (80 == MTLPixelFormatBGRA8Unorm).
   std::uint32_t color_pixel_format{80};
+
+  /// Target depth attachment pixel format (252 == MTLPixelFormatDepth32Float, 0 == None).
+  std::uint32_t depth_pixel_format{252};
 };
 
 /**

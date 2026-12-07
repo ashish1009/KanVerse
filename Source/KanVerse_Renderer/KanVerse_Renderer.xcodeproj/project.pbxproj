@@ -23,6 +23,8 @@
 		C100000E0000000000000001 /* MetalBuffer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200000F0000000000000001 /* MetalBuffer.hpp */; };
 		C100000F0000000000000001 /* VertexLayout.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000100000000000000001 /* VertexLayout.hpp */; };
 		C10000100000000000000001 /* MetalBuffer.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000110000000000000001 /* MetalBuffer.mm */; };
+		C10000110000000000000001 /* MetalDepthState.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000120000000000000001 /* MetalDepthState.hpp */; };
+		C10000120000000000000001 /* MetalDepthState.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000130000000000000001 /* MetalDepthState.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -43,6 +45,8 @@
 		C200000F0000000000000001 /* MetalBuffer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalBuffer.hpp; sourceTree = "<group>"; };
 		C20000100000000000000001 /* VertexLayout.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = VertexLayout.hpp; sourceTree = "<group>"; };
 		C20000110000000000000001 /* MetalBuffer.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalBuffer.mm; sourceTree = "<group>"; };
+		C20000120000000000000001 /* MetalDepthState.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalDepthState.hpp; sourceTree = "<group>"; };
+		C20000130000000000000001 /* MetalDepthState.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalDepthState.mm; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -104,6 +108,7 @@
 				C20000030000000000000001 /* MetalRenderer.hpp */,
 				C200000C0000000000000001 /* MetalPipeline.hpp */,
 				C200000F0000000000000001 /* MetalBuffer.hpp */,
+				C20000120000000000000001 /* MetalDepthState.hpp */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -124,6 +129,7 @@
 				C20000060000000000000001 /* MetalRenderer.mm */,
 				C200000E0000000000000001 /* MetalPipeline.mm */,
 				C20000110000000000000001 /* MetalBuffer.mm */,
+				C20000130000000000000001 /* MetalDepthState.mm */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -168,6 +174,7 @@
 				C10000030000000000000001 /* MetalRenderer.hpp in Headers */,
 				C100000B0000000000000001 /* MetalPipeline.hpp in Headers */,
 				C100000E0000000000000001 /* MetalBuffer.hpp in Headers */,
+				C10000110000000000000001 /* MetalDepthState.hpp in Headers */,
 				C100000C0000000000000001 /* BasicShaderSource.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -234,6 +241,7 @@
 				C10000060000000000000001 /* MetalRenderer.mm in Sources */,
 				C100000D0000000000000001 /* MetalPipeline.mm in Sources */,
 				C10000100000000000000001 /* MetalBuffer.mm in Sources */,
+				C10000120000000000000001 /* MetalDepthState.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

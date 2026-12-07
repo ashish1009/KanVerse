@@ -82,6 +82,13 @@ public:
   [[nodiscard]] void* get_native_layer() const noexcept;
 
   /**
+   * @brief Returns the active 32-bit float depth attachment texture.
+   *
+   * @return Opaque pointer bridged from id<MTLTexture>, or nullptr if uninitialized.
+   */
+  [[nodiscard]] void* get_depth_texture() const noexcept;
+
+  /**
    * @brief Returns the current physical drawable width in pixels.
    *
    * @return Drawable width in pixels.

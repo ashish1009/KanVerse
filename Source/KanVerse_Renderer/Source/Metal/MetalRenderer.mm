@@ -123,6 +123,22 @@ struct PipelineTelemetry {
   return MTLPrimitiveTypeTriangle;
 }
 
+/**
+ * @brief Maps KanVerse::Renderer::CullMode to Metal's MTLCullMode.
+ *
+ * @param mode Backend-agnostic culling mode.
+ * @return Matching MTLCullMode enum value.
+ */
+[[nodiscard]] constexpr MTLCullMode to_mtl_cull_mode(
+  KanVerse::Renderer::CullMode mode) noexcept {
+  switch (mode) {
+    case KanVerse::Renderer::CullMode::None:  return MTLCullModeNone;
+    case KanVerse::Renderer::CullMode::Front: return MTLCullModeFront;
+    case KanVerse::Renderer::CullMode::Back:  return MTLCullModeBack;
+  }
+  return MTLCullModeBack;
+}
+
 } // namespace
 
 /**
@@ -246,6 +262,15 @@ void MetalRenderer::begin_frame(double r, double g, double b, double a) noexcept
   pass_descriptor.colorAttachments[0].storeAction = MTLStoreActionStore;
   pass_descriptor.colorAttachments[0].clearColor = MTLClearColorMake(r, g, b, a);
 
+  id<MTLTexture> depth_texture =
+    (__bridge id<MTLTexture>)m_impl->swapchain.get_depth_texture();
+  if (depth_texture != nil) {
+    pass_descriptor.depthAttachment.texture = depth_texture;
+    pass_descriptor.depthAttachment.loadAction = MTLLoadActionClear;
+    pass_descriptor.depthAttachment.storeAction = MTLStoreActionDontCare;
+    pass_descriptor.depthAttachment.clearDepth = 1.0;
+  }
+
   id<MTLRenderCommandEncoder> encoder =
     [command_buffer renderCommandEncoderWithDescriptor:pass_descriptor];
   assert(encoder != nil && "MTLCommandBuffer failed to create MTLRenderCommandEncoder");
@@ -311,6 +336,39 @@ void MetalRenderer::set_pipeline(const MetalPipeline& pipeline) noexcept {
   if (pso != nil) {
     [m_impl->current_encoder setRenderPipelineState:pso];
   }
+}
+
+void MetalRenderer::set_depth_state(const MetalDepthState& depth_state) noexcept {
+  if (!m_impl || m_impl->current_encoder == nil) {
+    return;
+  }
+
+  id<MTLDepthStencilState> state =
+    (__bridge id<MTLDepthStencilState>)depth_state.get_native_depth_state();
+  if (state != nil) {
+    [m_impl->current_encoder setDepthStencilState:state];
+  }
+}
+
+void MetalRenderer::set_cull_mode(CullMode mode) noexcept {
+  if (!m_impl || m_impl->current_encoder == nil) {
+    return;
+  }
+
+  [m_impl->current_encoder setFrontFacingWinding:MTLWindingCounterClockwise];
+  [m_impl->current_encoder setCullMode:to_mtl_cull_mode(mode)];
+}
+
+void MetalRenderer::set_vertex_uniform(const void* data,
+                                       std::size_t size,
+                                       std::uint32_t slot) noexcept {
+  if (!m_impl || m_impl->current_encoder == nil || data == nullptr || size == 0) {
+    return;
+  }
+
+  [m_impl->current_encoder setVertexBytes:data
+                                   length:static_cast<NSUInteger>(size)
+                                  atIndex:static_cast<NSUInteger>(slot)];
 }
 
 void MetalRenderer::set_vertex_buffer(const MetalBuffer& buffer,

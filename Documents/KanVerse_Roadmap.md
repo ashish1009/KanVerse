@@ -8,7 +8,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 - [x] **Phase 0:** Workspace, Version Control & Platform Window Bootstrap
 - [x] **Phase 1:** Core Subsystems, Memory Arenas & Metal Graphics Hardware Interface (RHI)
-- [ ] **Phase 2:** 3D Math Engine, Metal Shaders, Buffers & First 3D Perspective Mesh *(In Progress: 2.0–2.4 complete)*
+- [x] **Phase 2:** 3D Math Engine, Metal Shaders, Buffers & First 3D Perspective Mesh
 - [ ] **Phase 3:** Application Framework, Event Bus, LayerStack & Platform Layer
 - [ ] **Phase 4:** First-Person & Orbit Camera Subsystems with Smooth Input Integration
 - [ ] **Phase 5:** ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
@@ -67,7 +67,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ---
 
-## Phase 2: 3D Math Engine, Metal Shaders, Buffers & First 3D Perspective Mesh (In Progress)
+## Phase 2: 3D Math Engine, Metal Shaders, Buffers & First 3D Perspective Mesh (Complete)
 
 - [x] **Step 2.0:** Extract Graphics/Metal RHI into `KanVerse_Renderer` Module
   - *Target:* `Source/KanVerse_Renderer/KanVerse_Renderer.xcodeproj`, `Include/KanVerse/Renderer/IRenderer.hpp`, `Include/KanVerse/Renderer/Metal/*`, `Source/Metal/*`
@@ -87,8 +87,8 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 2.5:** Metal Vertex & Index Buffers (`MetalBuffer` & `VertexInputLayout`)
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Metal/MetalBuffer.hpp`, `Source/Metal/MetalBuffer.mm`
   - *Verification:* Upload indexed quad/triangle buffers via `MTLResourceStorageModeShared` and render a crisp colored 2D triangle in `KanVerse_Kreator` at 60 FPS.
-- [ ] **Step 2.6:** Uniform Ring Buffer, Depth-Stencil/Rasterizer/Blend States & First 3D Rotating Cube
-  - *Target:* `MetalPipeline.mm` (`MTLDepthStencilState`, backface culling, alpha blending), `MetalUniformBuffer`, `BasicShaderSource.hpp` (MVP uniform)
+- [x] **Step 2.6:** Uniform Ring Buffer, Depth-Stencil/Rasterizer/Blend States & First 3D Rotating Cube
+  - *Target:* `MetalDepthState.hpp/.mm`, `MetalSwapchain` (`Depth32Float`), `MetalPipeline` (`depthAttachmentPixelFormat`), `MetalRenderer` (`set_depth_state`, `set_cull_mode`, `set_vertex_uniform`), `BasicShaderSource.hpp` (MVP uniform)
   - *Verification:* `KanVerse_Kreator` renders a depth-tested, backface-culled, perspective-projected 3D cube rotating smoothly in the viewport at 60 FPS.
 
 ---

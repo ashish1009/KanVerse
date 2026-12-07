@@ -33,6 +33,19 @@ enum class PrimitiveType : std::uint8_t {
 };
 
 /**
+ * @enum CullMode
+ * @brief Backend-agnostic polygon face culling mode.
+ */
+enum class CullMode : std::uint8_t {
+  /// Disable face culling (render both front and back faces).
+  None = 0,
+  /// Cull front-facing triangles.
+  Front,
+  /// Cull back-facing triangles.
+  Back
+};
+
+/**
  * @class IRenderer
  * @brief Abstract interface for per-frame GPU rendering and telemetry.
  *

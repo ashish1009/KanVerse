@@ -27,11 +27,17 @@ namespace KanVerse::Renderer::Metal {
  * @brief Internal Objective-C++ state owned by MetalSwapchain.
  */
 struct MetalSwapchain::Impl {
+  /// Strong ARC-managed reference to the owning Metal GPU device.
+  id<MTLDevice> device{nil};
+
   /// Weak non-owning reference to the host NSWindow.
   __weak NSWindow* window{nil};
 
   /// Strong ARC-managed reference to the QuartzCore Metal layer.
   CAMetalLayer* layer{nil};
+
+  /// Strong ARC-managed 32-bit float depth buffer texture matching drawableSize.
+  id<MTLTexture> depth_texture{nil};
 
   /// Opaque notification observer token for NSWindowDidResizeNotification.
   id resize_observer{nil};
@@ -41,6 +47,28 @@ struct MetalSwapchain::Impl {
 
   /// Cached physical drawable height in pixels.
   std::uint32_t drawable_height{0};
+
+  /**
+   * @brief Allocates or recreates the private Depth32Float attachment texture.
+   *
+   * @param width Physical pixel width (>= 1).
+   * @param height Physical pixel height (>= 1).
+   */
+  void rebuild_depth_texture(std::uint32_t width, std::uint32_t height) noexcept {
+    if (device == nil || width == 0 || height == 0) {
+      return;
+    }
+
+    MTLTextureDescriptor* depth_desc = [MTLTextureDescriptor
+      texture2DDescriptorWithPixelFormat:MTLPixelFormatDepth32Float
+                                   width:static_cast<NSUInteger>(width)
+                                  height:static_cast<NSUInteger>(height)
+                               mipmapped:NO];
+    depth_desc.storageMode = MTLStorageModePrivate;
+    depth_desc.usage = MTLTextureUsageRenderTarget;
+
+    depth_texture = [device newTextureWithDescriptor:depth_desc];
+  }
 };
 
 MetalSwapchain::MetalSwapchain(MetalDevice& device, void* native_window_handle) noexcept
@@ -69,6 +97,7 @@ MetalSwapchain::MetalSwapchain(MetalDevice& device, void* native_window_handle) 
     [content_view setWantsLayer:YES];
     [content_view setLayer:layer];
 
+    m_impl->device = mtl_device;
     m_impl->window = window;
     m_impl->layer = layer;
 
@@ -105,6 +134,7 @@ MetalSwapchain::MetalSwapchain(MetalDevice& device, void* native_window_handle) 
                   static_cast<CGFloat>(new_h));
                 impl_ptr->drawable_width = new_w;
                 impl_ptr->drawable_height = new_h;
+                impl_ptr->rebuild_depth_texture(new_w, new_h);
               }];
 
     KV_LOG_INFO("MetalSwapchain initialized: {}x{} (Scale: {:.1f}x, Format: BGRA8Unorm, VSync: ON)",
@@ -125,6 +155,8 @@ MetalSwapchain::~MetalSwapchain() noexcept {
       m_impl->resize_observer = nil;
     }
     m_impl->layer = nil;
+    m_impl->depth_texture = nil;
+    m_impl->device = nil;
     m_impl->window = nil;
   }
 
@@ -156,6 +188,7 @@ void MetalSwapchain::resize(std::uint32_t width, std::uint32_t height) noexcept 
 
     m_impl->drawable_width = drawable_w;
     m_impl->drawable_height = drawable_h;
+    m_impl->rebuild_depth_texture(drawable_w, drawable_h);
   }
 }
 
@@ -173,6 +206,13 @@ void* MetalSwapchain::get_native_layer() const noexcept {
     return nullptr;
   }
   return (__bridge void*)m_impl->layer;
+}
+
+void* MetalSwapchain::get_depth_texture() const noexcept {
+  if (!m_impl || m_impl->depth_texture == nil) {
+    return nullptr;
+  }
+  return (__bridge void*)m_impl->depth_texture;
 }
 
 std::uint32_t MetalSwapchain::get_drawable_width() const noexcept {

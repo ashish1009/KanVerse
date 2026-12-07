@@ -15,6 +15,7 @@
 
 #include <KanVerse/Renderer/IRenderer.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
+#include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 #include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
@@ -84,6 +85,31 @@ public:
    * @param pipeline Valid compiled MetalPipeline to bind.
    */
   void set_pipeline(const MetalPipeline& pipeline) noexcept;
+
+  /**
+   * @brief Binds a MetalDepthState to the active render encoder.
+   *
+   * @param depth_state Compiled depth-stencil state object.
+   */
+  void set_depth_state(const MetalDepthState& depth_state) noexcept;
+
+  /**
+   * @brief Configures front-facing winding (CCW) and face culling mode.
+   *
+   * @param mode Polygon culling mode (None, Front, or Back).
+   */
+  void set_cull_mode(CullMode mode) noexcept;
+
+  /**
+   * @brief Uploads inline uniform bytes directly to a vertex shader buffer slot.
+   *
+   * @param data Pointer to uniform struct data (must not be nullptr).
+   * @param size Byte size of uniform payload (<= 4096 bytes for setVertexBytes).
+   * @param slot Vertex shader buffer binding slot (defaults to 1).
+   */
+  void set_vertex_uniform(const void* data,
+                          std::size_t size,
+                          std::uint32_t slot = 1) noexcept;
 
   /**
    * @brief Binds a MetalBuffer as a vertex buffer at the specified shader slot.
