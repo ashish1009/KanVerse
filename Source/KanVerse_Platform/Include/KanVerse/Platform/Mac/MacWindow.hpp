@@ -2,9 +2,9 @@
  * @file MacWindow.hpp
  * @brief macOS AppKit implementation of the IWindow interface.
  *
- * Declares KanVerse::Platform::MacWindow, which wraps a native NSWindow and
- * its Cocoa delegate behind an opaque PIMPL boundary so pure C++ consumers
- * remain isolated from Objective-C headers.
+ * Declares KanVerse::Platform::MacWindow, which wraps a native NSWindow,
+ * custom NSView responder, and Cocoa delegate behind a C++23 PIMPL boundary
+ * so pure C++ translation units never depend on Objective-C headers.
  *
  * @author KanVerse Engine Core Team
  * @date 2026
@@ -16,7 +16,7 @@
 
 #include <cstdint>
 #include <memory>
-#include <string>
+#include <string_view>
 
 namespace KanVerse::Platform {
 
@@ -24,9 +24,9 @@ namespace KanVerse::Platform {
  * @class MacWindow
  * @brief Native macOS window backed by AppKit's NSWindow.
  *
- * Manages creation, centering, event polling, dimension tracking, and
- * deterministic RAII teardown of a Cocoa window without Storyboard or XIB
- * dependencies.
+ * Manages creation, centering, event polling, Cocoa event translation,
+ * cursor/title controls, and deterministic RAII teardown without Storyboard
+ * or XIB dependencies.
  */
 class MacWindow final : public IWindow {
 public:
@@ -34,20 +34,20 @@ public:
    * @brief Constructs and displays a centered native macOS window.
    *
    * Initializes an NSWindow with titled, closable, miniaturizable, and
-   * resizable style masks, configures its content view, centers it on the
+   * resizable style masks, configures its tracking NSView, centers it on the
    * main screen, and orders it to the front.
    *
    * @param title UTF-8 window title displayed in the title bar.
-   * @param width Initial content width in points (defaults to 1280).
-   * @param height Initial content height in points (defaults to 720).
+   * @param width Initial content width in points (must be > 0).
+   * @param height Initial content height in points (must be > 0).
    * @note Must be invoked on the main Cocoa UI thread after NSApplication setup.
    */
-  explicit MacWindow(const std::string& title,
-             std::uint32_t width = 1280,
-             std::uint32_t height = 720) noexcept;
+  explicit MacWindow(std::string_view title = "KanVerse Kreator - Viewport",
+                     std::uint32_t width = 1280,
+                     std::uint32_t height = 720) noexcept;
 
   /**
-   * @brief Destroys the native window and releases AppKit resources via RAII.
+   * @brief Destroys the native window and releases AppKit resources.
    */
   ~MacWindow() noexcept override;
 
@@ -85,18 +85,32 @@ public:
   [[nodiscard]] void* get_native_handle() const noexcept override;
 
   /**
-   * @brief Returns the current content width of the macOS window.
+   * @brief Registers the callback invoked for window, keyboard, and mouse events.
    *
-   * @return Current content width in points.
+   * @param callback Function object receiving stack-allocated Event references.
    */
-  [[nodiscard]] std::uint32_t get_width() const noexcept override;
+  void set_event_callback(const EventCallbackFn& callback) override;
 
   /**
-   * @brief Returns the current content height of the macOS window.
+   * @brief Updates the native NSWindow title bar text at runtime.
    *
-   * @return Current content height in points.
+   * @param title UTF-8 window title string.
    */
-  [[nodiscard]] std::uint32_t get_height() const noexcept override;
+  void set_title(std::string_view title) override;
+
+  /**
+   * @brief Shows or hides the OS mouse cursor.
+   *
+   * @param visible true to show the cursor, false to hide it.
+   */
+  void set_cursor_visible(bool visible) override;
+
+  /**
+   * @brief Queries whether the OS mouse cursor is currently visible.
+   *
+   * @return true if visible, false if hidden.
+   */
+  [[nodiscard]] bool is_cursor_visible() const noexcept override;
 
 private:
   /// Forward-declared Objective-C++ implementation state.

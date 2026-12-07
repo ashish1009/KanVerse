@@ -2,81 +2,290 @@
  * @file MacWindow.mm
  * @brief Objective-C++ implementation of KanVerse::Platform::MacWindow.
  *
- * Bridges C++23 window lifecycle calls to native AppKit (NSWindow and
- * NSWindowDelegate) under Automatic Reference Counting (-fobjc-arc).
+ * Bridges C++23 window lifecycle calls and native AppKit NSWindow/NSView
+ * callbacks to stack-allocated KanVerse::Core::Events instances under
+ * Automatic Reference Counting (-fobjc-arc).
  *
  * @author KanVerse Engine Core Team
  * @date 2026
  */
 
+#include <KanVerse/Core/Events/ApplicationEvent.hpp>
+#include <KanVerse/Core/Events/KeyEvent.hpp>
+#include <KanVerse/Core/Events/MouseEvent.hpp>
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 
 #import <AppKit/AppKit.h>
 #import <Foundation/Foundation.h>
 
+#include <algorithm>
+
+namespace KanVerse::Platform {
+
+/**
+ * @struct MacWindowState
+ * @brief Internal Objective-C++ state shared with Cocoa view and delegate responders.
+ */
+struct MacWindowState {
+  /// Strong ARC-managed reference to the native Cocoa window.
+  NSWindow* window{nil};
+
+  /// Strong ARC-managed reference to the window event delegate.
+  id delegate{nil};
+
+  /// Registered event callback invoked for window and input events.
+  IWindow::EventCallbackFn event_callback{};
+
+  /// Tracks whether the OS cursor is currently visible.
+  bool cursor_visible{true};
+
+  /// Flag set to true when the window receives a close request or notification.
+  bool should_close{false};
+
+  /**
+   * @brief Dispatches a stack-allocated Event if an event callback is bound.
+   *
+   * @param event Stack-allocated Event reference.
+   */
+  void dispatch(KanVerse::Core::Events::Event& event) const {
+    if (event_callback) {
+      event_callback(event);
+    }
+  }
+};
+
+} // namespace KanVerse::Platform
+
+/**
+ * @class KanVerseView
+ * @brief Custom NSView intercepting keyboard, mouse, and scroll events.
+ */
+@interface KanVerseView : NSView {
+@private
+  /// Tracking area enabling mouseMoved: callbacks without button hold.
+  NSTrackingArea* m_tracking_area;
+}
+
+/// Non-owning pointer to the owning MacWindowState.
+@property (nonatomic, assign) KanVerse::Platform::MacWindowState* windowState;
+
+@end
+
+@implementation KanVerseView
+
+- (BOOL)acceptsFirstResponder {
+  return YES;
+}
+
+- (void)updateTrackingAreas {
+  [super updateTrackingAreas];
+
+  if (m_tracking_area != nil) {
+    [self removeTrackingArea:m_tracking_area];
+    m_tracking_area = nil;
+  }
+
+  constexpr NSTrackingAreaOptions options =
+    NSTrackingMouseMoved |
+    NSTrackingActiveInKeyWindow |
+    NSTrackingInVisibleRect;
+
+  m_tracking_area = [[NSTrackingArea alloc] initWithRect:NSZeroRect
+                                                 options:options
+                                                   owner:self
+                                                userInfo:nil];
+  [self addTrackingArea:m_tracking_area];
+}
+
+- (void)keyDown:(NSEvent*)event {
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  const int key_code = static_cast<int>([event keyCode]);
+  const int repeat_count = [event isARepeat] ? 1 : 0;
+  KanVerse::Core::Events::KeyPressedEvent pressed_event(key_code, repeat_count);
+  _windowState->dispatch(pressed_event);
+
+  NSString* chars = [event characters];
+  if (chars != nil && [chars length] > 0) {
+    const unichar ch = [chars characterAtIndex:0];
+    KanVerse::Core::Events::KeyTypedEvent typed_event(static_cast<int>(ch));
+    _windowState->dispatch(typed_event);
+  }
+}
+
+- (void)keyUp:(NSEvent*)event {
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  KanVerse::Core::Events::KeyReleasedEvent released_event(
+    static_cast<int>([event keyCode]));
+  _windowState->dispatch(released_event);
+}
+
+- (void)mouseDown:(NSEvent*)event {
+  (void)event;
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  KanVerse::Core::Events::MouseButtonPressedEvent pressed_event(0);
+  _windowState->dispatch(pressed_event);
+}
+
+- (void)mouseUp:(NSEvent*)event {
+  (void)event;
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  KanVerse::Core::Events::MouseButtonReleasedEvent released_event(0);
+  _windowState->dispatch(released_event);
+}
+
+- (void)rightMouseDown:(NSEvent*)event {
+  (void)event;
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  KanVerse::Core::Events::MouseButtonPressedEvent pressed_event(1);
+  _windowState->dispatch(pressed_event);
+}
+
+- (void)rightMouseUp:(NSEvent*)event {
+  (void)event;
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  KanVerse::Core::Events::MouseButtonReleasedEvent released_event(1);
+  _windowState->dispatch(released_event);
+}
+
+- (void)otherMouseDown:(NSEvent*)event {
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  KanVerse::Core::Events::MouseButtonPressedEvent pressed_event(
+    static_cast<int>([event buttonNumber]));
+  _windowState->dispatch(pressed_event);
+}
+
+- (void)otherMouseUp:(NSEvent*)event {
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  KanVerse::Core::Events::MouseButtonReleasedEvent released_event(
+    static_cast<int>([event buttonNumber]));
+  _windowState->dispatch(released_event);
+}
+
+- (void)dispatchMouseMoved:(NSEvent*)event {
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  const NSPoint pt = [self convertPoint:[event locationInWindow] fromView:nil];
+  KanVerse::Core::Events::MouseMovedEvent moved_event(
+    static_cast<float>(pt.x),
+    static_cast<float>(pt.y));
+  _windowState->dispatch(moved_event);
+}
+
+- (void)mouseMoved:(NSEvent*)event {
+  [self dispatchMouseMoved:event];
+}
+
+- (void)mouseDragged:(NSEvent*)event {
+  [self dispatchMouseMoved:event];
+}
+
+- (void)rightMouseDragged:(NSEvent*)event {
+  [self dispatchMouseMoved:event];
+}
+
+- (void)otherMouseDragged:(NSEvent*)event {
+  [self dispatchMouseMoved:event];
+}
+
+- (void)scrollWheel:(NSEvent*)event {
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  KanVerse::Core::Events::MouseScrolledEvent scroll_event(
+    static_cast<float>([event scrollingDeltaX]),
+    static_cast<float>([event scrollingDeltaY]));
+  _windowState->dispatch(scroll_event);
+}
+
+@end
+
 /**
  * @class KanVerseWindowDelegate
- * @brief Cocoa NSWindowDelegate tracking window close and resize events.
- *
- * Captures user and programmatic close notifications as well as content resize
- * events so MacWindow state stays synchronized with AppKit.
+ * @brief Cocoa NSWindowDelegate translating window notifications to Engine events.
  */
 @interface KanVerseWindowDelegate : NSObject <NSWindowDelegate>
 
-/// Flag set to YES when the window receives a close request or notification.
-@property (nonatomic, assign) BOOL shouldClose;
-
-/// Cached content width in points updated on resize.
-@property (nonatomic, assign) std::uint32_t contentWidth;
-
-/// Cached content height in points updated on resize.
-@property (nonatomic, assign) std::uint32_t contentHeight;
+/// Non-owning pointer to the owning MacWindowState.
+@property (nonatomic, assign) KanVerse::Platform::MacWindowState* windowState;
 
 @end
 
 @implementation KanVerseWindowDelegate
 
-- (instancetype)init {
-  self = [super init];
-  if (self != nil) {
-    _shouldClose = NO;
-    _contentWidth = 0;
-    _contentHeight = 0;
-  }
-  return self;
-}
-
 - (BOOL)windowShouldClose:(NSWindow*)sender {
   (void)sender;
-  _shouldClose = YES;
+  if (_windowState != nullptr) {
+    _windowState->should_close = true;
+  }
   return YES;
 }
 
 - (void)windowWillClose:(NSNotification*)notification {
   (void)notification;
-  _shouldClose = YES;
   KV_LOG_INFO("MacWindow received close request.");
+  if (_windowState != nullptr) {
+    _windowState->should_close = true;
+    KanVerse::Core::Events::WindowCloseEvent close_event;
+    _windowState->dispatch(close_event);
+  }
 }
 
 - (void)windowDidResize:(NSNotification*)notification {
   NSWindow* window = [notification object];
-  if (window != nil && [window contentView] != nil) {
-    const NSRect bounds = [[window contentView] bounds];
-    _contentWidth = static_cast<std::uint32_t>(bounds.size.width);
-    _contentHeight = static_cast<std::uint32_t>(bounds.size.height);
+  if (window == nil || [window contentView] == nil || _windowState == nullptr) {
+    return;
   }
-  KV_LOG_TRACE("MacWindow focus/state changed.");
+
+  const NSRect bounds = [[window contentView] bounds];
+  const std::uint32_t width = static_cast<std::uint32_t>(std::max<CGFloat>(bounds.size.width, 1.0));
+  const std::uint32_t height = static_cast<std::uint32_t>(std::max<CGFloat>(bounds.size.height, 1.0));
+
+  KanVerse::Core::Events::WindowResizeEvent resize_event(width, height);
+  _windowState->dispatch(resize_event);
 }
 
 - (void)windowDidBecomeKey:(NSNotification*)notification {
   (void)notification;
-  KV_LOG_TRACE("MacWindow focus/state changed.");
+  if (_windowState != nullptr) {
+    KanVerse::Core::Events::WindowFocusEvent focus_event(true);
+    _windowState->dispatch(focus_event);
+  }
 }
 
 - (void)windowDidResignKey:(NSNotification*)notification {
   (void)notification;
-  KV_LOG_TRACE("MacWindow focus/state changed.");
+  if (_windowState != nullptr) {
+    KanVerse::Core::Events::WindowFocusEvent focus_event(false);
+    _windowState->dispatch(focus_event);
+  }
 }
 
 @end
@@ -85,37 +294,34 @@ namespace KanVerse::Platform {
 
 /**
  * @struct MacWindow::Impl
- * @brief Internal Objective-C++ state owned by MacWindow.
+ * @brief PIMPL container wrapping MacWindowState.
  */
 struct MacWindow::Impl {
-  /// Strong ARC-managed reference to the native Cocoa window.
-  NSWindow* window{nil};
-
-  /// Strong ARC-managed reference to the window event delegate.
-  KanVerseWindowDelegate* delegate{nil};
+  /// Internal Objective-C++ window and event state.
+  MacWindowState state{};
 };
 
-MacWindow::MacWindow(const std::string& title,
-           std::uint32_t width,
-           std::uint32_t height) noexcept
+MacWindow::MacWindow(std::string_view title,
+                     std::uint32_t width,
+                     std::uint32_t height) noexcept
   : m_impl(std::make_unique<Impl>()) {
   @autoreleasepool {
-    const NSRect contentRect = NSMakeRect(
+    const NSRect content_rect = NSMakeRect(
       0.0,
       0.0,
       static_cast<CGFloat>(width),
       static_cast<CGFloat>(height));
 
-    constexpr NSWindowStyleMask styleMask =
+    constexpr NSWindowStyleMask style_mask =
       NSWindowStyleMaskTitled |
       NSWindowStyleMaskClosable |
       NSWindowStyleMaskMiniaturizable |
       NSWindowStyleMaskResizable;
 
-    NSWindow* window = [[NSWindow alloc] initWithContentRect:contentRect
-                             styleMask:styleMask
-                             backing:NSBackingStoreBuffered
-                               defer:NO];
+    NSWindow* window = [[NSWindow alloc] initWithContentRect:content_rect
+                                                   styleMask:style_mask
+                                                     backing:NSBackingStoreBuffered
+                                                       defer:NO];
 
     if (window == nil) {
       KV_LOG_WARN("Failed to allocate NSWindow for \"{}\".", title);
@@ -125,27 +331,27 @@ MacWindow::MacWindow(const std::string& title,
     // Prevent AppKit from over-releasing the window under ARC on close.
     [window setReleasedWhenClosed:NO];
 
-    NSString* nsTitle = [[NSString alloc] initWithBytes:title.data()
-                           length:title.size()
-                           encoding:NSUTF8StringEncoding];
-    [window setTitle:(nsTitle != nil ? nsTitle : @"KanVerse Kreator - Viewport")];
+    NSString* ns_title = [[NSString alloc] initWithBytes:title.data()
+                                                  length:title.size()
+                                                encoding:NSUTF8StringEncoding];
+    [window setTitle:(ns_title != nil ? ns_title : @"KanVerse Kreator - Viewport")];
 
-    // Prepare the content view with a backing layer for future Metal rendering.
-    NSView* contentView = [window contentView];
-    if (contentView != nil) {
-      [contentView setWantsLayer:YES];
-    }
+    KanVerseView* view = [[KanVerseView alloc] initWithFrame:content_rect];
+    view.windowState = &m_impl->state;
+    [view setWantsLayer:YES];
+    [window setContentView:view];
+    [window makeFirstResponder:view];
+    [window setAcceptsMouseMovedEvents:YES];
 
     KanVerseWindowDelegate* delegate = [[KanVerseWindowDelegate alloc] init];
-    delegate.contentWidth = width;
-    delegate.contentHeight = height;
+    delegate.windowState = &m_impl->state;
     [window setDelegate:delegate];
 
     [window center];
     [window makeKeyAndOrderFront:nil];
 
-    m_impl->window = window;
-    m_impl->delegate = delegate;
+    m_impl->state.window = window;
+    m_impl->state.delegate = delegate;
 
     KV_LOG_INFO("MacWindow created: \"{}\" ({}x{})", title, width, height);
   }
@@ -157,14 +363,27 @@ MacWindow::~MacWindow() noexcept {
   }
 
   @autoreleasepool {
-    if (m_impl->window != nil) {
-      [m_impl->window setDelegate:nil];
-      if ([m_impl->window isVisible]) {
-        [m_impl->window close];
-      }
-      m_impl->window = nil;
+    if (!m_impl->state.cursor_visible) {
+      [NSCursor unhide];
+      m_impl->state.cursor_visible = true;
     }
-    m_impl->delegate = nil;
+
+    if (m_impl->state.window != nil) {
+      if ([[m_impl->state.window contentView] isKindOfClass:[KanVerseView class]]) {
+        auto* view = static_cast<KanVerseView*>([m_impl->state.window contentView]);
+        view.windowState = nullptr;
+      }
+      if ([m_impl->state.delegate isKindOfClass:[KanVerseWindowDelegate class]]) {
+        auto* delegate = static_cast<KanVerseWindowDelegate*>(m_impl->state.delegate);
+        delegate.windowState = nullptr;
+      }
+      [m_impl->state.window setDelegate:nil];
+      if ([m_impl->state.window isVisible]) {
+        [m_impl->state.window close];
+      }
+      m_impl->state.window = nil;
+    }
+    m_impl->state.delegate = nil;
   }
 
   m_impl.reset();
@@ -176,9 +395,9 @@ void MacWindow::poll_events() noexcept {
     NSApplication* app = [NSApplication sharedApplication];
     for (;;) {
       NSEvent* event = [app nextEventMatchingMask:NSEventMaskAny
-                        untilDate:[NSDate distantPast]
-                         inMode:NSDefaultRunLoopMode
-                        dequeue:YES];
+                                        untilDate:[NSDate distantPast]
+                                           inMode:NSDefaultRunLoopMode
+                                          dequeue:YES];
       if (event == nil) {
         break;
       }
@@ -189,31 +408,54 @@ void MacWindow::poll_events() noexcept {
 }
 
 bool MacWindow::should_close() const noexcept {
-  if (!m_impl || m_impl->delegate == nil) {
-    return true;
-  }
-  return m_impl->delegate.shouldClose == YES;
+  return !m_impl || m_impl->state.should_close;
 }
 
 void* MacWindow::get_native_handle() const noexcept {
-  if (!m_impl || m_impl->window == nil) {
+  if (!m_impl || m_impl->state.window == nil) {
     return nullptr;
   }
-  return (__bridge void*)m_impl->window;
+  return (__bridge void*)m_impl->state.window;
 }
 
-std::uint32_t MacWindow::get_width() const noexcept {
-  if (!m_impl || m_impl->delegate == nil) {
-    return 0;
+void MacWindow::set_event_callback(const EventCallbackFn& callback) {
+  if (m_impl) {
+    m_impl->state.event_callback = callback;
   }
-  return m_impl->delegate.contentWidth;
 }
 
-std::uint32_t MacWindow::get_height() const noexcept {
-  if (!m_impl || m_impl->delegate == nil) {
-    return 0;
+void MacWindow::set_title(std::string_view title) {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
   }
-  return m_impl->delegate.contentHeight;
+
+  @autoreleasepool {
+    NSString* ns_title = [[NSString alloc] initWithBytes:title.data()
+                                                  length:title.size()
+                                                encoding:NSUTF8StringEncoding];
+    if (ns_title != nil) {
+      [m_impl->state.window setTitle:ns_title];
+    }
+  }
+}
+
+void MacWindow::set_cursor_visible(bool visible) {
+  if (!m_impl || m_impl->state.cursor_visible == visible) {
+    return;
+  }
+
+  @autoreleasepool {
+    if (visible) {
+      [NSCursor unhide];
+    } else {
+      [NSCursor hide];
+    }
+    m_impl->state.cursor_visible = visible;
+  }
+}
+
+bool MacWindow::is_cursor_visible() const noexcept {
+  return m_impl ? m_impl->state.cursor_visible : true;
 }
 
 } // namespace KanVerse::Platform

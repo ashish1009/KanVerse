@@ -104,7 +104,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 3.2:** Zero-Allocation Event System (`Event`, `EventDispatcher`, Window/Key/Mouse Events)
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Events/Event.hpp`, `ApplicationEvent.hpp`, `KeyEvent.hpp`, `MouseEvent.hpp`
   - *Verification:* Typed event dispatch (`WindowResizeEvent`, `WindowCloseEvent`, `KeyPressedEvent`, `MouseMovedEvent`, `MouseScrolledEvent`) executes with zero heap allocations.
-- [ ] **Step 3.3:** Cocoa Window Event Callback Integration & Cursor/Title Controls
+- [x] **Step 3.3:** Cocoa Window Event Callback Integration & Cursor/Title Controls
   - *Target:* `Source/KanVerse_Platform/Include/KanVerse/Platform/Window.hpp`, `Source/Mac/MacWindow.mm`
   - *Verification:* Resizing the window, pressing keys, moving/scrolling the mouse, and clicking close emit typed `Event`s; runtime title updates and cursor visibility work cleanly.
 - [ ] **Step 3.4:** `Layer` & `LayerStack` Architecture

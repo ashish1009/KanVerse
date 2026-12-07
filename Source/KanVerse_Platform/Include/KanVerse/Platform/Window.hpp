@@ -3,8 +3,8 @@
  * @brief Abstract platform-agnostic window interface for the KanVerse engine.
  *
  * Defines the KanVerse::Platform::IWindow interface used by engine and editor
- * layers to poll OS events, query lifecycle and dimension state, and retrieve
- * the native platform window handle without coupling to OS-specific APIs.
+ * layers to poll OS events, query lifecycle state, bind event callbacks,
+ * control cursor/title properties, and retrieve the native window handle.
  *
  * @author KanVerse Engine Core Team
  * @date 2026
@@ -12,7 +12,10 @@
 
 #pragma once
 
-#include <cstdint>
+#include <KanVerse/Core/Events/Event.hpp>
+
+#include <functional>
+#include <string_view>
 
 namespace KanVerse::Platform {
 
@@ -26,6 +29,9 @@ namespace KanVerse::Platform {
  */
 class IWindow {
 public:
+  /// Callback signature invoked when the window emits a stack-allocated Event.
+  using EventCallbackFn = std::function<void(KanVerse::Core::Events::Event&)>;
+
   /**
    * @brief Virtual destructor ensuring safe polymorphic destruction.
    */
@@ -57,18 +63,32 @@ public:
   [[nodiscard]] virtual void* get_native_handle() const noexcept = 0;
 
   /**
-   * @brief Returns the current content width of the window.
+   * @brief Registers the event callback invoked for window and input events.
    *
-   * @return Width of the window client/content area in points/pixels.
+   * @param callback Function object receiving stack-allocated Event references.
    */
-  [[nodiscard]] virtual std::uint32_t get_width() const noexcept = 0;
+  virtual void set_event_callback(const EventCallbackFn& callback) = 0;
 
   /**
-   * @brief Returns the current content height of the window.
+   * @brief Updates the window title bar text at runtime.
    *
-   * @return Height of the window client/content area in points/pixels.
+   * @param title UTF-8 window title string.
    */
-  [[nodiscard]] virtual std::uint32_t get_height() const noexcept = 0;
+  virtual void set_title(std::string_view title) = 0;
+
+  /**
+   * @brief Shows or hides the OS mouse cursor when inside the window.
+   *
+   * @param visible true to show the cursor, false to hide it.
+   */
+  virtual void set_cursor_visible(bool visible) = 0;
+
+  /**
+   * @brief Queries whether the OS mouse cursor is currently visible.
+   *
+   * @return true if visible, false if hidden.
+   */
+  [[nodiscard]] virtual bool is_cursor_visible() const noexcept = 0;
 
 protected:
   /**

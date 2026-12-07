@@ -169,9 +169,11 @@ int main(int argc, const char* argv[]) {
     KanVerse::Core::EngineConfig config{};
     config.window_width = 1280;
     config.window_height = 720;
-    config.window_title = "KanVerse Kreator - Viewport";
+    config.window_title = "KanVerse Kreator - Interactive Event Loop";
     config.target_fps = 60.0;
     config.transient_arena_size = 64UZ * 1024UZ * 1024UZ;
+
+    window->set_title(config.window_title);
 
     KanVerse::Core::EngineContext engine(config);
 
@@ -180,6 +182,24 @@ int main(int argc, const char* argv[]) {
       metal_device,
       window->get_native_handle());
     KanVerse::Renderer::Metal::MetalRenderer renderer(metal_device, swapchain);
+
+    window->set_event_callback([&](KanVerse::Core::Events::Event& e) {
+      KanVerse::Core::Events::EventDispatcher dispatcher(e);
+      dispatcher.dispatch<KanVerse::Core::Events::WindowCloseEvent>([&](auto&) {
+        KV_LOG_INFO("WindowCloseEvent received. Exiting run loop.");
+        engine.request_shutdown();
+        return true;
+      });
+      dispatcher.dispatch<KanVerse::Core::Events::WindowResizeEvent>([&](auto& resize_event) {
+        KV_LOG_TRACE("Window resized: {}x{}", resize_event.get_width(), resize_event.get_height());
+        swapchain.resize(resize_event.get_width(), resize_event.get_height());
+        return true;
+      });
+      dispatcher.dispatch<KanVerse::Core::Events::KeyPressedEvent>([&](auto& key_event) {
+        KV_LOG_TRACE("Key pressed: {}", key_event.get_key_code());
+        return false;
+      });
+    });
     KanVerse::Renderer::Metal::MetalPipeline pipeline(
       metal_device,
       KanVerse::Renderer::Shaders::k_basic_shader_source);
