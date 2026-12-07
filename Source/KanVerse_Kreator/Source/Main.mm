@@ -12,8 +12,11 @@
 
 #import <Cocoa/Cocoa.h>
 
+#include <KanVerse/Core/Assert.hpp>
 #include <KanVerse/Core/EngineContext.hpp>
 #include <KanVerse/Core/Logger.hpp>
+#include <KanVerse/Core/TimeStep.hpp>
+#include <KanVerse/Core/UUID.hpp>
 #include <KanVerse/Core/Version.hpp>
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
@@ -31,6 +34,7 @@
 #include <cmath>
 #include <cstdint>
 #include <memory>
+#include <unordered_set>
 
 /**
  * @class KanVerseAppDelegate
@@ -350,6 +354,25 @@ int main(int argc, const char* argv[]) {
       assert(approx_equal(half_vec.z, std::cos(HALF_PI * 0.5f), 1e-5f));
 
       KV_LOG_INFO("Quaternion subsystem verified: gimbal-lock-free math checks passed.");
+    }
+
+    // Startup verification: Core assertions, TimeStep, and 10,000-UUID uniqueness.
+    {
+      static_assert(sizeof(KanVerse::Core::UUID) == 8, "UUID must be 64-bit");
+
+      std::unordered_set<KanVerse::Core::UUID> uuid_set;
+      uuid_set.reserve(10000);
+      for (int i = 0; i < 10000; ++i) {
+        KanVerse::Core::UUID id;
+        KV_CORE_ASSERT(id.is_valid(), "Invalid zero UUID generated!");
+        const bool inserted = uuid_set.insert(id).second;
+        KV_CORE_ASSERT(inserted, "UUID collision detected!");
+      }
+
+      const KanVerse::Core::TimeStep ts(1.0f / 60.0f);
+      KV_CORE_ASSERT(std::abs(ts.get_milliseconds() - 16.66667f) < 0.01f,
+                     "TimeStep conversion mismatch!");
+      KV_LOG_INFO("Core utilities verified: Assertions, TimeStep, and 64-bit UUID generator operational.");
     }
 
     /**
