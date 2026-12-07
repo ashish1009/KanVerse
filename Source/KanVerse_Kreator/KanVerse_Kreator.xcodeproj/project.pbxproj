@@ -8,6 +8,8 @@
 
 /* Begin PBXBuildFile section */
 		B10000010000000000000001 /* Main.mm in Sources */ = {isa = PBXBuildFile; fileRef = B20000010000000000000001 /* Main.mm */; };
+		B10000020000000000000001 /* KreatorLayer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000030000000000000001 /* KreatorLayer.cpp */; };
+		B10000030000000000000001 /* KreatorApp.mm in Sources */ = {isa = PBXBuildFile; fileRef = B20000040000000000000001 /* KreatorApp.mm */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -25,6 +27,10 @@
 /* Begin PBXFileReference section */
 		B20000010000000000000001 /* Main.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = Main.mm; sourceTree = "<group>"; };
 		B20000020000000000000001 /* KanVerse_Kreator */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = KanVerse_Kreator; sourceTree = BUILT_PRODUCTS_DIR; };
+		B20000030000000000000001 /* KreatorLayer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = KreatorLayer.cpp; sourceTree = "<group>"; };
+		B20000040000000000000001 /* KreatorApp.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = KreatorApp.mm; sourceTree = "<group>"; };
+		B20000050000000000000001 /* KreatorLayer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = KreatorLayer.hpp; sourceTree = "<group>"; };
+		B20000060000000000000001 /* KreatorApp.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = KreatorApp.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -41,15 +47,43 @@
 		B40000010000000000000001 = {
 			isa = PBXGroup;
 			children = (
+				B40000040000000000000001 /* Include */,
 				B40000020000000000000001 /* Source */,
 				B40000030000000000000001 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		B40000040000000000000001 /* Include */ = {
+			isa = PBXGroup;
+			children = (
+				B40000050000000000000001 /* KanVerse */,
+			);
+			path = Include;
+			sourceTree = "<group>";
+		};
+		B40000050000000000000001 /* KanVerse */ = {
+			isa = PBXGroup;
+			children = (
+				B40000060000000000000001 /* Kreator */,
+			);
+			path = KanVerse;
+			sourceTree = "<group>";
+		};
+		B40000060000000000000001 /* Kreator */ = {
+			isa = PBXGroup;
+			children = (
+				B20000050000000000000001 /* KreatorLayer.hpp */,
+				B20000060000000000000001 /* KreatorApp.hpp */,
+			);
+			path = Kreator;
 			sourceTree = "<group>";
 		};
 		B40000020000000000000001 /* Source */ = {
 			isa = PBXGroup;
 			children = (
 				B20000010000000000000001 /* Main.mm */,
+				B20000030000000000000001 /* KreatorLayer.cpp */,
+				B20000040000000000000001 /* KreatorApp.mm */,
 			);
 			path = Source;
 			sourceTree = "<group>";
@@ -123,6 +157,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				B10000010000000000000001 /* Main.mm in Sources */,
+				B10000020000000000000001 /* KreatorLayer.cpp in Sources */,
+				B10000030000000000000001 /* KreatorApp.mm in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -199,6 +235,7 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				EXECUTABLE_NAME = KanVerse_Kreator;
 				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
 					"$(SRCROOT)/../KanVerse_Core/Include",
 					"$(SRCROOT)/../KanVerse_Platform/Include",
 					"$(SRCROOT)/../KanVerse_Renderer/Include",
@@ -230,6 +267,7 @@
 				CLANG_ENABLE_OBJC_ARC = YES;
 				EXECUTABLE_NAME = KanVerse_Kreator;
 				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
 					"$(SRCROOT)/../KanVerse_Core/Include",
 					"$(SRCROOT)/../KanVerse_Platform/Include",
 					"$(SRCROOT)/../KanVerse_Renderer/Include",

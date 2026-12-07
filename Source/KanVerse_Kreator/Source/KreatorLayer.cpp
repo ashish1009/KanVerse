@@ -1,0 +1,230 @@
+/**
+ * @file KreatorLayer.cpp
+ * @brief Implementation of KanVerse::Kreator::KreatorLayer.
+ *
+ * @author KanVerse Engine Core Team
+ * @date 2026
+ */
+
+#include <KanVerse/Core/Application.hpp>
+#include <KanVerse/Core/Assert.hpp>
+#include <KanVerse/Core/Events/ApplicationEvent.hpp>
+#include <KanVerse/Core/Events/KeyEvent.hpp>
+#include <KanVerse/Core/Logger.hpp>
+#include <KanVerse/Kreator/KreatorLayer.hpp>
+#include <KanVerse/Math/Math.hpp>
+#include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
+#include <KanVerse/Renderer/VertexLayout.hpp>
+
+#include <cmath>
+#include <cstdint>
+
+namespace KanVerse::Kreator {
+
+namespace {
+
+/**
+ * @struct TransformUniforms
+ * @brief 64-byte MVP uniform payload bound to vertex shader buffer(1).
+ */
+struct alignas(16) TransformUniforms {
+  /// Combined Model-View-Projection matrix.
+  KanVerse::Math::Mat4x4 mvp{};
+};
+static_assert(sizeof(TransformUniforms) == 64, "TransformUniforms must be 64 bytes");
+
+/**
+ * @struct TransientFramePacket
+ * @brief Per-frame scratch payload allocated from EngineContext::get_frame_arena().
+ */
+struct alignas(64) TransientFramePacket {
+  /// Monotonic frame counter.
+  std::uint64_t frame_index{0};
+  /// Frame delta time in seconds.
+  double delta_seconds{0.0};
+};
+
+/**
+ * @brief Creates the GPU vertex buffer for the 24-vertex colored unit cube.
+ *
+ * @param device Initialized MetalDevice.
+ * @return MetalBuffer containing the cube vertices.
+ */
+[[nodiscard]] KanVerse::Renderer::Metal::MetalBuffer create_cube_vertex_buffer(
+  KanVerse::Renderer::Metal::MetalDevice& device) {
+  using KanVerse::Math::Vec3;
+  using KanVerse::Math::Vec4;
+
+  const KanVerse::Renderer::Vertex cube_vertices[] = {
+    // Front (+Z, Red)
+    { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.95f, 0.25f, 0.25f, 1.0f} },
+    { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.95f, 0.35f, 0.25f, 1.0f} },
+    { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{1.00f, 0.45f, 0.30f, 1.0f} },
+    { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.90f, 0.20f, 0.20f, 1.0f} },
+    // Back (-Z, Cyan)
+    { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.15f, 0.80f, 0.90f, 1.0f} },
+    { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.15f, 0.85f, 0.95f, 1.0f} },
+    { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.25f, 0.90f, 1.00f, 1.0f} },
+    { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{0.10f, 0.75f, 0.85f, 1.0f} },
+    // Left (-X, Green)
+    { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.20f, 0.85f, 0.35f, 1.0f} },
+    { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.25f, 0.90f, 0.40f, 1.0f} },
+    { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.35f, 0.95f, 0.45f, 1.0f} },
+    { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.15f, 0.80f, 0.30f, 1.0f} },
+    // Right (+X, Magenta)
+    { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.85f, 0.25f, 0.85f, 1.0f} },
+    { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.90f, 0.30f, 0.90f, 1.0f} },
+    { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{0.95f, 0.40f, 0.95f, 1.0f} },
+    { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{0.80f, 0.20f, 0.80f, 1.0f} },
+    // Top (+Y, Yellow)
+    { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.95f, 0.85f, 0.20f, 1.0f} },
+    { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{1.00f, 0.90f, 0.25f, 1.0f} },
+    { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{1.00f, 0.95f, 0.35f, 1.0f} },
+    { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.90f, 0.80f, 0.15f, 1.0f} },
+    // Bottom (-Y, Blue)
+    { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.20f, 0.40f, 0.95f, 1.0f} },
+    { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.25f, 0.45f, 1.00f, 1.0f} },
+    { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.35f, 0.55f, 1.00f, 1.0f} },
+    { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.15f, 0.35f, 0.90f, 1.0f} }
+  };
+
+  return KanVerse::Renderer::Metal::MetalBuffer{
+    device,
+    cube_vertices,
+    sizeof(cube_vertices),
+    KanVerse::Renderer::Metal::BufferType::Vertex
+  };
+}
+
+/**
+ * @brief Creates the GPU index buffer for the 36-index unit cube.
+ *
+ * @param device Initialized MetalDevice.
+ * @return MetalBuffer containing the cube indices.
+ */
+[[nodiscard]] KanVerse::Renderer::Metal::MetalBuffer create_cube_index_buffer(
+  KanVerse::Renderer::Metal::MetalDevice& device) {
+  const std::uint16_t cube_indices[] = {
+     0,  1,  2,   0,  2,  3,
+     4,  5,  6,   4,  6,  7,
+     8,  9, 10,   8, 10, 11,
+    12, 13, 14,  12, 14, 15,
+    16, 17, 18,  16, 18, 19,
+    20, 21, 22,  20, 22, 23
+  };
+
+  return KanVerse::Renderer::Metal::MetalBuffer{
+    device,
+    cube_indices,
+    sizeof(cube_indices),
+    KanVerse::Renderer::Metal::BufferType::Index
+  };
+}
+
+} // namespace
+
+KreatorLayer::KreatorLayer(void* native_window_handle)
+  : Layer("KreatorLayer")
+  , m_swapchain(m_device, native_window_handle)
+  , m_renderer(m_device, m_swapchain)
+  , m_pipeline(m_device, KanVerse::Renderer::Shaders::k_basic_shader_source)
+  , m_depth_state(m_device, true)
+  , m_vertex_buffer(create_cube_vertex_buffer(m_device))
+  , m_index_buffer(create_cube_index_buffer(m_device)) {
+  KV_CORE_ASSERT(m_pipeline.is_valid(), "Basic shader pipeline failed to compile!");
+  KV_CORE_ASSERT(m_depth_state.get_native_depth_state() != nullptr, "Depth state invalid!");
+  KV_CORE_ASSERT(m_vertex_buffer.get_native_buffer() != nullptr, "Vertex buffer invalid!");
+  KV_CORE_ASSERT(m_index_buffer.get_native_buffer() != nullptr, "Index buffer invalid!");
+}
+
+void KreatorLayer::on_attach() {
+  KV_LOG_INFO("Pushed Layer: '{}'", get_name());
+}
+
+void KreatorLayer::on_detach() {
+  KV_LOG_INFO("Detached Layer: '{}'", get_name());
+}
+
+void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
+  auto& engine = KanVerse::Core::Application::get().get_engine_context();
+  auto& arena = engine.get_frame_arena();
+  auto& clock = engine.get_clock();
+
+  TransientFramePacket* packet =
+    arena.emplace<TransientFramePacket>(engine.get_frame_count(), ts.get_seconds());
+  KV_CORE_ASSERT(packet != nullptr, "LinearArena failed to emplace TransientFramePacket!");
+  KV_CORE_ASSERT((reinterpret_cast<std::uintptr_t>(packet) % 64) == 0,
+                 "TransientFramePacket misaligned!");
+
+  m_log_accumulator_seconds += static_cast<double>(ts.get_seconds());
+  if (m_log_accumulator_seconds >= 1.0) {
+    KV_LOG_INFO("FPS: {:.1f} | CPU Encode: {:.3f}ms | GPU Exec: {:.3f}ms | Allocated: {}B / {}MB (Reset)",
+          clock.get_smoothed_fps(),
+          m_renderer.get_last_cpu_encode_time_ms(),
+          m_renderer.get_last_gpu_execution_time_ms(),
+          arena.get_allocated_bytes(),
+          arena.get_capacity() / (1024UZ * 1024UZ));
+    m_log_accumulator_seconds -= 1.0;
+  }
+}
+
+void KreatorLayer::on_render() {
+  const auto& clock = KanVerse::Core::Application::get().get_engine_context().get_clock();
+  const double t = clock.get_elapsed_seconds();
+
+  const double r = std::sin(t) * std::sin(t);
+  const double g = std::sin(t + 2.0) * std::sin(t + 2.0);
+  const double b = std::sin(t + 4.0) * std::sin(t + 4.0);
+
+  const std::uint32_t dw = m_swapchain.get_drawable_width();
+  const std::uint32_t dh = m_swapchain.get_drawable_height();
+  const float aspect_ratio = (dh > 0)
+    ? (static_cast<float>(dw) / static_cast<float>(dh))
+    : (16.0f / 9.0f);
+
+  const KanVerse::Math::Mat4x4 projection = KanVerse::Math::Mat4x4::perspective(
+    KanVerse::Math::radians(60.0f),
+    aspect_ratio,
+    0.1f,
+    100.0f);
+  const KanVerse::Math::Mat4x4 view = KanVerse::Math::Mat4x4::look_at(
+    KanVerse::Math::Vec3{0.0f, 2.0f, -4.0f},
+    KanVerse::Math::Vec3::zero(),
+    KanVerse::Math::Vec3::up());
+  const KanVerse::Math::Mat4x4 model = KanVerse::Math::Mat4x4::rotate(
+    static_cast<float>(t),
+    KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f});
+
+  const TransformUniforms uniforms{projection * view * model};
+
+  m_renderer.begin_frame(r, g, b, 1.0);
+  m_renderer.set_pipeline(m_pipeline);
+  m_renderer.set_depth_state(m_depth_state);
+  m_renderer.set_cull_mode(KanVerse::Renderer::CullMode::Back);
+  m_renderer.set_vertex_buffer(m_vertex_buffer, 0, 0);
+  m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
+  m_renderer.draw_indexed_primitives(
+    KanVerse::Renderer::PrimitiveType::Triangle,
+    36,
+    m_index_buffer,
+    0,
+    false);
+  m_renderer.end_frame();
+}
+
+void KreatorLayer::on_event(KanVerse::Core::Events::Event& event) {
+  KanVerse::Core::Events::EventDispatcher dispatcher(event);
+  dispatcher.dispatch<KanVerse::Core::Events::WindowResizeEvent>(
+    [this](KanVerse::Core::Events::WindowResizeEvent& e) {
+      KV_LOG_TRACE("Window resized: {}x{}", e.get_width(), e.get_height());
+      m_swapchain.resize(e.get_width(), e.get_height());
+      return false;
+    });
+  dispatcher.dispatch<KanVerse::Core::Events::KeyPressedEvent>(
+    [](KanVerse::Core::Events::KeyPressedEvent& e) {
+      KV_LOG_TRACE("Key pressed: {}", e.get_key_code());
+      return false;
+    });
+}
+
+} // namespace KanVerse::Kreator
