@@ -107,7 +107,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 3.3:** Cocoa Window Event Callback Integration & Cursor/Title Controls
   - *Target:* `Source/KanVerse_Platform/Include/KanVerse/Platform/Window.hpp`, `Source/Mac/MacWindow.mm`
   - *Verification:* Resizing the window, pressing keys, moving/scrolling the mouse, and clicking close emit typed `Event`s; runtime title updates and cursor visibility work cleanly.
-- [ ] **Step 3.4:** `Layer` & `LayerStack` Architecture
+- [x] **Step 3.4:** `Layer` & `LayerStack` Architecture
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Layer.hpp`, `LayerStack.hpp`, `Source/Core/LayerStack.cpp`
   - *Verification:* Pushing a test `Layer` and overlay updates/renders layers in forward order and routes events in reverse overlay-first order.
 - [ ] **Step 3.5:** `Application` Base Class, CLI Args, Signal Trap & Entry Point Refactor

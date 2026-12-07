@@ -18,6 +18,8 @@
 #include <KanVerse/Core/Events/Event.hpp>
 #include <KanVerse/Core/Events/KeyEvent.hpp>
 #include <KanVerse/Core/Events/MouseEvent.hpp>
+#include <KanVerse/Core/Layer.hpp>
+#include <KanVerse/Core/LayerStack.hpp>
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Core/TimeStep.hpp>
 #include <KanVerse/Core/UUID.hpp>
@@ -427,6 +429,65 @@ int main(int argc, const char* argv[]) {
                      "EventDispatcher routed mismatched event type");
 
       KV_LOG_INFO("Event system verified: Zero-allocation stack events and dispatcher operational.");
+    }
+
+    // Startup verification: LayerStack ordering, update/render tick, and reverse event routing.
+    {
+      using namespace KanVerse::Core;
+      LayerStack layer_stack;
+
+      class SimulationLayer final : public Layer {
+      public:
+        SimulationLayer() : Layer("SimulationLayer") {}
+        void on_update(TimeStep) override { updated = true; }
+        void on_render() override { rendered = true; }
+        void on_event(Events::Event& e) override {
+          KV_CORE_ASSERT(!e.handled, "SimulationLayer received an already handled event!");
+          received_event = true;
+        }
+        bool updated{false};
+        bool rendered{false};
+        bool received_event{false};
+      };
+
+      class DebugOverlay final : public Layer {
+      public:
+        DebugOverlay() : Layer("DebugOverlay") {}
+        void on_update(TimeStep) override { updated = true; }
+        void on_render() override { rendered = true; }
+        void on_event(Events::Event& e) override {
+          e.handled = true;
+          received_event = true;
+        }
+        bool updated{false};
+        bool rendered{false};
+        bool received_event{false};
+      };
+
+      auto* sim_layer = new SimulationLayer();
+      auto* debug_overlay = new DebugOverlay();
+      layer_stack.push_layer(sim_layer);
+      layer_stack.push_overlay(debug_overlay);
+
+      for (Layer* layer : layer_stack) {
+        layer->on_update(TimeStep{1.0f / 60.0f});
+        layer->on_render();
+      }
+
+      Events::KeyPressedEvent test_key(65, 0);
+      for (auto it = layer_stack.rbegin(); it != layer_stack.rend(); ++it) {
+        (*it)->on_event(test_key);
+        if (test_key.handled) {
+          break;
+        }
+      }
+
+      KV_CORE_ASSERT(sim_layer->updated && sim_layer->rendered, "SimulationLayer tick failed!");
+      KV_CORE_ASSERT(debug_overlay->updated && debug_overlay->rendered, "DebugOverlay tick failed!");
+      KV_CORE_ASSERT(debug_overlay->received_event, "Overlay did not receive event first!");
+      KV_CORE_ASSERT(!sim_layer->received_event, "SimulationLayer received consumed event!");
+
+      KV_LOG_INFO("Layer architecture verified: LayerStack ordering and reverse event routing operational.");
     }
 
     /**
