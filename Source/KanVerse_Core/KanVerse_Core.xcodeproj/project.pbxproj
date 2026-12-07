@@ -30,6 +30,10 @@
 		A10000200000000000000001 /* TimeStep.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000210000000000000001 /* TimeStep.hpp */; };
 		A10000210000000000000001 /* UUID.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000220000000000000001 /* UUID.hpp */; };
 		A10000220000000000000001 /* UUID.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000230000000000000001 /* UUID.cpp */; };
+		A10000230000000000000001 /* Event.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000240000000000000001 /* Event.hpp */; };
+		A10000240000000000000001 /* ApplicationEvent.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000250000000000000001 /* ApplicationEvent.hpp */; };
+		A10000250000000000000001 /* KeyEvent.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000260000000000000001 /* KeyEvent.hpp */; };
+		A10000260000000000000001 /* MouseEvent.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000270000000000000001 /* MouseEvent.hpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -57,6 +61,10 @@
 		A20000210000000000000001 /* TimeStep.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TimeStep.hpp; sourceTree = "<group>"; };
 		A20000220000000000000001 /* UUID.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = UUID.hpp; sourceTree = "<group>"; };
 		A20000230000000000000001 /* UUID.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = UUID.cpp; sourceTree = "<group>"; };
+		A20000240000000000000001 /* Event.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Event.hpp; sourceTree = "<group>"; };
+		A20000250000000000000001 /* ApplicationEvent.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ApplicationEvent.hpp; sourceTree = "<group>"; };
+		A20000260000000000000001 /* KeyEvent.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = KeyEvent.hpp; sourceTree = "<group>"; };
+		A20000270000000000000001 /* MouseEvent.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MouseEvent.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -120,9 +128,21 @@
 				A20000200000000000000001 /* Assert.hpp */,
 				A20000210000000000000001 /* TimeStep.hpp */,
 				A20000220000000000000001 /* UUID.hpp */,
+				A40000140000000000000001 /* Events */,
 				A400000C0000000000000001 /* Memory */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		A40000140000000000000001 /* Events */ = {
+			isa = PBXGroup;
+			children = (
+				A20000240000000000000001 /* Event.hpp */,
+				A20000250000000000000001 /* ApplicationEvent.hpp */,
+				A20000260000000000000001 /* KeyEvent.hpp */,
+				A20000270000000000000001 /* MouseEvent.hpp */,
+			);
+			path = Events;
 			sourceTree = "<group>";
 		};
 		A400000C0000000000000001 /* Memory */ = {
@@ -186,6 +206,10 @@
 				A100001F0000000000000001 /* Assert.hpp in Headers */,
 				A10000200000000000000001 /* TimeStep.hpp in Headers */,
 				A10000210000000000000001 /* UUID.hpp in Headers */,
+				A10000230000000000000001 /* Event.hpp in Headers */,
+				A10000240000000000000001 /* ApplicationEvent.hpp in Headers */,
+				A10000250000000000000001 /* KeyEvent.hpp in Headers */,
+				A10000260000000000000001 /* MouseEvent.hpp in Headers */,
 				A100000A0000000000000001 /* LinearArena.hpp in Headers */,
 				A100000B0000000000000001 /* PoolAllocator.hpp in Headers */,
 				A10000180000000000000001 /* MathCommon.hpp in Headers */,

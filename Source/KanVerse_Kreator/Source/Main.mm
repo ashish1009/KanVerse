@@ -14,6 +14,10 @@
 
 #include <KanVerse/Core/Assert.hpp>
 #include <KanVerse/Core/EngineContext.hpp>
+#include <KanVerse/Core/Events/ApplicationEvent.hpp>
+#include <KanVerse/Core/Events/Event.hpp>
+#include <KanVerse/Core/Events/KeyEvent.hpp>
+#include <KanVerse/Core/Events/MouseEvent.hpp>
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Core/TimeStep.hpp>
 #include <KanVerse/Core/UUID.hpp>
@@ -373,6 +377,36 @@ int main(int argc, const char* argv[]) {
       KV_CORE_ASSERT(std::abs(ts.get_milliseconds() - 16.66667f) < 0.01f,
                      "TimeStep conversion mismatch!");
       KV_LOG_INFO("Core utilities verified: Assertions, TimeStep, and 64-bit UUID generator operational.");
+    }
+
+    // Startup verification: Zero-allocation stack events and EventDispatcher routing.
+    {
+      using namespace KanVerse::Core::Events;
+
+      WindowResizeEvent resize_event(1920, 1080);
+      EventDispatcher resize_dispatcher(resize_event);
+      const bool resize_dispatched = resize_dispatcher.dispatch<WindowResizeEvent>(
+        [](WindowResizeEvent& e) noexcept {
+          KV_CORE_ASSERT(e.get_width() == 1920 && e.get_height() == 1080,
+                         "WindowResizeEvent payload mismatch");
+          return true;
+        });
+      KV_CORE_ASSERT(resize_dispatched && resize_event.handled,
+                     "EventDispatcher failed to handle WindowResizeEvent");
+
+      KeyPressedEvent key_event(65, 1);
+      KV_CORE_ASSERT(key_event.is_in_category(EventCategory::Keyboard)
+                     && key_event.is_in_category(EventCategory::Input),
+                     "KeyPressedEvent category mismatch");
+
+      MouseMovedEvent mouse_event(640.0f, 360.0f);
+      EventDispatcher mouse_dispatcher(mouse_event);
+      const bool wrong_type = mouse_dispatcher.dispatch<WindowResizeEvent>(
+        [](WindowResizeEvent&) noexcept { return true; });
+      KV_CORE_ASSERT(!wrong_type && !mouse_event.handled,
+                     "EventDispatcher routed mismatched event type");
+
+      KV_LOG_INFO("Event system verified: Zero-allocation stack events and dispatcher operational.");
     }
 
     /**

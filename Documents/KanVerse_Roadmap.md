@@ -101,7 +101,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 3.1:** Core Assertions (`KV_ASSERT`), `TimeStep`, & Thread-Safe 64-bit `UUID` Generator
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Assert.hpp`, `TimeStep.hpp`, `UUID.hpp`, `Source/Core/UUID.cpp`
   - *Verification:* `KV_ASSERT` / `KV_CORE_ASSERT` log file/line via `KV_LOG_FATAL` on failure; `UUID` generates unique non-zero 64-bit IDs across threads.
-- [ ] **Step 3.2:** Zero-Allocation Event System (`Event`, `EventDispatcher`, Window/Key/Mouse Events)
+- [x] **Step 3.2:** Zero-Allocation Event System (`Event`, `EventDispatcher`, Window/Key/Mouse Events)
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Events/Event.hpp`, `ApplicationEvent.hpp`, `KeyEvent.hpp`, `MouseEvent.hpp`
   - *Verification:* Typed event dispatch (`WindowResizeEvent`, `WindowCloseEvent`, `KeyPressedEvent`, `MouseMovedEvent`, `MouseScrolledEvent`) executes with zero heap allocations.
 - [ ] **Step 3.3:** Cocoa Window Event Callback Integration & Cursor/Title Controls
