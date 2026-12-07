@@ -38,6 +38,8 @@
 		A10000280000000000000001 /* LayerStack.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000290000000000000001 /* LayerStack.hpp */; };
 		A10000290000000000000001 /* Layer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200002A0000000000000001 /* Layer.cpp */; };
 		A100002A0000000000000001 /* LayerStack.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200002B0000000000000001 /* LayerStack.cpp */; };
+		A100002B0000000000000001 /* Application.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200002C0000000000000001 /* Application.hpp */; };
+		A100002C0000000000000001 /* Application.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A200002D0000000000000001 /* Application.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -73,6 +75,8 @@
 		A20000290000000000000001 /* LayerStack.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = LayerStack.hpp; sourceTree = "<group>"; };
 		A200002A0000000000000001 /* Layer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Layer.cpp; sourceTree = "<group>"; };
 		A200002B0000000000000001 /* LayerStack.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = LayerStack.cpp; sourceTree = "<group>"; };
+		A200002C0000000000000001 /* Application.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Application.hpp; sourceTree = "<group>"; };
+		A200002D0000000000000001 /* Application.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Application.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -138,6 +142,7 @@
 				A20000220000000000000001 /* UUID.hpp */,
 				A20000280000000000000001 /* Layer.hpp */,
 				A20000290000000000000001 /* LayerStack.hpp */,
+				A200002C0000000000000001 /* Application.hpp */,
 				A40000140000000000000001 /* Events */,
 				A400000C0000000000000001 /* Memory */,
 			);
@@ -182,6 +187,7 @@
 				A20000230000000000000001 /* UUID.cpp */,
 				A200002A0000000000000001 /* Layer.cpp */,
 				A200002B0000000000000001 /* LayerStack.cpp */,
+				A200002D0000000000000001 /* Application.cpp */,
 				A400000D0000000000000001 /* Memory */,
 			);
 			path = Core;
@@ -220,6 +226,7 @@
 				A10000210000000000000001 /* UUID.hpp in Headers */,
 				A10000270000000000000001 /* Layer.hpp in Headers */,
 				A10000280000000000000001 /* LayerStack.hpp in Headers */,
+				A100002B0000000000000001 /* Application.hpp in Headers */,
 				A10000230000000000000001 /* Event.hpp in Headers */,
 				A10000240000000000000001 /* ApplicationEvent.hpp in Headers */,
 				A10000250000000000000001 /* KeyEvent.hpp in Headers */,
@@ -303,6 +310,7 @@
 				A10000220000000000000001 /* UUID.cpp in Sources */,
 				A10000290000000000000001 /* Layer.cpp in Sources */,
 				A100002A0000000000000001 /* LayerStack.cpp in Sources */,
+				A100002C0000000000000001 /* Application.cpp in Sources */,
 				A100000C0000000000000001 /* LinearArena.cpp in Sources */,
 				A100000D0000000000000001 /* PoolAllocator.cpp in Sources */,
 			);

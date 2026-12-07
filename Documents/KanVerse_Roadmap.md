@@ -110,7 +110,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 3.4:** `Layer` & `LayerStack` Architecture
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Layer.hpp`, `LayerStack.hpp`, `Source/Core/LayerStack.cpp`
   - *Verification:* Pushing a test `Layer` and overlay updates/renders layers in forward order and routes events in reverse overlay-first order.
-- [ ] **Step 3.5:** `Application` Base Class, CLI Args, Signal Trap & Entry Point Refactor
+- [x] **Step 3.5:** `Application` Base Class, CLI Args, Signal Trap & Entry Point Refactor
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Application.hpp`, `Source/Core/Application.cpp`, `Source/KanVerse_Kreator/Source/Main.mm`
   - *Verification:* `KreatorApp : Application` parses `--project=...`, throttles render cadence when minimized/occluded (`< 0.5%` CPU), handles `SIGINT`/`SIGTERM`, and quits cleanly via `WindowCloseEvent` / `Cmd+Q`.
 - [ ] **Step 3.6:** Native Input Polling, Action/Axis Mapping & Platform Utilities (`FileSystem`, Clipboard, Dialogs)
