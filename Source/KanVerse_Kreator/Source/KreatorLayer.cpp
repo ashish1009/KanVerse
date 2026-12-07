@@ -148,6 +148,14 @@ void KreatorLayer::on_attach() {
     "Clipboard round-trip verification failed!");
   KV_LOG_INFO("Clipboard subsystem verified: Round-trip string matches.");
 
+  m_camera.look_at(
+    KanVerse::Math::Vec3{0.0f, 2.0f, -4.0f},
+    KanVerse::Math::Vec3::zero(),
+    KanVerse::Math::Vec3::up());
+  m_camera.set_viewport_size(
+    m_swapchain.get_drawable_width(),
+    m_swapchain.get_drawable_height());
+
   KV_LOG_INFO("Pushed Layer: '{}'", get_name());
 }
 
@@ -198,26 +206,11 @@ void KreatorLayer::on_render() {
   const double g = std::sin(t + 2.0) * std::sin(t + 2.0);
   const double b = std::sin(t + 4.0) * std::sin(t + 4.0);
 
-  const std::uint32_t dw = m_swapchain.get_drawable_width();
-  const std::uint32_t dh = m_swapchain.get_drawable_height();
-  const float aspect_ratio = (dh > 0)
-    ? (static_cast<float>(dw) / static_cast<float>(dh))
-    : (16.0f / 9.0f);
-
-  const KanVerse::Math::Mat4x4 projection = KanVerse::Math::Mat4x4::perspective(
-    KanVerse::Math::radians(60.0f),
-    aspect_ratio,
-    0.1f,
-    100.0f);
-  const KanVerse::Math::Mat4x4 view = KanVerse::Math::Mat4x4::look_at(
-    KanVerse::Math::Vec3{0.0f, 2.0f, -4.0f},
-    KanVerse::Math::Vec3::zero(),
-    KanVerse::Math::Vec3::up());
   const KanVerse::Math::Mat4x4 model = KanVerse::Math::Mat4x4::rotate(
     m_cube_angle,
     KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f});
 
-  const TransformUniforms uniforms{projection * view * model};
+  const TransformUniforms uniforms{m_camera.get_view_projection() * model};
 
   m_renderer.begin_frame(r, g, b, 1.0);
   m_renderer.set_pipeline(m_pipeline);
@@ -240,6 +233,7 @@ void KreatorLayer::on_event(KanVerse::Core::Events::Event& event) {
     [this](KanVerse::Core::Events::WindowResizeEvent& e) {
       KV_LOG_TRACE("Window resized: {}x{}", e.get_width(), e.get_height());
       m_swapchain.resize(e.get_width(), e.get_height());
+      m_camera.set_viewport_size(e.get_width(), e.get_height());
       return false;
     });
   dispatcher.dispatch<KanVerse::Core::Events::KeyPressedEvent>(

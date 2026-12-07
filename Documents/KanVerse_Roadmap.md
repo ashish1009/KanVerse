@@ -121,7 +121,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ## Phase 4: First-Person & Orbit Camera Subsystems with Smooth Input Integration
 
-- [ ] **Step 4.1:** `PerspectiveCamera` & `OrthographicCamera`
+- [x] **Step 4.1:** `PerspectiveCamera` & `OrthographicCamera`
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Camera/Camera.hpp`, `PerspectiveCamera.hpp`, `OrthographicCamera.hpp`
   - *Verification:* Live window resize updates `PerspectiveCamera` aspect ratio via `WindowResizeEvent` without stretching the 3D cube.
 - [ ] **Step 4.2:** Editor `OrbitCamera` Controller & Camera Framing

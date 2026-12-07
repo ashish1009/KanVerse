@@ -15,6 +15,7 @@
 #include <KanVerse/Core/Events/Event.hpp>
 #include <KanVerse/Core/Layer.hpp>
 #include <KanVerse/Core/TimeStep.hpp>
+#include <KanVerse/Renderer/Camera/PerspectiveCamera.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
@@ -92,6 +93,9 @@ private:
 
   /// Cube index buffer.
   KanVerse::Renderer::Metal::MetalBuffer m_index_buffer;
+
+  /// Active 3D perspective camera driving the viewport projection and view.
+  KanVerse::Renderer::Camera::PerspectiveCamera m_camera;
 
   /// Accumulator for 1-second console telemetry logging.
   double m_log_accumulator_seconds{0.0};

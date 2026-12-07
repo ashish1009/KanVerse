@@ -25,6 +25,11 @@
 		C10000100000000000000001 /* MetalBuffer.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000110000000000000001 /* MetalBuffer.mm */; };
 		C10000110000000000000001 /* MetalDepthState.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000120000000000000001 /* MetalDepthState.hpp */; };
 		C10000120000000000000001 /* MetalDepthState.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000130000000000000001 /* MetalDepthState.mm */; };
+		C10000130000000000000001 /* Camera.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000140000000000000001 /* Camera.hpp */; };
+		C10000140000000000000001 /* PerspectiveCamera.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000150000000000000001 /* PerspectiveCamera.hpp */; };
+		C10000150000000000000001 /* OrthographicCamera.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000160000000000000001 /* OrthographicCamera.hpp */; };
+		C10000160000000000000001 /* PerspectiveCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C20000170000000000000001 /* PerspectiveCamera.cpp */; };
+		C10000170000000000000001 /* OrthographicCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C20000180000000000000001 /* OrthographicCamera.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -47,6 +52,11 @@
 		C20000110000000000000001 /* MetalBuffer.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalBuffer.mm; sourceTree = "<group>"; };
 		C20000120000000000000001 /* MetalDepthState.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalDepthState.hpp; sourceTree = "<group>"; };
 		C20000130000000000000001 /* MetalDepthState.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalDepthState.mm; sourceTree = "<group>"; };
+		C20000140000000000000001 /* Camera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Camera.hpp; sourceTree = "<group>"; };
+		C20000150000000000000001 /* PerspectiveCamera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PerspectiveCamera.hpp; sourceTree = "<group>"; };
+		C20000160000000000000001 /* OrthographicCamera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = OrthographicCamera.hpp; sourceTree = "<group>"; };
+		C20000170000000000000001 /* PerspectiveCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PerspectiveCamera.cpp; sourceTree = "<group>"; };
+		C20000180000000000000001 /* OrthographicCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OrthographicCamera.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -94,10 +104,21 @@
 			children = (
 				C200000B0000000000000001 /* IRenderer.hpp */,
 				C20000100000000000000001 /* VertexLayout.hpp */,
+				C400000B0000000000000001 /* Camera */,
 				C40000050000000000000001 /* Metal */,
 				C400000A0000000000000001 /* Shaders */,
 			);
 			path = Renderer;
+			sourceTree = "<group>";
+		};
+		C400000B0000000000000001 /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				C20000140000000000000001 /* Camera.hpp */,
+				C20000150000000000000001 /* PerspectiveCamera.hpp */,
+				C20000160000000000000001 /* OrthographicCamera.hpp */,
+			);
+			path = Camera;
 			sourceTree = "<group>";
 		};
 		C40000050000000000000001 /* Metal */ = {
@@ -116,9 +137,19 @@
 		C40000060000000000000001 /* Source */ = {
 			isa = PBXGroup;
 			children = (
+				C400000C0000000000000001 /* Camera */,
 				C40000070000000000000001 /* Metal */,
 			);
 			path = Source;
+			sourceTree = "<group>";
+		};
+		C400000C0000000000000001 /* Camera */ = {
+			isa = PBXGroup;
+			children = (
+				C20000170000000000000001 /* PerspectiveCamera.cpp */,
+				C20000180000000000000001 /* OrthographicCamera.cpp */,
+			);
+			path = Camera;
 			sourceTree = "<group>";
 		};
 		C40000070000000000000001 /* Metal */ = {
@@ -169,6 +200,9 @@
 			files = (
 				C100000A0000000000000001 /* IRenderer.hpp in Headers */,
 				C100000F0000000000000001 /* VertexLayout.hpp in Headers */,
+				C10000130000000000000001 /* Camera.hpp in Headers */,
+				C10000140000000000000001 /* PerspectiveCamera.hpp in Headers */,
+				C10000150000000000000001 /* OrthographicCamera.hpp in Headers */,
 				C10000010000000000000001 /* MetalDevice.hpp in Headers */,
 				C10000020000000000000001 /* MetalSwapchain.hpp in Headers */,
 				C10000030000000000000001 /* MetalRenderer.hpp in Headers */,
@@ -242,6 +276,8 @@
 				C100000D0000000000000001 /* MetalPipeline.mm in Sources */,
 				C10000100000000000000001 /* MetalBuffer.mm in Sources */,
 				C10000120000000000000001 /* MetalDepthState.mm in Sources */,
+				C10000160000000000000001 /* PerspectiveCamera.cpp in Sources */,
+				C10000170000000000000001 /* OrthographicCamera.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
