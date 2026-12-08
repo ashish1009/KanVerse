@@ -17,6 +17,8 @@
 #include <KanVerse/ECS/ECS.hpp>
 #include <KanVerse/ECS/RelationshipComponent.hpp>
 #include <KanVerse/ECS/SceneGraph.hpp>
+#include <KanVerse/ECS/ScriptableEntity.hpp>
+#include <KanVerse/ECS/Systems/NativeScriptSystem.hpp>
 #include <KanVerse/Kreator/KreatorLayer.hpp>
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Clipboard.hpp>
@@ -246,6 +248,63 @@ void verify_task_scheduler() {
   });
 }
 
+/**
+ * @class RotatorScript
+ * @brief Native C++ test script driving rotation and I/J/K/L translation on Sun.
+ */
+class RotatorScript final : public KanVerse::ECS::ScriptableEntity {
+public:
+  void on_create() override {
+    const auto& tag = has_component<KanVerse::ECS::TagComponent>()
+      ? get_component<KanVerse::ECS::TagComponent>().tag
+      : std::string{"Entity"};
+    m_initial_translation = get_component<KanVerse::ECS::TransformComponent>().translation;
+    KV_LOG_INFO("[RotatorScript] on_create() called for entity '{}' [ID: 0x{:016X}]",
+                tag,
+                get_entity().get_id());
+  }
+
+  void on_update(KanVerse::Core::TimeStep ts) override {
+    using KanVerse::Platform::Input;
+    using KanVerse::Platform::KeyCode;
+
+    auto& transform = get_component<KanVerse::ECS::TransformComponent>();
+    const float dt = ts.get_seconds();
+    m_angle += 0.8f * dt;
+    transform.set_rotation(
+      KanVerse::Math::Quat::from_axis_angle(KanVerse::Math::Vec3::up(), m_angle));
+
+    constexpr float k_move_speed = 3.0f;
+    KanVerse::Math::Vec3 move = KanVerse::Math::Vec3::zero();
+    if (Input::is_key_pressed(KeyCode::I)) {
+      move.z -= 1.0f;
+    }
+    if (Input::is_key_pressed(KeyCode::K)) {
+      move.z += 1.0f;
+    }
+    if (Input::is_key_pressed(KeyCode::J)) {
+      move.x -= 1.0f;
+    }
+    if (Input::is_key_pressed(KeyCode::L)) {
+      move.x += 1.0f;
+    }
+
+    if (move.length_squared() > KanVerse::Math::EPSILON) {
+      transform.set_translation(
+        transform.translation + (move.normalized() * (k_move_speed * dt)));
+    }
+  }
+
+  void on_destroy() override {
+    KV_LOG_INFO("[RotatorScript] on_destroy() called for entity [ID: 0x{:016X}]",
+                get_entity().get_id());
+  }
+
+private:
+  KanVerse::Math::Vec3 m_initial_translation{KanVerse::Math::Vec3::zero()};
+  float m_angle{0.0f};
+};
+
 } // namespace
 
 KreatorLayer::KreatorLayer(void* native_window_handle)
@@ -334,6 +393,9 @@ void KreatorLayer::on_attach() {
   m_scene_graph.set_parent(moon, earth);
   KV_LOG_INFO("Created hierarchy: 'Sun' (Root) -> 'Earth' (Child) -> 'Moon' (Grandchild)");
 
+  sun.add<NativeScriptComponent>().bind<RotatorScript>();
+  KV_LOG_INFO("NativeScriptSystem: Bound script 'RotatorScript' to entity 'Sun'");
+
   m_scene_graph.update_transforms();
   KV_LOG_INFO("HierarchyTransformSolver: Recomputed {} dirty transforms.",
               m_scene_graph.get_last_recomputed_count());
@@ -342,6 +404,7 @@ void KreatorLayer::on_attach() {
 }
 
 void KreatorLayer::on_detach() {
+  KanVerse::ECS::Systems::NativeScriptSystem::on_destroy(m_registry);
   KV_LOG_INFO("Detached Layer: '{}'", get_name());
 }
 
@@ -393,19 +456,18 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
   }
   m_cube_angle += m_rotation_speed * ts.get_seconds();
 
+  KanVerse::ECS::Systems::NativeScriptSystem::on_update(m_registry, ts);
+
   m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::TagComponent>().each(
     [this](KanVerse::ECS::EntityID /*id*/,
            KanVerse::ECS::TransformComponent& transform,
            const KanVerse::ECS::TagComponent& tag) {
-      if (tag.tag == "Sun") {
-        transform.set_rotation(
-          KanVerse::Math::Quat::from_axis_angle(KanVerse::Math::Vec3::up(), m_cube_angle));
-      } else if (tag.tag == "Earth") {
+      if (tag.tag == "Earth") {
         transform.set_rotation(
           KanVerse::Math::Quat::from_axis_angle(
             KanVerse::Math::Vec3{0.0f, 0.0f, 1.0f},
             m_cube_angle * 2.0f));
-      } else {
+      } else if (tag.tag == "Moon") {
         transform.set_rotation(
           KanVerse::Math::Quat::from_axis_angle(KanVerse::Math::Vec3::up(), m_cube_angle * 3.0f));
       }

@@ -150,7 +150,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 5.4:** Work-Stealing Task Scheduler (`TaskScheduler`)
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Concurrency/TaskScheduler.hpp`, `Source/Core/Concurrency/TaskScheduler.cpp`
   - *Verification:* Lock-free MPSC worker queues, DAG task dependencies, and main-thread continuations execute parallel workloads with zero TSan data races.
-- [ ] **Step 5.5:** Native C++ Scripting (`ScriptableEntity` & `NativeScriptComponent`)
+- [x] **Step 5.5:** Native C++ Scripting (`ScriptableEntity` & `NativeScriptComponent`)
   - *Target:* `Source/KanVerse_ECS/Include/KanVerse/ECS/ScriptableEntity.hpp`, `NativeScriptSystem.cpp`
   - *Verification:* Attached C++ scripts execute `on_create()`, `on_update(dt)`, and `on_destroy()` hooks cleanly during frame ticks.
 - [ ] **Step 5.6:** Procedural Primitives, `.obj`/`.kanmesh` Mesh Loader & `Texture2D` Pipeline

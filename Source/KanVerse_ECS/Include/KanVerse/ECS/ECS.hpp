@@ -17,5 +17,7 @@
 #include <KanVerse/ECS/Registry.hpp>
 #include <KanVerse/ECS/RelationshipComponent.hpp>
 #include <KanVerse/ECS/SceneGraph.hpp>
+#include <KanVerse/ECS/ScriptableEntity.hpp>
 #include <KanVerse/ECS/SparseSet.hpp>
+#include <KanVerse/ECS/Systems/NativeScriptSystem.hpp>
 #include <KanVerse/ECS/View.hpp>

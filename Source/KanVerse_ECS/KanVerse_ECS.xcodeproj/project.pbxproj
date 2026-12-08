@@ -19,6 +19,9 @@
 		E100000A0000000000000001 /* RelationshipComponent.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E200000B0000000000000001 /* RelationshipComponent.hpp */; };
 		E100000B0000000000000001 /* SceneGraph.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E200000C0000000000000001 /* SceneGraph.hpp */; };
 		E100000C0000000000000001 /* SceneGraph.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E200000D0000000000000001 /* SceneGraph.cpp */; };
+		E100000D0000000000000001 /* ScriptableEntity.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E200000E0000000000000001 /* ScriptableEntity.hpp */; };
+		E100000E0000000000000001 /* NativeScriptSystem.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E200000F0000000000000001 /* NativeScriptSystem.hpp */; };
+		E100000F0000000000000001 /* NativeScriptSystem.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E20000100000000000000001 /* NativeScriptSystem.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -35,6 +38,9 @@
 		E200000B0000000000000001 /* RelationshipComponent.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RelationshipComponent.hpp; sourceTree = "<group>"; };
 		E200000C0000000000000001 /* SceneGraph.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SceneGraph.hpp; sourceTree = "<group>"; };
 		E200000D0000000000000001 /* SceneGraph.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SceneGraph.cpp; sourceTree = "<group>"; };
+		E200000E0000000000000001 /* ScriptableEntity.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ScriptableEntity.hpp; sourceTree = "<group>"; };
+		E200000F0000000000000001 /* NativeScriptSystem.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = NativeScriptSystem.hpp; sourceTree = "<group>"; };
+		E20000100000000000000001 /* NativeScriptSystem.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = NativeScriptSystem.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -85,9 +91,19 @@
 				E200000A0000000000000001 /* ComponentEventBus.hpp */,
 				E200000B0000000000000001 /* RelationshipComponent.hpp */,
 				E200000C0000000000000001 /* SceneGraph.hpp */,
+				E200000E0000000000000001 /* ScriptableEntity.hpp */,
+				E40000070000000000000001 /* Systems */,
 				E20000060000000000000001 /* ECS.hpp */,
 			);
 			path = ECS;
+			sourceTree = "<group>";
+		};
+		E40000070000000000000001 /* Systems */ = {
+			isa = PBXGroup;
+			children = (
+				E200000F0000000000000001 /* NativeScriptSystem.hpp */,
+			);
+			path = Systems;
 			sourceTree = "<group>";
 		};
 		E40000050000000000000001 /* Source */ = {
@@ -95,8 +111,17 @@
 			children = (
 				E20000070000000000000001 /* Registry.cpp */,
 				E200000D0000000000000001 /* SceneGraph.cpp */,
+				E40000080000000000000001 /* Systems */,
 			);
 			path = Source;
+			sourceTree = "<group>";
+		};
+		E40000080000000000000001 /* Systems */ = {
+			isa = PBXGroup;
+			children = (
+				E20000100000000000000001 /* NativeScriptSystem.cpp */,
+			);
+			path = Systems;
 			sourceTree = "<group>";
 		};
 		E40000060000000000000001 /* Products */ = {
@@ -123,6 +148,8 @@
 				E10000090000000000000001 /* ComponentEventBus.hpp in Headers */,
 				E100000A0000000000000001 /* RelationshipComponent.hpp in Headers */,
 				E100000B0000000000000001 /* SceneGraph.hpp in Headers */,
+				E100000D0000000000000001 /* ScriptableEntity.hpp in Headers */,
+				E100000E0000000000000001 /* NativeScriptSystem.hpp in Headers */,
 				E10000060000000000000001 /* ECS.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -189,6 +216,7 @@
 			files = (
 				E10000070000000000000001 /* Registry.cpp in Sources */,
 				E100000C0000000000000001 /* SceneGraph.cpp in Sources */,
+				E100000F0000000000000001 /* NativeScriptSystem.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

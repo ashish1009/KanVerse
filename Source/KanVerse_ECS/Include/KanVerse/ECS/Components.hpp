@@ -26,6 +26,8 @@
 
 namespace KanVerse::ECS {
 
+class ScriptableEntity;
+
 /**
  * @struct TagComponent
  * @brief Human-readable debug and editor name attached to an entity.
@@ -283,6 +285,37 @@ struct PointLightComponent {
 
   /// Distance falloff exponent.
   float falloff{1.0f};
+};
+
+/**
+ * @struct NativeScriptComponent
+ * @brief Binds a heap-allocated C++ ScriptableEntity subclass to an entity.
+ */
+struct NativeScriptComponent {
+  /// Active script instance (nullptr until first NativeScriptSystem tick).
+  ScriptableEntity* instance{nullptr};
+
+  /// Factory function pointer allocating the bound ScriptableEntity subclass.
+  ScriptableEntity* (*instantiate_script)(){nullptr};
+
+  /// Destructor function pointer releasing the bound ScriptableEntity instance.
+  void (*destroy_script)(NativeScriptComponent*){nullptr};
+
+  /**
+   * @brief Binds a ScriptableEntity-derived script type T to this component.
+   *
+   * @tparam T Script class deriving from KanVerse::ECS::ScriptableEntity.
+   */
+  template <typename T>
+  void bind() noexcept {
+    instantiate_script = []() -> ScriptableEntity* {
+      return static_cast<ScriptableEntity*>(new T());
+    };
+    destroy_script = [](NativeScriptComponent* nsc) {
+      delete nsc->instance;
+      nsc->instance = nullptr;
+    };
+  }
 };
 
 } // namespace KanVerse::ECS
