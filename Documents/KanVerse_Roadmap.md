@@ -147,7 +147,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 5.3:** Scene Hierarchy Graph (`RelationshipComponent` & Dirty-Flag Transform Solver)
   - *Target:* `Source/KanVerse_ECS/Include/KanVerse/ECS/SceneGraph.hpp/.cpp`
   - *Verification:* Rotating a parent entity rotates attached child entities in exact world-space hierarchy ($\text{World}_{child} = \text{World}_{parent} \times \text{Local}_{child}$) with cycle-detection guards.
-- [ ] **Step 5.4:** Work-Stealing Task Scheduler (`TaskScheduler`)
+- [x] **Step 5.4:** Work-Stealing Task Scheduler (`TaskScheduler`)
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Core/Concurrency/TaskScheduler.hpp`, `Source/Core/Concurrency/TaskScheduler.cpp`
   - *Verification:* Lock-free MPSC worker queues, DAG task dependencies, and main-thread continuations execute parallel workloads with zero TSan data races.
 - [ ] **Step 5.5:** Native C++ Scripting (`ScriptableEntity` & `NativeScriptComponent`)

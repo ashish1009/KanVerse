@@ -11,6 +11,7 @@
 
 #include <KanVerse/Core/Application.hpp>
 #include <KanVerse/Core/Assert.hpp>
+#include <KanVerse/Core/Concurrency/TaskScheduler.hpp>
 #include <KanVerse/Core/Events/ApplicationEvent.hpp>
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Core/TimeStep.hpp>
@@ -70,10 +71,12 @@ Application::Application(const ApplicationSpecification& spec)
   std::signal(SIGTERM, handle_os_signal);
 
   KV_LOG_INFO("Initializing KanVerse Application: '{}'", m_specification.name);
+  Concurrency::TaskScheduler::get().initialize();
 }
 
 Application::~Application() {
   KV_LOG_INFO("Shutting down KanVerse Engine...");
+  Concurrency::TaskScheduler::get().shutdown();
   if (s_instance == this) {
     s_instance = nullptr;
   }
@@ -93,6 +96,7 @@ void Application::run() {
     }
 
     m_engine_context.begin_frame();
+    Concurrency::TaskScheduler::get().pump_main_thread();
     const TimeStep ts(
       static_cast<float>(m_engine_context.get_clock().get_delta_time_seconds()));
 

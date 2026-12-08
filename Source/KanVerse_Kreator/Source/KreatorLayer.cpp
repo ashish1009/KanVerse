@@ -8,6 +8,7 @@
 
 #include <KanVerse/Core/Application.hpp>
 #include <KanVerse/Core/Assert.hpp>
+#include <KanVerse/Core/Concurrency/TaskScheduler.hpp>
 #include <KanVerse/Core/Events/ApplicationEvent.hpp>
 #include <KanVerse/Core/Events/KeyEvent.hpp>
 #include <KanVerse/Core/Logger.hpp>
@@ -24,6 +25,7 @@
 #include <KanVerse/Renderer/VertexLayout.hpp>
 
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <cstdint>
 
@@ -213,6 +215,37 @@ void verify_ecs_subsystem() {
     "ECS verification passed: 10,000 entities processed, generational reuse and deferred flush operational.");
 }
 
+void verify_task_scheduler() {
+  using namespace KanVerse::Core::Concurrency;
+
+  auto& scheduler = TaskScheduler::get();
+  constexpr std::size_t k_element_count = 10000;
+  constexpr std::size_t k_batch_size = 256;
+  std::vector<float> values(k_element_count, 0.0f);
+
+  const auto start_time = std::chrono::high_resolution_clock::now();
+  scheduler.parallel_for(k_element_count, k_batch_size, [&values](std::size_t i) {
+    values[i] = (static_cast<float>(i) * 2.0f) + 1.0f;
+  });
+  const auto end_time = std::chrono::high_resolution_clock::now();
+
+  for (std::size_t i = 0; i < k_element_count; ++i) {
+    const float expected = (static_cast<float>(i) * 2.0f) + 1.0f;
+    KV_CORE_ASSERT(values[i] == expected, "TaskScheduler parallel_for data corruption!");
+  }
+
+  const double elapsed_ms =
+    std::chrono::duration<double, std::milli>(end_time - start_time).count();
+  KV_LOG_INFO(
+    "TaskScheduler benchmark: parallel_for processed 10,000 elements across {} threads in {:.2f}ms.",
+    scheduler.get_worker_count(),
+    elapsed_ms);
+
+  scheduler.submit_to_main_thread([]() {
+    KV_LOG_TRACE("TaskScheduler main-thread continuation executed on main loop.");
+  });
+}
+
 } // namespace
 
 KreatorLayer::KreatorLayer(void* native_window_handle)
@@ -241,6 +274,7 @@ void KreatorLayer::on_attach() {
   KV_LOG_INFO("Clipboard subsystem verified: Round-trip string matches.");
 
   verify_ecs_subsystem();
+  verify_task_scheduler();
 
   m_camera = KanVerse::Renderer::Camera::OrbitCamera(
     KanVerse::Math::radians(60.0f),

@@ -27,6 +27,8 @@
 		A100001D0000000000000001 /* Mat4x4.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001E0000000000000001 /* Mat4x4.hpp */; };
 		A100001E0000000000000001 /* Quat.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001F0000000000000001 /* Quat.hpp */; };
 		A100002D0000000000000001 /* Geometry.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200002E0000000000000001 /* Geometry.hpp */; };
+		A100002E0000000000000001 /* TaskScheduler.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200002F0000000000000001 /* TaskScheduler.hpp */; };
+		A100002F0000000000000001 /* TaskScheduler.cpp in Sources */ = {isa = PBXBuildFile; fileRef = A20000300000000000000001 /* TaskScheduler.cpp */; };
 		A100001F0000000000000001 /* Assert.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000200000000000000001 /* Assert.hpp */; };
 		A10000200000000000000001 /* TimeStep.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000210000000000000001 /* TimeStep.hpp */; };
 		A10000210000000000000001 /* UUID.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000220000000000000001 /* UUID.hpp */; };
@@ -65,6 +67,8 @@
 		A200001E0000000000000001 /* Mat4x4.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Mat4x4.hpp; sourceTree = "<group>"; };
 		A200001F0000000000000001 /* Quat.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Quat.hpp; sourceTree = "<group>"; };
 		A200002E0000000000000001 /* Geometry.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Geometry.hpp; sourceTree = "<group>"; };
+		A200002F0000000000000001 /* TaskScheduler.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TaskScheduler.hpp; sourceTree = "<group>"; };
+		A20000300000000000000001 /* TaskScheduler.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TaskScheduler.cpp; sourceTree = "<group>"; };
 		A20000200000000000000001 /* Assert.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Assert.hpp; sourceTree = "<group>"; };
 		A20000210000000000000001 /* TimeStep.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TimeStep.hpp; sourceTree = "<group>"; };
 		A20000220000000000000001 /* UUID.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = UUID.hpp; sourceTree = "<group>"; };
@@ -147,6 +151,7 @@
 				A20000290000000000000001 /* LayerStack.hpp */,
 				A200002C0000000000000001 /* Application.hpp */,
 				A40000140000000000000001 /* Events */,
+				A40000150000000000000001 /* Concurrency */,
 				A400000C0000000000000001 /* Memory */,
 			);
 			path = Core;
@@ -161,6 +166,14 @@
 				A20000270000000000000001 /* MouseEvent.hpp */,
 			);
 			path = Events;
+			sourceTree = "<group>";
+		};
+		A40000150000000000000001 /* Concurrency */ = {
+			isa = PBXGroup;
+			children = (
+				A200002F0000000000000001 /* TaskScheduler.hpp */,
+			);
+			path = Concurrency;
 			sourceTree = "<group>";
 		};
 		A400000C0000000000000001 /* Memory */ = {
@@ -191,9 +204,18 @@
 				A200002A0000000000000001 /* Layer.cpp */,
 				A200002B0000000000000001 /* LayerStack.cpp */,
 				A200002D0000000000000001 /* Application.cpp */,
+				A40000160000000000000001 /* Concurrency */,
 				A400000D0000000000000001 /* Memory */,
 			);
 			path = Core;
+			sourceTree = "<group>";
+		};
+		A40000160000000000000001 /* Concurrency */ = {
+			isa = PBXGroup;
+			children = (
+				A20000300000000000000001 /* TaskScheduler.cpp */,
+			);
+			path = Concurrency;
 			sourceTree = "<group>";
 		};
 		A400000D0000000000000001 /* Memory */ = {
@@ -244,6 +266,7 @@
 				A100001D0000000000000001 /* Mat4x4.hpp in Headers */,
 				A100001E0000000000000001 /* Quat.hpp in Headers */,
 				A100002D0000000000000001 /* Geometry.hpp in Headers */,
+				A100002E0000000000000001 /* TaskScheduler.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -317,6 +340,7 @@
 				A100002C0000000000000001 /* Application.cpp in Sources */,
 				A100000C0000000000000001 /* LinearArena.cpp in Sources */,
 				A100000D0000000000000001 /* PoolAllocator.cpp in Sources */,
+				A100002F0000000000000001 /* TaskScheduler.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
