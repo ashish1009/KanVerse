@@ -113,6 +113,17 @@ public:
                           std::uint32_t slot = 1) noexcept;
 
   /**
+   * @brief Uploads inline uniform bytes directly to a fragment shader buffer slot.
+   *
+   * @param data Pointer to uniform struct data (must not be nullptr).
+   * @param size Byte size of uniform payload (<= 4096 bytes for setFragmentBytes).
+   * @param slot Fragment shader buffer binding slot (defaults to 2).
+   */
+  void set_fragment_uniform(const void* data,
+                            std::size_t size,
+                            std::uint32_t slot = 2) noexcept;
+
+  /**
    * @brief Binds a MetalBuffer as a vertex buffer at the specified shader slot.
    *
    * @param buffer GPU vertex buffer to bind.

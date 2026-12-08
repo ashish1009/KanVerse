@@ -38,17 +38,20 @@ namespace KanVerse::Kreator {
 namespace {
 
 /**
- * @struct TransformUniforms
- * @brief 80-byte MVP + surface tint uniform payload bound to vertex buffer(1).
+ * @struct ObjectUniforms
+ * @brief 144-byte MVP + Model + surface tint payload bound to vertex buffer(1).
  */
-struct alignas(16) TransformUniforms {
+struct alignas(16) ObjectUniforms {
   /// Combined Model-View-Projection matrix.
   KanVerse::Math::Mat4x4 mvp{};
+
+  /// Object-to-world model matrix for world-space lighting & shadows.
+  KanVerse::Math::Mat4x4 model{KanVerse::Math::Mat4x4::identity()};
 
   /// Linear RGBA surface tint color.
   KanVerse::Math::Vec4 color{1.0f, 1.0f, 1.0f, 1.0f};
 };
-static_assert(sizeof(TransformUniforms) == 80, "TransformUniforms must be 80 bytes");
+static_assert(sizeof(ObjectUniforms) == 144, "ObjectUniforms must be 144 bytes");
 
 /**
  * @struct TransientFramePacket
@@ -239,10 +242,15 @@ KreatorLayer::KreatorLayer(void* native_window_handle)
   : Layer("KreatorLayer")
   , m_swapchain(m_device, native_window_handle)
   , m_renderer(m_device, m_swapchain)
-  , m_pipeline(m_device, KanVerse::Renderer::Shaders::k_basic_shader_source)
-  , m_depth_state(m_device, true) {
-  KV_CORE_ASSERT(m_pipeline.is_valid(), "Basic shader pipeline failed to compile!");
+  , m_pipeline(
+      m_device,
+      KanVerse::Renderer::Shaders::k_forward_lighting_shader_source,
+      KanVerse::Renderer::Metal::PipelineConfig{"forward_vertex_main", "forward_fragment_main"})
+  , m_depth_state(m_device, true)
+  , m_shadow_pass(m_device) {
+  KV_CORE_ASSERT(m_pipeline.is_valid(), "Forward lighting pipeline failed to compile!");
   KV_CORE_ASSERT(m_depth_state.get_native_depth_state() != nullptr, "Depth state invalid!");
+  KV_CORE_ASSERT(m_shadow_pass.is_valid(), "ShadowPass failed to initialize!");
 }
 
 void KreatorLayer::on_attach() {
@@ -296,6 +304,7 @@ void KreatorLayer::on_attach() {
   m_white_texture = KanVerse::Renderer::Texture2D::create_white_texture(m_device);
   m_checkerboard_texture =
     KanVerse::Renderer::Texture2D::create_checkerboard(m_device, 256U, 256U, 32U);
+  KanVerse::Renderer::Renderer2D::init(m_device);
 
   m_registry.on_component_added<MeshRendererComponent>(
     [this](EntityID id, MeshRendererComponent& /*mesh*/) {
@@ -388,6 +397,30 @@ void KreatorLayer::on_attach() {
     true,
     m_checkerboard_texture);
 
+  Entity dir_sun = m_registry.create_entity("Directional Sun");
+  dir_sun.add<DirectionalLightComponent>(
+    KanVerse::Math::Vec3{-0.5f, -1.0f, -0.4f},
+    KanVerse::Math::Vec3{1.0f, 0.98f, 0.92f},
+    1.1f);
+
+  Entity red_light = m_registry.create_entity("Red Point Light");
+  red_light.add<TransformComponent>(KanVerse::Math::Vec3{-2.5f, 1.4f, 1.0f});
+  red_light.add<PointLightComponent>(
+    KanVerse::Math::Vec3{1.0f, 0.2f, 0.2f},
+    3.0f,
+    10.0f,
+    0.8f);
+
+  Entity cyan_light = m_registry.create_entity("Cyan Point Light");
+  cyan_light.add<TransformComponent>(KanVerse::Math::Vec3{2.5f, 1.4f, 1.0f});
+  cyan_light.add<PointLightComponent>(
+    KanVerse::Math::Vec3{0.2f, 0.9f, 1.0f},
+    3.0f,
+    10.0f,
+    0.8f);
+
+  KV_LOG_INFO("Active Lights: 1 Directional, 2 Point Lights");
+
   m_scene_graph.update_transforms();
   KV_LOG_INFO("HierarchyTransformSolver: Recomputed {} dirty transforms.",
               m_scene_graph.get_last_recomputed_count());
@@ -397,6 +430,7 @@ void KreatorLayer::on_attach() {
 
 void KreatorLayer::on_detach() {
   KanVerse::ECS::Systems::NativeScriptSystem::on_destroy(m_registry);
+  KanVerse::Renderer::Renderer2D::shutdown();
   KV_LOG_INFO("Detached Layer: '{}'", get_name());
 }
 
@@ -489,10 +523,70 @@ void KreatorLayer::on_render() {
   const auto& clock = KanVerse::Core::Application::get().get_engine_context().get_clock();
   const double t = clock.get_elapsed_seconds();
 
-  const double r = std::sin(t) * std::sin(t);
-  const double g = std::sin(t + 2.0) * std::sin(t + 2.0);
-  const double b = std::sin(t + 4.0) * std::sin(t + 4.0);
+  // Populate LightingUniforms from active ECS light components.
+  KanVerse::Renderer::LightingUniforms lighting{};
+  lighting.debug_mode = m_render_debug_mode;
 
+  m_registry.view<KanVerse::ECS::DirectionalLightComponent>().each(
+    [&lighting, t](KanVerse::ECS::EntityID /*id*/,
+                   KanVerse::ECS::DirectionalLightComponent& dir_light) {
+      const float sun_x = std::cos(static_cast<float>(t) * 0.25f) * 0.6f;
+      const float sun_z = std::sin(static_cast<float>(t) * 0.25f) * 0.6f;
+      dir_light.direction = KanVerse::Math::Vec3{sun_x, -1.0f, sun_z}.normalized();
+      lighting.dir_light.direction = KanVerse::Math::Vec4{dir_light.direction, 0.0f};
+      lighting.dir_light.color = KanVerse::Math::Vec4{dir_light.color, 1.0f};
+      lighting.dir_light.intensity = dir_light.intensity;
+    });
+
+  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::PointLightComponent>().each(
+    [&lighting](KanVerse::ECS::EntityID /*id*/,
+                const KanVerse::ECS::TransformComponent& tr,
+                const KanVerse::ECS::PointLightComponent& pl) {
+      if (lighting.point_light_count >= KanVerse::Renderer::k_max_point_lights) {
+        return;
+      }
+      auto& dst = lighting.point_lights[lighting.point_light_count++];
+      dst.position = KanVerse::Math::Vec4{tr.translation, 1.0f};
+      dst.color = KanVerse::Math::Vec4{pl.color, 1.0f};
+      dst.intensity = pl.intensity;
+      dst.radius = pl.radius;
+      dst.falloff = pl.falloff;
+    });
+
+  const KanVerse::Math::Vec3 sun_dir{
+    lighting.dir_light.direction.x,
+    lighting.dir_light.direction.y,
+    lighting.dir_light.direction.z
+  };
+  lighting.light_view_proj =
+    KanVerse::Renderer::ShadowPass::compute_light_view_proj(sun_dir);
+
+  const KanVerse::Math::Vec3 cam_pos = m_use_fly_camera
+    ? m_fly_camera.get_position()
+    : m_camera.get_position();
+  lighting.camera_position = KanVerse::Math::Vec4{cam_pos, 1.0f};
+
+  // Pass 1: 2048x2048 Directional Shadow Map Pass
+  m_shadow_pass.begin_pass(m_device, lighting.light_view_proj);
+  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::MeshRendererComponent>().each(
+    [this](KanVerse::ECS::EntityID /*id*/,
+           const KanVerse::ECS::TransformComponent& transform,
+           const KanVerse::ECS::MeshRendererComponent& mesh) {
+      if (!mesh.is_visible ||
+          mesh.vertex_buffer == nullptr ||
+          mesh.index_buffer == nullptr ||
+          mesh.index_count == 0U) {
+        return;
+      }
+      m_shadow_pass.draw_mesh(
+        *mesh.vertex_buffer,
+        *mesh.index_buffer,
+        mesh.index_count,
+        transform.world_transform);
+    });
+  m_shadow_pass.end_pass();
+
+  // Pass 2: Forward Lighting Color Pass
   const KanVerse::Math::Mat4x4& view_proj = m_use_fly_camera
     ? m_fly_camera.get_view_projection()
     : m_camera.get_view_projection();
@@ -500,10 +594,12 @@ void KreatorLayer::on_render() {
     ? m_fly_camera.get_frustum()
     : m_camera.get_frustum();
 
-  m_renderer.begin_frame(r, g, b, 1.0);
+  m_renderer.begin_frame(0.08, 0.09, 0.12, 1.0);
   m_renderer.set_pipeline(m_pipeline);
   m_renderer.set_depth_state(m_depth_state);
   m_renderer.set_cull_mode(KanVerse::Renderer::CullMode::Back);
+  m_shadow_pass.bind_shadow_map(m_renderer.get_current_encoder(), 1U, 1U);
+  m_renderer.set_fragment_uniform(&lighting, sizeof(lighting), 2U);
 
   std::uint32_t visible_count = 0;
   std::uint32_t culled_count = 0;
@@ -545,7 +641,7 @@ void KreatorLayer::on_render() {
       }
 
       ++visible_count;
-      const TransformUniforms uniforms{view_proj * world, mesh.color};
+      const ObjectUniforms uniforms{view_proj * world, world, mesh.color};
       m_renderer.set_vertex_buffer(*mesh.vertex_buffer, 0, 0);
       m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
       m_renderer.set_fragment_texture(
@@ -561,6 +657,18 @@ void KreatorLayer::on_render() {
 
   m_visible_count = visible_count;
   m_culled_count = culled_count;
+
+  // Pass 3: Batched Renderer2D Crosshair HUD Overlay
+  KanVerse::Renderer::Renderer2D::begin_scene(KanVerse::Math::Mat4x4::identity());
+  KanVerse::Renderer::Renderer2D::draw_quad(
+    KanVerse::Math::Vec2{0.0f, 0.0f},
+    KanVerse::Math::Vec2{0.025f, 0.003f},
+    KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 0.85f});
+  KanVerse::Renderer::Renderer2D::draw_quad(
+    KanVerse::Math::Vec2{0.0f, 0.0f},
+    KanVerse::Math::Vec2{0.003f, 0.04f},
+    KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 0.85f});
+  KanVerse::Renderer::Renderer2D::end_scene(m_renderer.get_current_encoder());
 
   m_renderer.end_frame();
 }
@@ -587,8 +695,22 @@ void KreatorLayer::on_event(KanVerse::Core::Events::Event& event) {
       return false;
     });
   dispatcher.dispatch<KanVerse::Core::Events::KeyPressedEvent>(
-    [](KanVerse::Core::Events::KeyPressedEvent& e) {
-      KV_LOG_TRACE("Key pressed: {}", e.get_key_code());
+    [this](KanVerse::Core::Events::KeyPressedEvent& e) {
+      using KanVerse::Platform::KeyCode;
+      const auto key = static_cast<KeyCode>(e.get_key_code());
+      if (key == KeyCode::D1) {
+        m_render_debug_mode = 0U;
+        KV_LOG_INFO("Viewport Render Mode: Shaded (Forward Lighting + PCF Shadows)");
+      } else if (key == KeyCode::D2) {
+        m_render_debug_mode = 1U;
+        KV_LOG_INFO("Viewport Render Mode: Surface Normals");
+      } else if (key == KeyCode::D3) {
+        m_render_debug_mode = 2U;
+        KV_LOG_INFO("Viewport Render Mode: Unlit Albedo");
+      } else if (key == KeyCode::D4) {
+        m_render_debug_mode = 3U;
+        KV_LOG_INFO("Viewport Render Mode: Shadow Depth Debug");
+      }
       return false;
     });
 }

@@ -136,7 +136,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ---
 
-## Phase 5: ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
+## Phase 5: ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering (Complete)
 
 - [x] **Step 5.1:** `KanVerse_ECS` Entity Registry, `SparseSet` Storage & Deferred Deletion
   - *Target:* `Source/KanVerse_ECS/KanVerse_ECS.xcodeproj`, `Entity.hpp`, `SparseSet.hpp`, `Registry.hpp`
@@ -156,7 +156,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 5.6:** Procedural Primitives, `.obj`/`.kanmesh` Mesh Loader & `Texture2D` Pipeline
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Mesh.hpp`, `MeshPrimitives.hpp`, `ObjLoader.cpp`, `MetalTexture.mm`
   - *Verification:* Renders procedural `Cube`, `Sphere`, `Plane`, `Cylinder`, `Torus`, and `Grid` meshes plus a textured `.obj` model in the scene.
-- [ ] **Step 5.7:** Metal Forward PBR/Blinn-Phong Lighting, PCF Directional Shadows & `Renderer2D`
+- [x] **Step 5.7:** Metal Forward PBR/Blinn-Phong Lighting, PCF Directional Shadows & `Renderer2D`
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Shaders/ForwardLighting.metal`, `ShadowPass.mm`, `Renderer2D.mm`
   - *Verification:* Directional sun + up to 32 point lights illuminate 3D meshes with soft PCF shadows; `Renderer2D` batches 2D sprites and SDF/TrueType text at 60 FPS; viewport switches between Shaded, Unlit, Normals, and Wireframe modes.
 

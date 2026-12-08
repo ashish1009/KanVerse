@@ -22,6 +22,7 @@
 #include <KanVerse/Math/Vec3.hpp>
 #include <KanVerse/Renderer/Camera/FlyCamera.hpp>
 #include <KanVerse/Renderer/Camera/OrbitCamera.hpp>
+#include <KanVerse/Renderer/Lighting/LightData.hpp>
 #include <KanVerse/Renderer/Mesh/Mesh.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
@@ -30,6 +31,8 @@
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
 #include <KanVerse/Renderer/Metal/MetalTexture.hpp>
+#include <KanVerse/Renderer/Metal/ShadowPass.hpp>
+#include <KanVerse/Renderer/Renderer2D.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -99,6 +102,9 @@ private:
   /// Depth-stencil state for 3D occlusion.
   KanVerse::Renderer::Metal::MetalDepthState m_depth_state;
 
+  /// Offscreen 2048x2048 directional shadow map pass.
+  KanVerse::Renderer::ShadowPass m_shadow_pass;
+
   /// Procedural cube mesh shared by hierarchy entities.
   std::shared_ptr<KanVerse::Renderer::Mesh::Mesh> m_cube_mesh;
 
@@ -152,6 +158,9 @@ private:
 
   /// Number of scene entities culled in the most recent frame.
   std::uint32_t m_culled_count{0};
+
+  /// Viewport shading debug mode (0: Shaded, 1: Normals, 2: Unlit, 3: Shadow Depth).
+  std::uint32_t m_render_debug_mode{0};
 };
 
 } // namespace KanVerse::Kreator

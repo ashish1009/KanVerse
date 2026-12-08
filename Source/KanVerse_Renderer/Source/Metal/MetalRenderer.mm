@@ -371,6 +371,18 @@ void MetalRenderer::set_vertex_uniform(const void* data,
                                   atIndex:static_cast<NSUInteger>(slot)];
 }
 
+void MetalRenderer::set_fragment_uniform(const void* data,
+                                         std::size_t size,
+                                         std::uint32_t slot) noexcept {
+  if (!m_impl || m_impl->current_encoder == nil || data == nullptr || size == 0) {
+    return;
+  }
+
+  [m_impl->current_encoder setFragmentBytes:data
+                                     length:static_cast<NSUInteger>(size)
+                                    atIndex:static_cast<NSUInteger>(slot)];
+}
+
 void MetalRenderer::set_fragment_texture(const Texture2D& texture,
                                          std::uint32_t slot) noexcept {
   if (!m_impl || m_impl->current_encoder == nil) {
