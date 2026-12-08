@@ -19,6 +19,7 @@
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 #include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
+#include <KanVerse/Renderer/Metal/MetalTexture.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -121,6 +122,15 @@ public:
   void set_vertex_buffer(const MetalBuffer& buffer,
                          std::uint32_t index = 0,
                          std::size_t offset = 0) noexcept;
+
+  /**
+   * @brief Binds a Texture2D and its sampler to a fragment shader slot.
+   *
+   * @param texture Valid Texture2D to bind.
+   * @param slot Fragment texture/sampler binding slot (defaults to 0).
+   */
+  void set_fragment_texture(const Texture2D& texture,
+                            std::uint32_t slot = 0) noexcept;
 
   /**
    * @brief Issues a non-indexed draw call on the active render encoder.

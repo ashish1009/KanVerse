@@ -153,7 +153,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 5.5:** Native C++ Scripting (`ScriptableEntity` & `NativeScriptComponent`)
   - *Target:* `Source/KanVerse_ECS/Include/KanVerse/ECS/ScriptableEntity.hpp`, `NativeScriptSystem.cpp`
   - *Verification:* Attached C++ scripts execute `on_create()`, `on_update(dt)`, and `on_destroy()` hooks cleanly during frame ticks.
-- [ ] **Step 5.6:** Procedural Primitives, `.obj`/`.kanmesh` Mesh Loader & `Texture2D` Pipeline
+- [x] **Step 5.6:** Procedural Primitives, `.obj`/`.kanmesh` Mesh Loader & `Texture2D` Pipeline
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Mesh.hpp`, `MeshPrimitives.hpp`, `ObjLoader.cpp`, `MetalTexture.mm`
   - *Verification:* Renders procedural `Cube`, `Sphere`, `Plane`, `Cylinder`, `Torus`, and `Grid` meshes plus a textured `.obj` model in the scene.
 - [ ] **Step 5.7:** Metal Forward PBR/Blinn-Phong Lighting, PCF Directional Shadows & `Renderer2D`

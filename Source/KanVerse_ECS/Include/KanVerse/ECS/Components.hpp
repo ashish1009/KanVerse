@@ -18,6 +18,7 @@
 #include <KanVerse/Math/Vec4.hpp>
 #include <KanVerse/Renderer/Camera/Camera.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
+#include <KanVerse/Renderer/Metal/MetalTexture.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -204,6 +205,9 @@ struct MeshRendererComponent {
   /// Shared Metal GPU index buffer.
   std::shared_ptr<Renderer::Metal::MetalBuffer> index_buffer{};
 
+  /// Optional albedo Texture2D bound to fragment slot 0.
+  std::shared_ptr<Renderer::Texture2D> texture{};
+
   /// Number of indices to draw from index_buffer.
   std::uint32_t index_count{0};
 
@@ -231,9 +235,11 @@ struct MeshRendererComponent {
                         std::shared_ptr<Renderer::Metal::MetalBuffer> in_index_buffer,
                         std::uint32_t in_index_count,
                         const Math::Vec4& in_color = Math::Vec4{1.0f, 1.0f, 1.0f, 1.0f},
-                        bool in_visible = true)
+                        bool in_visible = true,
+                        std::shared_ptr<Renderer::Texture2D> in_texture = nullptr)
     : vertex_buffer(std::move(in_vertex_buffer))
     , index_buffer(std::move(in_index_buffer))
+    , texture(std::move(in_texture))
     , index_count(in_index_count)
     , color(in_color)
     , is_visible(in_visible) {}

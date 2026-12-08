@@ -23,6 +23,8 @@
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Clipboard.hpp>
 #include <KanVerse/Platform/Input.hpp>
+#include <KanVerse/Renderer/Mesh/MeshLoader.hpp>
+#include <KanVerse/Renderer/Mesh/MeshPrimitives.hpp>
 #include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
 #include <KanVerse/Renderer/VertexLayout.hpp>
 
@@ -37,13 +39,16 @@ namespace {
 
 /**
  * @struct TransformUniforms
- * @brief 64-byte MVP uniform payload bound to vertex shader buffer(1).
+ * @brief 80-byte MVP + surface tint uniform payload bound to vertex buffer(1).
  */
 struct alignas(16) TransformUniforms {
   /// Combined Model-View-Projection matrix.
   KanVerse::Math::Mat4x4 mvp{};
+
+  /// Linear RGBA surface tint color.
+  KanVerse::Math::Vec4 color{1.0f, 1.0f, 1.0f, 1.0f};
 };
-static_assert(sizeof(TransformUniforms) == 64, "TransformUniforms must be 64 bytes");
+static_assert(sizeof(TransformUniforms) == 80, "TransformUniforms must be 80 bytes");
 
 /**
  * @struct TransientFramePacket
@@ -55,83 +60,6 @@ struct alignas(64) TransientFramePacket {
   /// Frame delta time in seconds.
   double delta_seconds{0.0};
 };
-
-/**
- * @brief Creates the GPU vertex buffer for the 24-vertex colored unit cube.
- *
- * @param device Initialized MetalDevice.
- * @return MetalBuffer containing the cube vertices.
- */
-[[nodiscard]] KanVerse::Renderer::Metal::MetalBuffer create_cube_vertex_buffer(
-  KanVerse::Renderer::Metal::MetalDevice& device) {
-  using KanVerse::Math::Vec3;
-  using KanVerse::Math::Vec4;
-
-  const KanVerse::Renderer::Vertex cube_vertices[] = {
-    // Front (+Z, Red)
-    { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.95f, 0.25f, 0.25f, 1.0f} },
-    { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.95f, 0.35f, 0.25f, 1.0f} },
-    { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{1.00f, 0.45f, 0.30f, 1.0f} },
-    { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.90f, 0.20f, 0.20f, 1.0f} },
-    // Back (-Z, Cyan)
-    { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.15f, 0.80f, 0.90f, 1.0f} },
-    { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.15f, 0.85f, 0.95f, 1.0f} },
-    { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.25f, 0.90f, 1.00f, 1.0f} },
-    { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{0.10f, 0.75f, 0.85f, 1.0f} },
-    // Left (-X, Green)
-    { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.20f, 0.85f, 0.35f, 1.0f} },
-    { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.25f, 0.90f, 0.40f, 1.0f} },
-    { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.35f, 0.95f, 0.45f, 1.0f} },
-    { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.15f, 0.80f, 0.30f, 1.0f} },
-    // Right (+X, Magenta)
-    { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.85f, 0.25f, 0.85f, 1.0f} },
-    { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.90f, 0.30f, 0.90f, 1.0f} },
-    { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{0.95f, 0.40f, 0.95f, 1.0f} },
-    { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{0.80f, 0.20f, 0.80f, 1.0f} },
-    // Top (+Y, Yellow)
-    { Vec3{-0.5f,  0.5f,  0.5f}, Vec4{0.95f, 0.85f, 0.20f, 1.0f} },
-    { Vec3{ 0.5f,  0.5f,  0.5f}, Vec4{1.00f, 0.90f, 0.25f, 1.0f} },
-    { Vec3{ 0.5f,  0.5f, -0.5f}, Vec4{1.00f, 0.95f, 0.35f, 1.0f} },
-    { Vec3{-0.5f,  0.5f, -0.5f}, Vec4{0.90f, 0.80f, 0.15f, 1.0f} },
-    // Bottom (-Y, Blue)
-    { Vec3{-0.5f, -0.5f, -0.5f}, Vec4{0.20f, 0.40f, 0.95f, 1.0f} },
-    { Vec3{ 0.5f, -0.5f, -0.5f}, Vec4{0.25f, 0.45f, 1.00f, 1.0f} },
-    { Vec3{ 0.5f, -0.5f,  0.5f}, Vec4{0.35f, 0.55f, 1.00f, 1.0f} },
-    { Vec3{-0.5f, -0.5f,  0.5f}, Vec4{0.15f, 0.35f, 0.90f, 1.0f} }
-  };
-
-  return KanVerse::Renderer::Metal::MetalBuffer{
-    device,
-    cube_vertices,
-    sizeof(cube_vertices),
-    KanVerse::Renderer::Metal::BufferType::Vertex
-  };
-}
-
-/**
- * @brief Creates the GPU index buffer for the 36-index unit cube.
- *
- * @param device Initialized MetalDevice.
- * @return MetalBuffer containing the cube indices.
- */
-[[nodiscard]] KanVerse::Renderer::Metal::MetalBuffer create_cube_index_buffer(
-  KanVerse::Renderer::Metal::MetalDevice& device) {
-  const std::uint16_t cube_indices[] = {
-     0,  1,  2,   0,  2,  3,
-     4,  5,  6,   4,  6,  7,
-     8,  9, 10,   8, 10, 11,
-    12, 13, 14,  12, 14, 15,
-    16, 17, 18,  16, 18, 19,
-    20, 21, 22,  20, 22, 23
-  };
-
-  return KanVerse::Renderer::Metal::MetalBuffer{
-    device,
-    cube_indices,
-    sizeof(cube_indices),
-    KanVerse::Renderer::Metal::BufferType::Index
-  };
-}
 
 struct MockPosition {
   float x{0.0f};
@@ -312,15 +240,9 @@ KreatorLayer::KreatorLayer(void* native_window_handle)
   , m_swapchain(m_device, native_window_handle)
   , m_renderer(m_device, m_swapchain)
   , m_pipeline(m_device, KanVerse::Renderer::Shaders::k_basic_shader_source)
-  , m_depth_state(m_device, true)
-  , m_cube_vertex_buffer(std::make_shared<KanVerse::Renderer::Metal::MetalBuffer>(
-      create_cube_vertex_buffer(m_device)))
-  , m_cube_index_buffer(std::make_shared<KanVerse::Renderer::Metal::MetalBuffer>(
-      create_cube_index_buffer(m_device))) {
+  , m_depth_state(m_device, true) {
   KV_CORE_ASSERT(m_pipeline.is_valid(), "Basic shader pipeline failed to compile!");
   KV_CORE_ASSERT(m_depth_state.get_native_depth_state() != nullptr, "Depth state invalid!");
-  KV_CORE_ASSERT(m_cube_vertex_buffer->get_native_buffer() != nullptr, "Vertex buffer invalid!");
-  KV_CORE_ASSERT(m_cube_index_buffer->get_native_buffer() != nullptr, "Index buffer invalid!");
 }
 
 void KreatorLayer::on_attach() {
@@ -350,6 +272,30 @@ void KreatorLayer::on_attach() {
     m_swapchain.get_drawable_height());
 
   using namespace KanVerse::ECS;
+  using namespace KanVerse::Renderer::Mesh;
+
+  const MeshData cube_data = MeshPrimitives::create_cube(1.0f);
+  const MeshData plane_data = MeshPrimitives::create_plane(10.0f, 10.0f, 10, 10);
+  const MeshData sphere_data = MeshPrimitives::create_sphere(0.6f, 32, 16);
+  const MeshData torus_data = MeshPrimitives::create_torus(0.65f, 0.2f, 32, 16);
+  const MeshData cylinder_data = MeshPrimitives::create_cylinder(0.45f, 1.2f, 32);
+
+  m_cube_mesh = Mesh::create_from_data(m_device, cube_data);
+  m_plane_mesh = Mesh::create_from_data(m_device, plane_data);
+  m_sphere_mesh = Mesh::create_from_data(m_device, sphere_data);
+  m_torus_mesh = Mesh::create_from_data(m_device, torus_data);
+  m_cylinder_mesh = Mesh::create_from_data(m_device, cylinder_data);
+
+  KV_LOG_INFO(
+    "Created procedural meshes: Plane ({} tris), Sphere ({} tris), Torus ({} tris), Cylinder ({} tris)",
+    plane_data.indices.size() / 3U,
+    sphere_data.indices.size() / 3U,
+    torus_data.indices.size() / 3U,
+    cylinder_data.indices.size() / 3U);
+
+  m_white_texture = KanVerse::Renderer::Texture2D::create_white_texture(m_device);
+  m_checkerboard_texture =
+    KanVerse::Renderer::Texture2D::create_checkerboard(m_device, 256U, 256U, 32U);
 
   m_registry.on_component_added<MeshRendererComponent>(
     [this](EntityID id, MeshRendererComponent& /*mesh*/) {
@@ -364,30 +310,36 @@ void KreatorLayer::on_attach() {
   Entity sun = m_registry.create_entity("Sun");
   sun.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, 0.0f, 0.0f});
   sun.add<MeshRendererComponent>(
-    m_cube_vertex_buffer,
-    m_cube_index_buffer,
-    36U,
-    KanVerse::Math::Vec4{1.0f, 0.85f, 0.2f, 1.0f});
+    m_cube_mesh->get_vertex_buffer(),
+    m_cube_mesh->get_index_buffer(),
+    m_cube_mesh->get_index_count(),
+    KanVerse::Math::Vec4{1.0f, 0.85f, 0.2f, 1.0f},
+    true,
+    m_checkerboard_texture);
 
   Entity earth = m_registry.create_entity("Earth");
   earth.add<TransformComponent>(
     KanVerse::Math::Vec3{3.0f, 0.0f, 0.0f},
     KanVerse::Math::Vec3{0.5f, 0.5f, 0.5f});
   earth.add<MeshRendererComponent>(
-    m_cube_vertex_buffer,
-    m_cube_index_buffer,
-    36U,
-    KanVerse::Math::Vec4{0.2f, 0.6f, 1.0f, 1.0f});
+    m_cube_mesh->get_vertex_buffer(),
+    m_cube_mesh->get_index_buffer(),
+    m_cube_mesh->get_index_count(),
+    KanVerse::Math::Vec4{0.2f, 0.6f, 1.0f, 1.0f},
+    true,
+    m_white_texture);
 
   Entity moon = m_registry.create_entity("Moon");
   moon.add<TransformComponent>(
     KanVerse::Math::Vec3{1.2f, 0.0f, 0.0f},
     KanVerse::Math::Vec3{0.3f, 0.3f, 0.3f});
   moon.add<MeshRendererComponent>(
-    m_cube_vertex_buffer,
-    m_cube_index_buffer,
-    36U,
-    KanVerse::Math::Vec4{0.8f, 0.8f, 0.85f, 1.0f});
+    m_cube_mesh->get_vertex_buffer(),
+    m_cube_mesh->get_index_buffer(),
+    m_cube_mesh->get_index_count(),
+    KanVerse::Math::Vec4{0.8f, 0.8f, 0.85f, 1.0f},
+    true,
+    m_white_texture);
 
   m_scene_graph.set_parent(earth, sun);
   m_scene_graph.set_parent(moon, earth);
@@ -395,6 +347,46 @@ void KreatorLayer::on_attach() {
 
   sun.add<NativeScriptComponent>().bind<RotatorScript>();
   KV_LOG_INFO("NativeScriptSystem: Bound script 'RotatorScript' to entity 'Sun'");
+
+  Entity ground = m_registry.create_entity("Ground Plane");
+  ground.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, -1.5f, 0.0f});
+  ground.add<MeshRendererComponent>(
+    m_plane_mesh->get_vertex_buffer(),
+    m_plane_mesh->get_index_buffer(),
+    m_plane_mesh->get_index_count(),
+    KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 1.0f},
+    true,
+    m_checkerboard_texture);
+
+  Entity sphere = m_registry.create_entity("Sphere");
+  sphere.add<TransformComponent>(KanVerse::Math::Vec3{-2.5f, 0.0f, -2.5f});
+  sphere.add<MeshRendererComponent>(
+    m_sphere_mesh->get_vertex_buffer(),
+    m_sphere_mesh->get_index_buffer(),
+    m_sphere_mesh->get_index_count(),
+    KanVerse::Math::Vec4{0.3f, 0.9f, 0.5f, 1.0f},
+    true,
+    m_checkerboard_texture);
+
+  Entity torus = m_registry.create_entity("Torus");
+  torus.add<TransformComponent>(KanVerse::Math::Vec3{2.5f, 0.0f, -2.5f});
+  torus.add<MeshRendererComponent>(
+    m_torus_mesh->get_vertex_buffer(),
+    m_torus_mesh->get_index_buffer(),
+    m_torus_mesh->get_index_count(),
+    KanVerse::Math::Vec4{0.95f, 0.4f, 0.7f, 1.0f},
+    true,
+    m_white_texture);
+
+  Entity cylinder = m_registry.create_entity("Cylinder");
+  cylinder.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, -0.2f, -3.5f});
+  cylinder.add<MeshRendererComponent>(
+    m_cylinder_mesh->get_vertex_buffer(),
+    m_cylinder_mesh->get_index_buffer(),
+    m_cylinder_mesh->get_index_count(),
+    KanVerse::Math::Vec4{0.95f, 0.6f, 0.25f, 1.0f},
+    true,
+    m_checkerboard_texture);
 
   m_scene_graph.update_transforms();
   KV_LOG_INFO("HierarchyTransformSolver: Recomputed {} dirty transforms.",
@@ -538,7 +530,9 @@ void KreatorLayer::on_render() {
       const float sy = KanVerse::Math::Vec3{world.m[1][0], world.m[1][1], world.m[1][2]}.length();
       const float sz = KanVerse::Math::Vec3{world.m[2][0], world.m[2][1], world.m[2][2]}.length();
       const float max_scale = std::max(sx, std::max(sy, sz));
-      const float bound_radius = k_cube_bound_half_extent * max_scale;
+      const float bound_radius = (mesh.index_count > 100U && max_scale >= 1.0f)
+        ? 5.5f * max_scale
+        : k_cube_bound_half_extent * max_scale;
       const KanVerse::Math::Vec3 half_extents{bound_radius, bound_radius, bound_radius};
       const KanVerse::Math::AABB world_aabb{
         world_pos - half_extents,
@@ -551,15 +545,18 @@ void KreatorLayer::on_render() {
       }
 
       ++visible_count;
-      const TransformUniforms uniforms{view_proj * world};
+      const TransformUniforms uniforms{view_proj * world, mesh.color};
       m_renderer.set_vertex_buffer(*mesh.vertex_buffer, 0, 0);
       m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
+      m_renderer.set_fragment_texture(
+        mesh.texture != nullptr ? *mesh.texture : *m_white_texture,
+        0U);
       m_renderer.draw_indexed_primitives(
         KanVerse::Renderer::PrimitiveType::Triangle,
         mesh.index_count,
         *mesh.index_buffer,
         0,
-        false);
+        true);
     });
 
   m_visible_count = visible_count;

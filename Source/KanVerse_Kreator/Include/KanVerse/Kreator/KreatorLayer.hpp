@@ -22,12 +22,14 @@
 #include <KanVerse/Math/Vec3.hpp>
 #include <KanVerse/Renderer/Camera/FlyCamera.hpp>
 #include <KanVerse/Renderer/Camera/OrbitCamera.hpp>
+#include <KanVerse/Renderer/Mesh/Mesh.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 #include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
+#include <KanVerse/Renderer/Metal/MetalTexture.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -97,11 +99,26 @@ private:
   /// Depth-stencil state for 3D occlusion.
   KanVerse::Renderer::Metal::MetalDepthState m_depth_state;
 
-  /// Shared cube vertex buffer owned by scene MeshRendererComponents.
-  std::shared_ptr<KanVerse::Renderer::Metal::MetalBuffer> m_cube_vertex_buffer;
+  /// Procedural cube mesh shared by hierarchy entities.
+  std::shared_ptr<KanVerse::Renderer::Mesh::Mesh> m_cube_mesh;
 
-  /// Shared cube index buffer owned by scene MeshRendererComponents.
-  std::shared_ptr<KanVerse::Renderer::Metal::MetalBuffer> m_cube_index_buffer;
+  /// Procedural ground plane mesh.
+  std::shared_ptr<KanVerse::Renderer::Mesh::Mesh> m_plane_mesh;
+
+  /// Procedural sphere mesh.
+  std::shared_ptr<KanVerse::Renderer::Mesh::Mesh> m_sphere_mesh;
+
+  /// Procedural torus mesh.
+  std::shared_ptr<KanVerse::Renderer::Mesh::Mesh> m_torus_mesh;
+
+  /// Procedural cylinder mesh.
+  std::shared_ptr<KanVerse::Renderer::Mesh::Mesh> m_cylinder_mesh;
+
+  /// 1x1 white fallback Texture2D for untextured meshes.
+  std::shared_ptr<KanVerse::Renderer::Texture2D> m_white_texture;
+
+  /// 256x256 procedural checkerboard Texture2D.
+  std::shared_ptr<KanVerse::Renderer::Texture2D> m_checkerboard_texture;
 
   /// Active ECS scene registry managing entities and component pools.
   KanVerse::ECS::Registry m_registry;

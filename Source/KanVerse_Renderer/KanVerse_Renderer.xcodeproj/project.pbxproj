@@ -34,6 +34,14 @@
 		C10000190000000000000001 /* OrbitCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C200001A0000000000000001 /* OrbitCamera.cpp */; };
 		C100001A0000000000000001 /* FlyCamera.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200001B0000000000000001 /* FlyCamera.hpp */; };
 		C100001B0000000000000001 /* FlyCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C200001C0000000000000001 /* FlyCamera.cpp */; };
+		C100001C0000000000000001 /* MetalTexture.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200001D0000000000000001 /* MetalTexture.hpp */; };
+		C100001D0000000000000001 /* MetalTexture.mm in Sources */ = {isa = PBXBuildFile; fileRef = C200001E0000000000000001 /* MetalTexture.mm */; };
+		C100001E0000000000000001 /* MeshPrimitives.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200001F0000000000000001 /* MeshPrimitives.hpp */; };
+		C100001F0000000000000001 /* MeshPrimitives.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C20000200000000000000001 /* MeshPrimitives.cpp */; };
+		C10000200000000000000001 /* Mesh.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000210000000000000001 /* Mesh.hpp */; };
+		C10000210000000000000001 /* Mesh.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C20000220000000000000001 /* Mesh.cpp */; };
+		C10000220000000000000001 /* MeshLoader.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000230000000000000001 /* MeshLoader.hpp */; };
+		C10000230000000000000001 /* MeshLoader.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C20000240000000000000001 /* MeshLoader.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -65,6 +73,14 @@
 		C200001A0000000000000001 /* OrbitCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OrbitCamera.cpp; sourceTree = "<group>"; };
 		C200001B0000000000000001 /* FlyCamera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FlyCamera.hpp; sourceTree = "<group>"; };
 		C200001C0000000000000001 /* FlyCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FlyCamera.cpp; sourceTree = "<group>"; };
+		C200001D0000000000000001 /* MetalTexture.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalTexture.hpp; sourceTree = "<group>"; };
+		C200001E0000000000000001 /* MetalTexture.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalTexture.mm; sourceTree = "<group>"; };
+		C200001F0000000000000001 /* MeshPrimitives.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MeshPrimitives.hpp; sourceTree = "<group>"; };
+		C20000200000000000000001 /* MeshPrimitives.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MeshPrimitives.cpp; sourceTree = "<group>"; };
+		C20000210000000000000001 /* Mesh.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Mesh.hpp; sourceTree = "<group>"; };
+		C20000220000000000000001 /* Mesh.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Mesh.cpp; sourceTree = "<group>"; };
+		C20000230000000000000001 /* MeshLoader.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MeshLoader.hpp; sourceTree = "<group>"; };
+		C20000240000000000000001 /* MeshLoader.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = MeshLoader.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -113,6 +129,7 @@
 				C200000B0000000000000001 /* IRenderer.hpp */,
 				C20000100000000000000001 /* VertexLayout.hpp */,
 				C400000B0000000000000001 /* Camera */,
+				C400000D0000000000000001 /* Mesh */,
 				C40000050000000000000001 /* Metal */,
 				C400000A0000000000000001 /* Shaders */,
 			);
@@ -140,14 +157,26 @@
 				C200000C0000000000000001 /* MetalPipeline.hpp */,
 				C200000F0000000000000001 /* MetalBuffer.hpp */,
 				C20000120000000000000001 /* MetalDepthState.hpp */,
+				C200001D0000000000000001 /* MetalTexture.hpp */,
 			);
 			path = Metal;
+			sourceTree = "<group>";
+		};
+		C400000D0000000000000001 /* Mesh */ = {
+			isa = PBXGroup;
+			children = (
+				C200001F0000000000000001 /* MeshPrimitives.hpp */,
+				C20000210000000000000001 /* Mesh.hpp */,
+				C20000230000000000000001 /* MeshLoader.hpp */,
+			);
+			path = Mesh;
 			sourceTree = "<group>";
 		};
 		C40000060000000000000001 /* Source */ = {
 			isa = PBXGroup;
 			children = (
 				C400000C0000000000000001 /* Camera */,
+				C400000E0000000000000001 /* Mesh */,
 				C40000070000000000000001 /* Metal */,
 			);
 			path = Source;
@@ -173,8 +202,19 @@
 				C200000E0000000000000001 /* MetalPipeline.mm */,
 				C20000110000000000000001 /* MetalBuffer.mm */,
 				C20000130000000000000001 /* MetalDepthState.mm */,
+				C200001E0000000000000001 /* MetalTexture.mm */,
 			);
 			path = Metal;
+			sourceTree = "<group>";
+		};
+		C400000E0000000000000001 /* Mesh */ = {
+			isa = PBXGroup;
+			children = (
+				C20000200000000000000001 /* MeshPrimitives.cpp */,
+				C20000220000000000000001 /* Mesh.cpp */,
+				C20000240000000000000001 /* MeshLoader.cpp */,
+			);
+			path = Mesh;
 			sourceTree = "<group>";
 		};
 		C40000080000000000000001 /* Frameworks */ = {
@@ -223,6 +263,10 @@
 				C100000B0000000000000001 /* MetalPipeline.hpp in Headers */,
 				C100000E0000000000000001 /* MetalBuffer.hpp in Headers */,
 				C10000110000000000000001 /* MetalDepthState.hpp in Headers */,
+				C100001C0000000000000001 /* MetalTexture.hpp in Headers */,
+				C100001E0000000000000001 /* MeshPrimitives.hpp in Headers */,
+				C10000200000000000000001 /* Mesh.hpp in Headers */,
+				C10000220000000000000001 /* MeshLoader.hpp in Headers */,
 				C100000C0000000000000001 /* BasicShaderSource.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -294,6 +338,10 @@
 				C10000170000000000000001 /* OrthographicCamera.cpp in Sources */,
 				C10000190000000000000001 /* OrbitCamera.cpp in Sources */,
 				C100001B0000000000000001 /* FlyCamera.cpp in Sources */,
+				C100001D0000000000000001 /* MetalTexture.mm in Sources */,
+				C100001F0000000000000001 /* MeshPrimitives.cpp in Sources */,
+				C10000210000000000000001 /* Mesh.cpp in Sources */,
+				C10000230000000000000001 /* MeshLoader.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
