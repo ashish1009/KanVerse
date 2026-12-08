@@ -26,6 +26,7 @@
 		A100001C0000000000000001 /* Math.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001D0000000000000001 /* Math.hpp */; };
 		A100001D0000000000000001 /* Mat4x4.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001E0000000000000001 /* Mat4x4.hpp */; };
 		A100001E0000000000000001 /* Quat.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200001F0000000000000001 /* Quat.hpp */; };
+		A100002D0000000000000001 /* Geometry.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A200002E0000000000000001 /* Geometry.hpp */; };
 		A100001F0000000000000001 /* Assert.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000200000000000000001 /* Assert.hpp */; };
 		A10000200000000000000001 /* TimeStep.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000210000000000000001 /* TimeStep.hpp */; };
 		A10000210000000000000001 /* UUID.hpp in Headers */ = {isa = PBXBuildFile; fileRef = A20000220000000000000001 /* UUID.hpp */; };
@@ -63,6 +64,7 @@
 		A200001D0000000000000001 /* Math.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Math.hpp; sourceTree = "<group>"; };
 		A200001E0000000000000001 /* Mat4x4.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Mat4x4.hpp; sourceTree = "<group>"; };
 		A200001F0000000000000001 /* Quat.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Quat.hpp; sourceTree = "<group>"; };
+		A200002E0000000000000001 /* Geometry.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Geometry.hpp; sourceTree = "<group>"; };
 		A20000200000000000000001 /* Assert.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Assert.hpp; sourceTree = "<group>"; };
 		A20000210000000000000001 /* TimeStep.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TimeStep.hpp; sourceTree = "<group>"; };
 		A20000220000000000000001 /* UUID.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = UUID.hpp; sourceTree = "<group>"; };
@@ -126,6 +128,7 @@
 				A200001D0000000000000001 /* Math.hpp */,
 				A200001E0000000000000001 /* Mat4x4.hpp */,
 				A200001F0000000000000001 /* Quat.hpp */,
+				A200002E0000000000000001 /* Geometry.hpp */,
 			);
 			path = Math;
 			sourceTree = "<group>";
@@ -240,6 +243,7 @@
 				A100001C0000000000000001 /* Math.hpp in Headers */,
 				A100001D0000000000000001 /* Mat4x4.hpp in Headers */,
 				A100001E0000000000000001 /* Quat.hpp in Headers */,
+				A100002D0000000000000001 /* Geometry.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

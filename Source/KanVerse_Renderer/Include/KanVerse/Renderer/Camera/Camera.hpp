@@ -11,6 +11,7 @@
 
 #pragma once
 
+#include <KanVerse/Math/Geometry.hpp>
 #include <KanVerse/Math/Mat4x4.hpp>
 
 namespace KanVerse::Renderer::Camera {
@@ -46,6 +47,15 @@ public:
    */
   [[nodiscard]] const Math::Mat4x4& get_projection() const noexcept {
     return m_projection;
+  }
+
+  /**
+   * @brief Extracts the 6-plane view frustum from the camera's active matrix.
+   *
+   * @return Frustum derived from the view-projection (or projection) matrix.
+   */
+  [[nodiscard]] virtual Math::Frustum get_frustum() const noexcept {
+    return Math::Frustum::from_view_projection(m_projection);
   }
 
 protected:

@@ -162,6 +162,26 @@ void KreatorLayer::on_attach() {
     m_swapchain.get_drawable_width(),
     m_swapchain.get_drawable_height());
 
+  constexpr float k_cube_bound_half_extent = 0.87f;
+  const KanVerse::Math::Vec3 half_extents{
+    k_cube_bound_half_extent,
+    k_cube_bound_half_extent,
+    k_cube_bound_half_extent
+  };
+  const std::array<KanVerse::Math::Vec3, 5> positions{
+    KanVerse::Math::Vec3{  0.0f, 0.0f,   0.0f},
+    KanVerse::Math::Vec3{ 10.0f, 0.0f,   0.0f},
+    KanVerse::Math::Vec3{-10.0f, 0.0f,   0.0f},
+    KanVerse::Math::Vec3{  0.0f, 0.0f,  15.0f},
+    KanVerse::Math::Vec3{  0.0f, 0.0f, -15.0f}
+  };
+  for (std::size_t i = 0; i < m_test_entities.size(); ++i) {
+    m_test_entities[i] = TestEntity{
+      positions[i],
+      KanVerse::Math::AABB{positions[i] - half_extents, positions[i] + half_extents}
+    };
+  }
+
   KV_LOG_INFO("Pushed Layer: '{}'", get_name());
 }
 
@@ -219,6 +239,10 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
 
   m_log_accumulator_seconds += static_cast<double>(ts.get_seconds());
   if (m_log_accumulator_seconds >= 1.0) {
+    KV_LOG_INFO("Frustum Culling: Visible: {} / {} | Culled: {}",
+                m_visible_count,
+                m_test_entities.size(),
+                m_culled_count);
     KV_LOG_INFO("FPS: {:.1f} | CPU Encode: {:.3f}ms | GPU Exec: {:.3f}ms | Allocated: {}B / {}MB (Reset)",
           clock.get_smoothed_fps(),
           m_renderer.get_last_cpu_encode_time_ms(),
@@ -237,27 +261,46 @@ void KreatorLayer::on_render() {
   const double g = std::sin(t + 2.0) * std::sin(t + 2.0);
   const double b = std::sin(t + 4.0) * std::sin(t + 4.0);
 
-  const KanVerse::Math::Mat4x4 model = KanVerse::Math::Mat4x4::rotate(
+  const KanVerse::Math::Mat4x4 rotation = KanVerse::Math::Mat4x4::rotate(
     m_cube_angle,
     KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f});
 
   const KanVerse::Math::Mat4x4& view_proj = m_use_fly_camera
     ? m_fly_camera.get_view_projection()
     : m_camera.get_view_projection();
-  const TransformUniforms uniforms{view_proj * model};
+  const KanVerse::Math::Frustum frustum = m_use_fly_camera
+    ? m_fly_camera.get_frustum()
+    : m_camera.get_frustum();
 
   m_renderer.begin_frame(r, g, b, 1.0);
   m_renderer.set_pipeline(m_pipeline);
   m_renderer.set_depth_state(m_depth_state);
   m_renderer.set_cull_mode(KanVerse::Renderer::CullMode::Back);
   m_renderer.set_vertex_buffer(m_vertex_buffer, 0, 0);
-  m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
-  m_renderer.draw_indexed_primitives(
-    KanVerse::Renderer::PrimitiveType::Triangle,
-    36,
-    m_index_buffer,
-    0,
-    false);
+
+  std::uint32_t visible_count = 0;
+  std::uint32_t culled_count = 0;
+  for (const TestEntity& entity : m_test_entities) {
+    if (!frustum.is_on_frustum(entity.aabb)) {
+      ++culled_count;
+      continue;
+    }
+
+    ++visible_count;
+    const KanVerse::Math::Mat4x4 model =
+      KanVerse::Math::Mat4x4::translate(entity.position) * rotation;
+    const TransformUniforms uniforms{view_proj * model};
+    m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
+    m_renderer.draw_indexed_primitives(
+      KanVerse::Renderer::PrimitiveType::Triangle,
+      36,
+      m_index_buffer,
+      0,
+      false);
+  }
+  m_visible_count = visible_count;
+  m_culled_count = culled_count;
+
   m_renderer.end_frame();
 }
 

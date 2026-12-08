@@ -106,6 +106,13 @@ public:
   [[nodiscard]] const Math::Mat4x4& get_view_projection() const noexcept;
 
   /**
+   * @brief Extracts the 6-plane view frustum from the cached view-projection matrix.
+   *
+   * @return Extracted Frustum for world-space visibility culling.
+   */
+  [[nodiscard]] Math::Frustum get_frustum() const noexcept override;
+
+  /**
    * @brief Returns the camera's current world-space eye position.
    *
    * @return Const reference to m_position.

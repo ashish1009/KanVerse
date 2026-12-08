@@ -119,7 +119,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ---
 
-## Phase 4: First-Person & Orbit Camera Subsystems with Smooth Input Integration
+## Phase 4: First-Person & Orbit Camera Subsystems with Smooth Input Integration (Complete)
 
 - [x] **Step 4.1:** `PerspectiveCamera` & `OrthographicCamera`
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Camera/Camera.hpp`, `PerspectiveCamera.hpp`, `OrthographicCamera.hpp`
@@ -130,7 +130,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 4.3:** First-Person `FlyCamera` & Hardware Cursor Lock
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Camera/FlyCamera.hpp/.cpp`, `MacInput.mm` (`set_cursor_locked`)
   - *Verification:* Right-click locks cursor (`CGAssociateMouseAndMouseCursorPosition(false)`), enabling smooth WASD/QE + Shift speed-boost navigation around the 3D cube.
-- [ ] **Step 4.4:** Geometric Primitives & Frustum Culling (`Ray`, `Plane`, `Sphere`, `AABB`, `Frustum`)
+- [x] **Step 4.4:** Geometric Primitives & Frustum Culling (`Ray`, `Plane`, `Sphere`, `AABB`, `Frustum`)
   - *Target:* `Source/KanVerse_Core/Include/KanVerse/Math/Geometry.hpp`
   - *Verification:* Off-screen test objects are culled from draw calls and logged in live telemetry.
 

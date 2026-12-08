@@ -154,6 +154,10 @@ const Math::Mat4x4& FlyCamera::get_view_projection() const noexcept {
   return m_view_projection;
 }
 
+Math::Frustum FlyCamera::get_frustum() const noexcept {
+  return Math::Frustum::from_view_projection(m_view_projection);
+}
+
 const Math::Vec3& FlyCamera::get_position() const noexcept {
   return m_position;
 }

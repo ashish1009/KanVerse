@@ -15,6 +15,8 @@
 #include <KanVerse/Core/Events/Event.hpp>
 #include <KanVerse/Core/Layer.hpp>
 #include <KanVerse/Core/TimeStep.hpp>
+#include <KanVerse/Math/Geometry.hpp>
+#include <KanVerse/Math/Vec3.hpp>
 #include <KanVerse/Renderer/Camera/FlyCamera.hpp>
 #include <KanVerse/Renderer/Camera/OrbitCamera.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
@@ -24,7 +26,22 @@
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
 
+#include <array>
+#include <cstdint>
+
 namespace KanVerse::Kreator {
+
+/**
+ * @struct TestEntity
+ * @brief Lightweight spatial test entity pairing a world position with an AABB.
+ */
+struct TestEntity {
+  /// World-space entity center position.
+  KanVerse::Math::Vec3 position{KanVerse::Math::Vec3::zero()};
+
+  /// World-space axis-aligned bounding box for frustum culling.
+  KanVerse::Math::AABB aabb{};
+};
 
 /**
  * @class KreatorLayer
@@ -115,6 +132,15 @@ private:
 
   /// Edge-trigger state for the F-key target framing shortcut.
   bool m_frame_key_was_pressed{false};
+
+  /// Test scene entities evaluated against the active camera frustum.
+  std::array<TestEntity, 5> m_test_entities{};
+
+  /// Number of test entities visible in the most recent rendered frame.
+  std::uint32_t m_visible_count{0};
+
+  /// Number of test entities culled in the most recent rendered frame.
+  std::uint32_t m_culled_count{0};
 };
 
 } // namespace KanVerse::Kreator

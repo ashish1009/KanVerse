@@ -152,6 +152,10 @@ const Math::Mat4x4& OrbitCamera::get_view_projection() const noexcept {
   return m_view_projection;
 }
 
+Math::Frustum OrbitCamera::get_frustum() const noexcept {
+  return Math::Frustum::from_view_projection(m_view_projection);
+}
+
 Math::Vec3 OrbitCamera::get_up_direction() const noexcept {
   return Math::Vec3::cross(get_right_direction(), get_forward_direction()).normalized();
 }
