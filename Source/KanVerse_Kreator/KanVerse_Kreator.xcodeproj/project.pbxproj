@@ -239,11 +239,13 @@
 					"$(SRCROOT)/../KanVerse_Core/Include",
 					"$(SRCROOT)/../KanVerse_Platform/Include",
 					"$(SRCROOT)/../KanVerse_Renderer/Include",
+					"$(SRCROOT)/../KanVerse_ECS/Include",
 				);
 				LIBRARY_SEARCH_PATHS = "$(BUILT_PRODUCTS_DIR)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lKanVerse_Renderer",
+					"-lKanVerse_ECS",
 					"-lKanVerse_Platform",
 					"-lKanVerse_Core",
 					"-framework",
@@ -271,11 +273,13 @@
 					"$(SRCROOT)/../KanVerse_Core/Include",
 					"$(SRCROOT)/../KanVerse_Platform/Include",
 					"$(SRCROOT)/../KanVerse_Renderer/Include",
+					"$(SRCROOT)/../KanVerse_ECS/Include",
 				);
 				LIBRARY_SEARCH_PATHS = "$(BUILT_PRODUCTS_DIR)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
 					"-lKanVerse_Renderer",
+					"-lKanVerse_ECS",
 					"-lKanVerse_Platform",
 					"-lKanVerse_Core",
 					"-framework",

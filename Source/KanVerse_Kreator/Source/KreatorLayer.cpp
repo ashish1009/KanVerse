@@ -11,6 +11,7 @@
 #include <KanVerse/Core/Events/ApplicationEvent.hpp>
 #include <KanVerse/Core/Events/KeyEvent.hpp>
 #include <KanVerse/Core/Logger.hpp>
+#include <KanVerse/ECS/ECS.hpp>
 #include <KanVerse/Kreator/KreatorLayer.hpp>
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Clipboard.hpp>
@@ -123,6 +124,81 @@ struct alignas(64) TransientFramePacket {
   };
 }
 
+struct MockPosition {
+  float x{0.0f};
+  float y{0.0f};
+  float z{0.0f};
+};
+
+struct MockVelocity {
+  float vx{0.0f};
+  float vy{0.0f};
+  float vz{0.0f};
+};
+
+void verify_ecs_subsystem() {
+  using namespace KanVerse::ECS;
+
+  static_assert(sizeof(EntityID) == 8, "EntityID must be 64 bits");
+  KV_LOG_INFO("ECS registry initialized. Verifying generational sparse sets...");
+
+  Registry registry;
+  constexpr std::size_t k_test_count = 10000;
+  std::vector<EntityID> entities;
+  entities.reserve(k_test_count);
+
+  for (std::size_t i = 0; i < k_test_count; ++i) {
+    Entity entity{registry.create(), &registry};
+    entity.add<MockPosition>(static_cast<float>(i), 0.0f, 0.0f);
+    entity.add<MockVelocity>(1.0f, 0.5f, -0.25f);
+    entities.push_back(entity.get_id());
+  }
+
+  std::size_t visited = 0;
+  registry.view<MockPosition, MockVelocity>().each(
+    [&visited](EntityID /*id*/, MockPosition& pos, const MockVelocity& vel) {
+      pos.x += vel.vx;
+      pos.y += vel.vy;
+      pos.z += vel.vz;
+      ++visited;
+    });
+  KV_CORE_ASSERT(visited == k_test_count, "ECS View did not visit all 10,000 entities!");
+
+  // Verify generational reuse on index 0
+  const EntityID original_zero = entities[0];
+  KV_CORE_ASSERT(get_entity_index(original_zero) == 0, "Expected first entity index 0!");
+  KV_CORE_ASSERT(get_entity_version(original_zero) == 1, "Expected initial version 1!");
+
+  registry.destroy(original_zero);
+  KV_CORE_ASSERT(!registry.is_valid(original_zero), "Destroyed entity should be invalid!");
+  KV_CORE_ASSERT(!registry.has<MockPosition>(original_zero), "Stale handle must not resolve!");
+
+  const EntityID recycled = registry.create();
+  KV_CORE_ASSERT(get_entity_index(recycled) == 0, "Expected recycled index 0!");
+  KV_CORE_ASSERT(get_entity_version(recycled) == 2, "Expected incremented version 2!");
+  registry.emplace<MockPosition>(recycled, 42.0f, 0.0f, 0.0f);
+  registry.emplace<MockVelocity>(recycled, 0.0f, 0.0f, 0.0f);
+
+  // Enqueue deferred deletions mid-iteration and flush at boundary
+  std::size_t deferred_count = 0;
+  registry.view<MockPosition>().each(
+    [&registry, &deferred_count](EntityID id, const MockPosition& /*pos*/) {
+      if ((get_entity_index(id) % 2U) == 0U) {
+        registry.destroy_deferred(id);
+        ++deferred_count;
+      }
+    });
+  KV_CORE_ASSERT(registry.get_alive_count() == k_test_count,
+                 "Deferred deletions must not mutate alive count before flush!");
+
+  registry.flush_deferred();
+  KV_CORE_ASSERT(registry.get_alive_count() == (k_test_count - deferred_count),
+                 "Deferred flush failed to destroy queued entities!");
+
+  KV_LOG_INFO(
+    "ECS verification passed: 10,000 entities processed, generational reuse and deferred flush operational.");
+}
+
 } // namespace
 
 KreatorLayer::KreatorLayer(void* native_window_handle)
@@ -147,6 +223,8 @@ void KreatorLayer::on_attach() {
     KanVerse::Platform::Clipboard::get_text() == "KanVerse Engine Clipboard Test",
     "Clipboard round-trip verification failed!");
   KV_LOG_INFO("Clipboard subsystem verified: Round-trip string matches.");
+
+  verify_ecs_subsystem();
 
   m_camera = KanVerse::Renderer::Camera::OrbitCamera(
     KanVerse::Math::radians(60.0f),

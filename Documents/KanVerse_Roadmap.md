@@ -10,7 +10,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Phase 1:** Core Subsystems, Memory Arenas & Metal Graphics Hardware Interface (RHI)
 - [x] **Phase 2:** 3D Math Engine, Metal Shaders, Buffers & First 3D Perspective Mesh
 - [x] **Phase 3:** Application Framework, Event Bus, LayerStack & Platform Layer
-- [ ] **Phase 4:** First-Person & Orbit Camera Subsystems with Smooth Input Integration
+- [x] **Phase 4:** First-Person & Orbit Camera Subsystems with Smooth Input Integration
 - [ ] **Phase 5:** ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
 - [ ] **Phase 6:** ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host
 - [ ] **Phase 7:** Ray Picking, Interactive 3D Transform Gizmos & Scene Hierarchy Outliner
@@ -138,7 +138,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ## Phase 5: ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
 
-- [ ] **Step 5.1:** `KanVerse_ECS` Entity Registry, `SparseSet` Storage & Deferred Deletion
+- [x] **Step 5.1:** `KanVerse_ECS` Entity Registry, `SparseSet` Storage & Deferred Deletion
   - *Target:* `Source/KanVerse_ECS/KanVerse_ECS.xcodeproj`, `Entity.hpp`, `SparseSet.hpp`, `Registry.hpp`
   - *Verification:* `KanVerse_Kreator` spawns, queries (`Registry::view<...>`), recycles versioned IDs, and defers mid-frame deletions with O(1) lookup.
 - [ ] **Step 5.2:** Core Engine Components & Component Event Messaging

@@ -1,0 +1,17 @@
+/**
+ * @file ECS.hpp
+ * @brief Umbrella header for the KanVerse_ECS module.
+ *
+ * Includes EntityID, SparseSet, View, Registry, and Entity headers.
+ *
+ * @author KanVerse Engine Core Team
+ * @date 2026
+ */
+
+#pragma once
+
+#include <KanVerse/ECS/Entity.hpp>
+#include <KanVerse/ECS/EntityID.hpp>
+#include <KanVerse/ECS/Registry.hpp>
+#include <KanVerse/ECS/SparseSet.hpp>
+#include <KanVerse/ECS/View.hpp>
