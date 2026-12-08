@@ -167,7 +167,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 6.1:** `KanVerse_UI` Module & Dear ImGui Metal + Cocoa Integration
   - *Target:* `Source/KanVerse_UI/KanVerse_UI.xcodeproj`, `ImGuiLayer.hpp/.mm`
   - *Verification:* ImGui overlay renders cleanly on Metal at 60 FPS with full keyboard, character, mouse, and Retina HiDPI input forwarding.
-- [ ] **Step 6.2:** Borderless Cocoa Title Bar (`EditorTitleBar`) & Window State Persistence
+- [x] **Step 6.2:** Borderless Cocoa Title Bar (`EditorTitleBar`) & Window State Persistence
   - *Target:* `MacWindow.mm` (`NSWindowStyleMaskFullSizeContentView`), `Source/KanVerse_Kreator/Source/UI/EditorTitleBar.hpp/.cpp`
   - *Verification:* Custom $38\text{ px}$ obsidian header with close/min/max controls, drag-to-move, border resize, quick-action icons, and dirty `*` indicator works across Retina/1x displays; `editor_state.ini` restores window bounds.
 - [ ] **Step 6.3:** Studio Welcome Screen, Recent Projects (`projects.ini`) & Project Templates

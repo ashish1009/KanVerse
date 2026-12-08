@@ -37,11 +37,19 @@
 #include <cstdint>
 #include <memory>
 
+namespace KanVerse::Platform {
+class IWindow;
+} // namespace KanVerse::Platform
+
 namespace KanVerse::UI {
 class ImGuiLayer;
 } // namespace KanVerse::UI
 
 namespace KanVerse::Kreator {
+
+namespace UI {
+class EditorTitleBar;
+} // namespace UI
 
 /**
  * @class KreatorLayer
@@ -59,7 +67,7 @@ public:
   /**
    * @brief Default destructor releasing owned Metal resources via RAII.
    */
-  ~KreatorLayer() override = default;
+  ~KreatorLayer() override;
 
   /**
    * @brief Logs layer attachment.
@@ -95,6 +103,15 @@ public:
    */
   void set_imgui_layer(KanVerse::UI::ImGuiLayer* imgui_layer) noexcept {
     m_imgui_layer = imgui_layer;
+  }
+
+  /**
+   * @brief Binds the host OS window used by the custom borderless title bar.
+   *
+   * @param window Non-owning pointer to the active IWindow.
+   */
+  void set_window(KanVerse::Platform::IWindow* window) noexcept {
+    m_window = window;
   }
 
   /**
@@ -191,6 +208,12 @@ private:
 
   /// Non-owning pointer to the active Dear ImGui overlay layer.
   KanVerse::UI::ImGuiLayer* m_imgui_layer{nullptr};
+
+  /// Non-owning pointer to the host OS window for title bar drag/zoom.
+  KanVerse::Platform::IWindow* m_window{nullptr};
+
+  /// Custom 38px borderless obsidian title bar.
+  std::unique_ptr<UI::EditorTitleBar> m_title_bar;
 
   /// Toggles Dear ImGui's built-in demo window.
   bool m_show_demo_window{false};

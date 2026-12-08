@@ -14,8 +14,10 @@
 
 #include <KanVerse/Core/Events/Event.hpp>
 
+#include <cstdint>
 #include <functional>
 #include <string_view>
+#include <utility>
 
 namespace KanVerse::Platform {
 
@@ -89,6 +91,63 @@ public:
    * @return true if visible, false if hidden.
    */
   [[nodiscard]] virtual bool is_cursor_visible() const noexcept = 0;
+
+  /**
+   * @brief Moves the window's top-left/origin screen position.
+   *
+   * @param x Screen X coordinate in points.
+   * @param y Screen Y coordinate in points.
+   */
+  virtual void set_position(int x, int y) = 0;
+
+  /**
+   * @brief Returns the window's current screen position.
+   *
+   * @return Pair of {x, y} coordinates in points.
+   */
+  [[nodiscard]] virtual std::pair<int, int> get_position() const noexcept = 0;
+
+  /**
+   * @brief Resizes the window content area.
+   *
+   * @param width Content width in points.
+   * @param height Content height in points.
+   */
+  virtual void set_size(std::uint32_t width, std::uint32_t height) = 0;
+
+  /**
+   * @brief Returns the window's current content dimensions.
+   *
+   * @return Pair of {width, height} in points.
+   */
+  [[nodiscard]] virtual std::pair<std::uint32_t, std::uint32_t> get_size() const noexcept = 0;
+
+  /**
+   * @brief Translates the window on screen by a delta offset.
+   *
+   * @param delta_x Horizontal delta in points (+right).
+   * @param delta_y Vertical delta in points (+down).
+   */
+  virtual void move_by(float delta_x, float delta_y) = 0;
+
+  /**
+   * @brief Initiates native OS window dragging from the current mouse event.
+   */
+  virtual void begin_native_drag() noexcept = 0;
+
+  /**
+   * @brief Queries whether the window is currently maximized/zoomed.
+   *
+   * @return true if maximized, false otherwise.
+   */
+  [[nodiscard]] virtual bool is_maximized() const noexcept = 0;
+
+  /**
+   * @brief Maximizes or restores the window.
+   *
+   * @param maximized true to maximize/zoom, false to restore.
+   */
+  virtual void set_maximized(bool maximized) = 0;
 
 protected:
   /**

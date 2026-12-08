@@ -316,7 +316,8 @@ MacWindow::MacWindow(std::string_view title,
       NSWindowStyleMaskTitled |
       NSWindowStyleMaskClosable |
       NSWindowStyleMaskMiniaturizable |
-      NSWindowStyleMaskResizable;
+      NSWindowStyleMaskResizable |
+      NSWindowStyleMaskFullSizeContentView;
 
     NSWindow* window = [[NSWindow alloc] initWithContentRect:content_rect
                                                    styleMask:style_mask
@@ -330,6 +331,9 @@ MacWindow::MacWindow(std::string_view title,
 
     // Prevent AppKit from over-releasing the window under ARC on close.
     [window setReleasedWhenClosed:NO];
+    [window setTitleVisibility:NSWindowTitleHidden];
+    [window setTitlebarAppearsTransparent:YES];
+    [window setMovableByWindowBackground:NO];
 
     NSString* ns_title = [[NSString alloc] initWithBytes:title.data()
                                                   length:title.size()
@@ -353,7 +357,9 @@ MacWindow::MacWindow(std::string_view title,
     m_impl->state.window = window;
     m_impl->state.delegate = delegate;
 
-    KV_LOG_INFO("MacWindow created: \"{}\" ({}x{})", title, width, height);
+    KV_LOG_INFO("MacWindow created with NSWindowStyleMaskFullSizeContentView ({}x{})",
+                width,
+                height);
   }
 }
 
@@ -456,6 +462,124 @@ void MacWindow::set_cursor_visible(bool visible) {
 
 bool MacWindow::is_cursor_visible() const noexcept {
   return m_impl ? m_impl->state.cursor_visible : true;
+}
+
+void MacWindow::set_position(int x, int y) {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
+  }
+
+  @autoreleasepool {
+    NSWindow* window = m_impl->state.window;
+    NSScreen* screen = [window screen] != nil ? [window screen] : [NSScreen mainScreen];
+    NSRect frame = [window frame];
+
+    CGFloat target_x = static_cast<CGFloat>(x);
+    CGFloat target_y = static_cast<CGFloat>(y);
+    if (screen != nil) {
+      const NSRect visible = [screen visibleFrame];
+      const CGFloat max_x = NSMaxX(visible) - std::min<CGFloat>(frame.size.width, visible.size.width);
+      const CGFloat max_y = NSMaxY(visible) - std::min<CGFloat>(frame.size.height, visible.size.height);
+      target_x = std::clamp(target_x, visible.origin.x, std::max(visible.origin.x, max_x));
+      target_y = std::clamp(target_y, visible.origin.y, std::max(visible.origin.y, max_y));
+    }
+
+    [window setFrameOrigin:NSMakePoint(target_x, target_y)];
+  }
+}
+
+std::pair<int, int> MacWindow::get_position() const noexcept {
+  if (!m_impl || m_impl->state.window == nil) {
+    return {0, 0};
+  }
+
+  @autoreleasepool {
+    const NSRect frame = [m_impl->state.window frame];
+    return {static_cast<int>(frame.origin.x), static_cast<int>(frame.origin.y)};
+  }
+}
+
+void MacWindow::set_size(std::uint32_t width, std::uint32_t height) {
+  if (!m_impl || m_impl->state.window == nil || width == 0U || height == 0U) {
+    return;
+  }
+
+  @autoreleasepool {
+    NSWindow* window = m_impl->state.window;
+    NSScreen* screen = [window screen] != nil ? [window screen] : [NSScreen mainScreen];
+    CGFloat clamped_w = static_cast<CGFloat>(width);
+    CGFloat clamped_h = static_cast<CGFloat>(height);
+    if (screen != nil) {
+      const NSRect visible = [screen visibleFrame];
+      clamped_w = std::clamp<CGFloat>(clamped_w, 320.0, visible.size.width);
+      clamped_h = std::clamp<CGFloat>(clamped_h, 240.0, visible.size.height);
+    }
+
+    [window setContentSize:NSMakeSize(clamped_w, clamped_h)];
+  }
+}
+
+std::pair<std::uint32_t, std::uint32_t> MacWindow::get_size() const noexcept {
+  if (!m_impl || m_impl->state.window == nil || [m_impl->state.window contentView] == nil) {
+    return {0U, 0U};
+  }
+
+  @autoreleasepool {
+    const NSRect bounds = [[m_impl->state.window contentView] bounds];
+    return {
+      static_cast<std::uint32_t>(std::max<CGFloat>(bounds.size.width, 1.0)),
+      static_cast<std::uint32_t>(std::max<CGFloat>(bounds.size.height, 1.0))
+    };
+  }
+}
+
+void MacWindow::move_by(float delta_x, float delta_y) {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
+  }
+
+  @autoreleasepool {
+    NSRect frame = [m_impl->state.window frame];
+    frame.origin.x += static_cast<CGFloat>(delta_x);
+    frame.origin.y -= static_cast<CGFloat>(delta_y);
+    [m_impl->state.window setFrameOrigin:frame.origin];
+  }
+}
+
+void MacWindow::begin_native_drag() noexcept {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
+  }
+
+  @autoreleasepool {
+    NSEvent* current_event = [NSApp currentEvent];
+    if (current_event != nil) {
+      [m_impl->state.window performWindowDragWithEvent:current_event];
+    }
+  }
+}
+
+bool MacWindow::is_maximized() const noexcept {
+  if (!m_impl || m_impl->state.window == nil) {
+    return false;
+  }
+
+  @autoreleasepool {
+    return [m_impl->state.window isZoomed] == YES;
+  }
+}
+
+void MacWindow::set_maximized(bool maximized) {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
+  }
+
+  @autoreleasepool {
+    const bool currently_zoomed = ([m_impl->state.window isZoomed] == YES);
+    if (currently_zoomed != maximized) {
+      [m_impl->state.window zoom:nil];
+    }
+  }
 }
 
 } // namespace KanVerse::Platform

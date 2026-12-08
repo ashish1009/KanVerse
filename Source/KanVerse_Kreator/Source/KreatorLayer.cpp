@@ -30,6 +30,8 @@
 #include <KanVerse/Renderer/VertexLayout.hpp>
 #include <KanVerse/UI/ImGuiLayer.hpp>
 
+#include "UI/EditorTitleBar.hpp"
+
 #include <imgui.h>
 
 #include <algorithm>
@@ -257,6 +259,8 @@ KreatorLayer::KreatorLayer(void* native_window_handle)
   KV_CORE_ASSERT(m_shadow_pass.is_valid(), "ShadowPass failed to initialize!");
 }
 
+KreatorLayer::~KreatorLayer() = default;
+
 void KreatorLayer::on_attach() {
   KV_LOG_INFO("Input subsystem initialized. Hardware polling operational.");
 
@@ -309,6 +313,9 @@ void KreatorLayer::on_attach() {
   m_checkerboard_texture =
     KanVerse::Renderer::Texture2D::create_checkerboard(m_device, 256U, 256U, 32U);
   KanVerse::Renderer::Renderer2D::init(m_device);
+
+  m_title_bar = std::make_unique<UI::EditorTitleBar>();
+  m_title_bar->init(m_window);
 
   m_registry.on_component_added<MeshRendererComponent>(
     [this](EntityID id, MeshRendererComponent& /*mesh*/) {
@@ -693,6 +700,10 @@ void KreatorLayer::on_imgui_render() {
   const auto& clock = KanVerse::Core::Application::get().get_engine_context().get_clock();
   const double fps = clock.get_smoothed_fps();
   const double frame_ms = clock.get_delta_time_seconds() * 1000.0;
+
+  if (m_title_bar != nullptr) {
+    m_title_bar->render("KanVerse Kreator", "Untitled.kan", false, fps);
+  }
 
   ImGui::Begin("KanVerse Engine Stats");
   ImGui::Text("%s v%s",

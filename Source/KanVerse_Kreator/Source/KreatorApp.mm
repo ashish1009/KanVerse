@@ -20,6 +20,8 @@
 #include <KanVerse/Platform/Window.hpp>
 #include <KanVerse/UI/ImGuiLayer.hpp>
 
+#include "UI/EditorState.hpp"
+
 #include <cstdint>
 #include <memory>
 
@@ -152,6 +154,15 @@ KreatorApp::KreatorApp(const KanVerse::Core::ApplicationSpecification& spec)
   m_impl->window = [m_impl->app_delegate mainWindow];
   KV_CORE_ASSERT(m_impl->window != nullptr, "Failed to initialize MacWindow!");
 
+  EditorWindowState win_state{};
+  if (EditorState::load(win_state)) {
+    m_impl->window->set_size(win_state.window_width, win_state.window_height);
+    m_impl->window->set_position(win_state.window_x, win_state.window_y);
+    if (win_state.maximized) {
+      m_impl->window->set_maximized(true);
+    }
+  }
+
   m_impl->window->set_event_callback([this](KanVerse::Core::Events::Event& event) {
     on_event(event);
   });
@@ -161,6 +172,7 @@ KreatorApp::KreatorApp(const KanVerse::Core::ApplicationSpecification& spec)
     m_impl->window->get_native_handle(),
     kreator_layer->get_native_metal_device());
   kreator_layer->set_imgui_layer(imgui_layer);
+  kreator_layer->set_window(m_impl->window);
 
   push_layer(kreator_layer);
   push_overlay(imgui_layer);
@@ -182,6 +194,17 @@ void KreatorApp::on_poll_events() {
 
 void KreatorApp::on_shutdown() {
   if (m_impl) {
+    if (m_impl->window != nullptr) {
+      const auto [wx, wy] = m_impl->window->get_position();
+      const auto [ww, wh] = m_impl->window->get_size();
+      EditorState::save(EditorWindowState{
+        wx,
+        wy,
+        ww,
+        wh,
+        m_impl->window->is_maximized()
+      });
+    }
     m_impl->window = nullptr;
     m_impl->app_delegate = nil;
   }

@@ -17,6 +17,7 @@
 #include <cstdint>
 #include <memory>
 #include <string_view>
+#include <utility>
 
 namespace KanVerse::Platform {
 
@@ -111,6 +112,15 @@ public:
    * @return true if visible, false if hidden.
    */
   [[nodiscard]] bool is_cursor_visible() const noexcept override;
+
+  void set_position(int x, int y) override;
+  [[nodiscard]] std::pair<int, int> get_position() const noexcept override;
+  void set_size(std::uint32_t width, std::uint32_t height) override;
+  [[nodiscard]] std::pair<std::uint32_t, std::uint32_t> get_size() const noexcept override;
+  void move_by(float delta_x, float delta_y) override;
+  void begin_native_drag() noexcept override;
+  [[nodiscard]] bool is_maximized() const noexcept override;
+  void set_maximized(bool maximized) override;
 
 private:
   /// Forward-declared Objective-C++ implementation state.
