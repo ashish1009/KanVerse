@@ -16,6 +16,9 @@
 		E10000070000000000000001 /* Registry.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E20000070000000000000001 /* Registry.cpp */; };
 		E10000080000000000000001 /* Components.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E20000090000000000000001 /* Components.hpp */; };
 		E10000090000000000000001 /* ComponentEventBus.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E200000A0000000000000001 /* ComponentEventBus.hpp */; };
+		E100000A0000000000000001 /* RelationshipComponent.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E200000B0000000000000001 /* RelationshipComponent.hpp */; };
+		E100000B0000000000000001 /* SceneGraph.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E200000C0000000000000001 /* SceneGraph.hpp */; };
+		E100000C0000000000000001 /* SceneGraph.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E200000D0000000000000001 /* SceneGraph.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -29,6 +32,9 @@
 		E20000080000000000000001 /* libKanVerse_ECS.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_ECS.a; sourceTree = BUILT_PRODUCTS_DIR; };
 		E20000090000000000000001 /* Components.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Components.hpp; sourceTree = "<group>"; };
 		E200000A0000000000000001 /* ComponentEventBus.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ComponentEventBus.hpp; sourceTree = "<group>"; };
+		E200000B0000000000000001 /* RelationshipComponent.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = RelationshipComponent.hpp; sourceTree = "<group>"; };
+		E200000C0000000000000001 /* SceneGraph.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SceneGraph.hpp; sourceTree = "<group>"; };
+		E200000D0000000000000001 /* SceneGraph.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SceneGraph.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -77,6 +83,8 @@
 				E20000050000000000000001 /* Entity.hpp */,
 				E20000090000000000000001 /* Components.hpp */,
 				E200000A0000000000000001 /* ComponentEventBus.hpp */,
+				E200000B0000000000000001 /* RelationshipComponent.hpp */,
+				E200000C0000000000000001 /* SceneGraph.hpp */,
 				E20000060000000000000001 /* ECS.hpp */,
 			);
 			path = ECS;
@@ -86,6 +94,7 @@
 			isa = PBXGroup;
 			children = (
 				E20000070000000000000001 /* Registry.cpp */,
+				E200000D0000000000000001 /* SceneGraph.cpp */,
 			);
 			path = Source;
 			sourceTree = "<group>";
@@ -112,6 +121,8 @@
 				E10000050000000000000001 /* Entity.hpp in Headers */,
 				E10000080000000000000001 /* Components.hpp in Headers */,
 				E10000090000000000000001 /* ComponentEventBus.hpp in Headers */,
+				E100000A0000000000000001 /* RelationshipComponent.hpp in Headers */,
+				E100000B0000000000000001 /* SceneGraph.hpp in Headers */,
 				E10000060000000000000001 /* ECS.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -177,6 +188,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				E10000070000000000000001 /* Registry.cpp in Sources */,
+				E100000C0000000000000001 /* SceneGraph.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

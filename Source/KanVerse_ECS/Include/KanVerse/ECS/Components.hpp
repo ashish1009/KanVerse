@@ -62,6 +62,15 @@ struct TransformComponent {
   /// Local-space non-uniform scale factors.
   Math::Vec3 scale{1.0f, 1.0f, 1.0f};
 
+  /// Cached local-space T * R * S affine matrix.
+  mutable Math::Mat4x4 local_transform{Math::Mat4x4::identity()};
+
+  /// Cached world-space hierarchical transform matrix solved by SceneGraph.
+  Math::Mat4x4 world_transform{Math::Mat4x4::identity()};
+
+  /// Dirty flag indicating local or hierarchical transforms need recomputation.
+  mutable bool is_dirty{true};
+
   /**
    * @brief Default-constructs an identity TransformComponent.
    */
@@ -107,7 +116,7 @@ struct TransformComponent {
    */
   void set_translation(const Math::Vec3& in_translation) noexcept {
     translation = in_translation;
-    m_dirty = true;
+    is_dirty = true;
   }
 
   /**
@@ -117,7 +126,7 @@ struct TransformComponent {
    */
   void set_rotation(const Math::Quat& in_rotation) noexcept {
     rotation = in_rotation;
-    m_dirty = true;
+    is_dirty = true;
   }
 
   /**
@@ -127,7 +136,7 @@ struct TransformComponent {
    */
   void set_rotation_euler(const Math::Vec3& euler_rad) noexcept {
     rotation = Math::Quat::from_euler(euler_rad.x, euler_rad.y, euler_rad.z);
-    m_dirty = true;
+    is_dirty = true;
   }
 
   /**
@@ -137,40 +146,49 @@ struct TransformComponent {
    */
   void set_scale(const Math::Vec3& in_scale) noexcept {
     scale = in_scale;
-    m_dirty = true;
+    is_dirty = true;
   }
 
   /**
-   * @brief Computes or returns the cached column-major T * R * S transform matrix.
+   * @brief Recomputes local_transform if dirty or if T/R/S fields changed directly.
    *
-   * @return Column-major 4x4 affine model matrix.
+   * @return true if local_transform was dirty or recomputed, false otherwise.
    */
-  [[nodiscard]] Math::Mat4x4 get_transform() const noexcept {
+  bool sync_local_transform() const noexcept {
     const bool fields_changed =
       (translation != m_last_translation) ||
       (rotation != m_last_rotation) ||
       (scale != m_last_scale);
 
-    if (m_dirty || fields_changed) {
-      m_cached_transform =
+    if (is_dirty || fields_changed) {
+      local_transform =
         Math::Mat4x4::translate(translation) *
         rotation.to_mat4() *
         Math::Mat4x4::scale(scale);
       m_last_translation = translation;
       m_last_rotation = rotation;
       m_last_scale = scale;
-      m_dirty = false;
+      is_dirty = true;
+      return true;
     }
 
-    return m_cached_transform;
+    return false;
+  }
+
+  /**
+   * @brief Computes or returns the cached column-major T * R * S local matrix.
+   *
+   * @return Column-major 4x4 affine local model matrix.
+   */
+  [[nodiscard]] Math::Mat4x4 get_transform() const noexcept {
+    (void)sync_local_transform();
+    return local_transform;
   }
 
 private:
-  mutable Math::Mat4x4 m_cached_transform{Math::Mat4x4::identity()};
   mutable Math::Vec3 m_last_translation{0.0f, 0.0f, 0.0f};
   mutable Math::Quat m_last_rotation{Math::Quat::identity()};
   mutable Math::Vec3 m_last_scale{1.0f, 1.0f, 1.0f};
-  mutable bool m_dirty{true};
 };
 
 /**

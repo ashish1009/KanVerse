@@ -144,7 +144,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 5.2:** Core Engine Components & Component Event Messaging
   - *Target:* `Source/KanVerse_ECS/Include/KanVerse/ECS/Components.hpp` (`Tag`, `Transform`, `MeshRenderer`, `SpriteRenderer`, `Camera`, `Light`)
   - *Verification:* Scene entities hold transform, mesh, sprite, camera, and light components driving live rendering.
-- [ ] **Step 5.3:** Scene Hierarchy Graph (`RelationshipComponent` & Dirty-Flag Transform Solver)
+- [x] **Step 5.3:** Scene Hierarchy Graph (`RelationshipComponent` & Dirty-Flag Transform Solver)
   - *Target:* `Source/KanVerse_ECS/Include/KanVerse/ECS/SceneGraph.hpp/.cpp`
   - *Verification:* Rotating a parent entity rotates attached child entities in exact world-space hierarchy ($\text{World}_{child} = \text{World}_{parent} \times \text{Local}_{child}$) with cycle-detection guards.
 - [ ] **Step 5.4:** Work-Stealing Task Scheduler (`TaskScheduler`)

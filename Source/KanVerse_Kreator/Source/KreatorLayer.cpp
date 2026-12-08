@@ -14,6 +14,8 @@
 #include <KanVerse/ECS/ComponentEventBus.hpp>
 #include <KanVerse/ECS/Components.hpp>
 #include <KanVerse/ECS/ECS.hpp>
+#include <KanVerse/ECS/RelationshipComponent.hpp>
+#include <KanVerse/ECS/SceneGraph.hpp>
 #include <KanVerse/Kreator/KreatorLayer.hpp>
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Clipboard.hpp>
@@ -198,6 +200,15 @@ void verify_ecs_subsystem() {
   KV_CORE_ASSERT(registry.get_alive_count() == (k_test_count - deferred_count),
                  "Deferred flush failed to destroy queued entities!");
 
+  // Verify SceneGraph cycle detection guard
+  SceneGraph test_graph{registry};
+  const EntityID node_a = registry.create();
+  const EntityID node_b = registry.create();
+  test_graph.set_parent(node_b, node_a);
+  test_graph.set_parent(node_a, node_b);
+  KV_CORE_ASSERT(!test_graph.is_descendant_of(node_a, node_b),
+                 "SceneGraph cycle guard failed to block cyclic parenting!");
+
   KV_LOG_INFO(
     "ECS verification passed: 10,000 entities processed, generational reuse and deferred flush operational.");
 }
@@ -257,23 +268,41 @@ void KreatorLayer::on_attach() {
                   id);
     });
 
-  Entity cube1 = m_registry.create_entity("Hero Cube");
-  cube1.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, 0.0f, 0.0f});
-  cube1.add<MeshRendererComponent>(
+  Entity sun = m_registry.create_entity("Sun");
+  sun.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, 0.0f, 0.0f});
+  sun.add<MeshRendererComponent>(
     m_cube_vertex_buffer,
     m_cube_index_buffer,
     36U,
-    KanVerse::Math::Vec4{1.0f, 0.2f, 0.2f, 1.0f});
+    KanVerse::Math::Vec4{1.0f, 0.85f, 0.2f, 1.0f});
 
-  Entity cube2 = m_registry.create_entity("Orbiting Cube");
-  cube2.add<TransformComponent>(
+  Entity earth = m_registry.create_entity("Earth");
+  earth.add<TransformComponent>(
     KanVerse::Math::Vec3{3.0f, 0.0f, 0.0f},
     KanVerse::Math::Vec3{0.5f, 0.5f, 0.5f});
-  cube2.add<MeshRendererComponent>(
+  earth.add<MeshRendererComponent>(
     m_cube_vertex_buffer,
     m_cube_index_buffer,
     36U,
-    KanVerse::Math::Vec4{0.2f, 0.8f, 1.0f, 1.0f});
+    KanVerse::Math::Vec4{0.2f, 0.6f, 1.0f, 1.0f});
+
+  Entity moon = m_registry.create_entity("Moon");
+  moon.add<TransformComponent>(
+    KanVerse::Math::Vec3{1.2f, 0.0f, 0.0f},
+    KanVerse::Math::Vec3{0.3f, 0.3f, 0.3f});
+  moon.add<MeshRendererComponent>(
+    m_cube_vertex_buffer,
+    m_cube_index_buffer,
+    36U,
+    KanVerse::Math::Vec4{0.8f, 0.8f, 0.85f, 1.0f});
+
+  m_scene_graph.set_parent(earth, sun);
+  m_scene_graph.set_parent(moon, earth);
+  KV_LOG_INFO("Created hierarchy: 'Sun' (Root) -> 'Earth' (Child) -> 'Moon' (Grandchild)");
+
+  m_scene_graph.update_transforms();
+  KV_LOG_INFO("HierarchyTransformSolver: Recomputed {} dirty transforms.",
+              m_scene_graph.get_last_recomputed_count());
 
   KV_LOG_INFO("Pushed Layer: '{}'", get_name());
 }
@@ -334,12 +363,21 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
     [this](KanVerse::ECS::EntityID /*id*/,
            KanVerse::ECS::TransformComponent& transform,
            const KanVerse::ECS::TagComponent& tag) {
-      const KanVerse::Math::Vec3 axis = (tag.tag == "Orbiting Cube")
-        ? KanVerse::Math::Vec3{0.0f, 1.0f, 0.5f}
-        : KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f};
-      const float angle = (tag.tag == "Orbiting Cube") ? -m_cube_angle * 1.5f : m_cube_angle;
-      transform.set_rotation(KanVerse::Math::Quat::from_axis_angle(axis, angle));
+      if (tag.tag == "Sun") {
+        transform.set_rotation(
+          KanVerse::Math::Quat::from_axis_angle(KanVerse::Math::Vec3::up(), m_cube_angle));
+      } else if (tag.tag == "Earth") {
+        transform.set_rotation(
+          KanVerse::Math::Quat::from_axis_angle(
+            KanVerse::Math::Vec3{0.0f, 0.0f, 1.0f},
+            m_cube_angle * 2.0f));
+      } else {
+        transform.set_rotation(
+          KanVerse::Math::Quat::from_axis_angle(KanVerse::Math::Vec3::up(), m_cube_angle * 3.0f));
+      }
     });
+
+  m_scene_graph.update_transforms();
 
   m_log_accumulator_seconds += static_cast<double>(ts.get_seconds());
   if (m_log_accumulator_seconds >= 1.0) {
@@ -394,14 +432,21 @@ void KreatorLayer::on_render() {
         return;
       }
 
-      const float max_scale = std::max(
-        std::abs(transform.scale.x),
-        std::max(std::abs(transform.scale.y), std::abs(transform.scale.z)));
+      const KanVerse::Math::Mat4x4& world = transform.world_transform;
+      const KanVerse::Math::Vec3 world_pos{
+        world.columns[3].x,
+        world.columns[3].y,
+        world.columns[3].z
+      };
+      const float sx = KanVerse::Math::Vec3{world.m[0][0], world.m[0][1], world.m[0][2]}.length();
+      const float sy = KanVerse::Math::Vec3{world.m[1][0], world.m[1][1], world.m[1][2]}.length();
+      const float sz = KanVerse::Math::Vec3{world.m[2][0], world.m[2][1], world.m[2][2]}.length();
+      const float max_scale = std::max(sx, std::max(sy, sz));
       const float bound_radius = k_cube_bound_half_extent * max_scale;
       const KanVerse::Math::Vec3 half_extents{bound_radius, bound_radius, bound_radius};
       const KanVerse::Math::AABB world_aabb{
-        transform.translation - half_extents,
-        transform.translation + half_extents
+        world_pos - half_extents,
+        world_pos + half_extents
       };
 
       if (!frustum.is_on_frustum(world_aabb)) {
@@ -410,7 +455,7 @@ void KreatorLayer::on_render() {
       }
 
       ++visible_count;
-      const TransformUniforms uniforms{view_proj * transform.get_transform()};
+      const TransformUniforms uniforms{view_proj * world};
       m_renderer.set_vertex_buffer(*mesh.vertex_buffer, 0, 0);
       m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
       m_renderer.draw_indexed_primitives(

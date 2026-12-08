@@ -15,5 +15,7 @@
 #include <KanVerse/ECS/Entity.hpp>
 #include <KanVerse/ECS/EntityID.hpp>
 #include <KanVerse/ECS/Registry.hpp>
+#include <KanVerse/ECS/RelationshipComponent.hpp>
+#include <KanVerse/ECS/SceneGraph.hpp>
 #include <KanVerse/ECS/SparseSet.hpp>
 #include <KanVerse/ECS/View.hpp>

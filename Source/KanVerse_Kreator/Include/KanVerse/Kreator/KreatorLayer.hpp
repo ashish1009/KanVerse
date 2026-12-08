@@ -16,6 +16,8 @@
 #include <KanVerse/Core/Layer.hpp>
 #include <KanVerse/Core/TimeStep.hpp>
 #include <KanVerse/ECS/ECS.hpp>
+#include <KanVerse/ECS/RelationshipComponent.hpp>
+#include <KanVerse/ECS/SceneGraph.hpp>
 #include <KanVerse/Math/Geometry.hpp>
 #include <KanVerse/Math/Vec3.hpp>
 #include <KanVerse/Renderer/Camera/FlyCamera.hpp>
@@ -103,6 +105,9 @@ private:
 
   /// Active ECS scene registry managing entities and component pools.
   KanVerse::ECS::Registry m_registry;
+
+  /// Hierarchical parent-child scene graph and dirty-flag transform solver.
+  KanVerse::ECS::SceneGraph m_scene_graph{m_registry};
 
   /// Active DCC-style orbit camera driving the viewport projection and view.
   KanVerse::Renderer::Camera::OrbitCamera m_camera;
