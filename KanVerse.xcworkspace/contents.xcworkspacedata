@@ -21,6 +21,9 @@
       location = "group:Source/KanVerse_ECS/KanVerse_ECS.xcodeproj">
    </FileRef>
    <FileRef
+      location = "group:Source/KanVerse_UI/KanVerse_UI.xcodeproj">
+   </FileRef>
+   <FileRef
       location = "group:Source/KanVerse_Kreator/KanVerse_Kreator.xcodeproj">
    </FileRef>
 </Workspace>

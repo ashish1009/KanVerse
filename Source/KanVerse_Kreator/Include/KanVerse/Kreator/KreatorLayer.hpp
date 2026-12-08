@@ -37,6 +37,10 @@
 #include <cstdint>
 #include <memory>
 
+namespace KanVerse::UI {
+class ImGuiLayer;
+} // namespace KanVerse::UI
+
 namespace KanVerse::Kreator {
 
 /**
@@ -78,6 +82,29 @@ public:
    * @brief Encodes and submits the rotating 3D cube render pass.
    */
   void on_render() override;
+
+  /**
+   * @brief Renders Dear ImGui engine telemetry and demo window toggle.
+   */
+  void on_imgui_render() override;
+
+  /**
+   * @brief Binds the overlay ImGuiLayer used to bracket UI draw submission.
+   *
+   * @param imgui_layer Non-owning pointer to the active ImGuiLayer.
+   */
+  void set_imgui_layer(KanVerse::UI::ImGuiLayer* imgui_layer) noexcept {
+    m_imgui_layer = imgui_layer;
+  }
+
+  /**
+   * @brief Returns the opaque Metal device handle for UI backend setup.
+   *
+   * @return Opaque id<MTLDevice> pointer.
+   */
+  [[nodiscard]] void* get_native_metal_device() const noexcept {
+    return m_device.get_native_device();
+  }
 
   /**
    * @brief Handles WindowResizeEvent and input events.
@@ -161,6 +188,12 @@ private:
 
   /// Viewport shading debug mode (0: Shaded, 1: Normals, 2: Unlit, 3: Shadow Depth).
   std::uint32_t m_render_debug_mode{0};
+
+  /// Non-owning pointer to the active Dear ImGui overlay layer.
+  KanVerse::UI::ImGuiLayer* m_imgui_layer{nullptr};
+
+  /// Toggles Dear ImGui's built-in demo window.
+  bool m_show_demo_window{false};
 };
 
 } // namespace KanVerse::Kreator

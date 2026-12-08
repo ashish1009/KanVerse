@@ -161,6 +161,9 @@ struct MetalRenderer::Impl {
   /// Strong ARC-managed reference to the current frame's render encoder.
   id<MTLRenderCommandEncoder> current_encoder{nil};
 
+  /// Strong ARC-managed reference to the current frame's render pass descriptor.
+  MTLRenderPassDescriptor* current_render_pass_descriptor{nil};
+
   /// Conversion factor from Mach absolute ticks to milliseconds.
   double ms_per_tick{0.0};
 
@@ -281,12 +284,15 @@ void MetalRenderer::begin_frame(double r, double g, double b, double a) noexcept
   m_impl->current_drawable = drawable;
   m_impl->current_command_buffer = command_buffer;
   m_impl->current_encoder = encoder;
+  m_impl->current_render_pass_descriptor = pass_descriptor;
 }
 
 void MetalRenderer::end_frame() noexcept {
   if (!m_impl) {
     return;
   }
+
+  m_impl->current_render_pass_descriptor = nil;
 
   if (m_impl->current_encoder != nil) {
     [m_impl->current_encoder endEncoding];
@@ -456,6 +462,13 @@ void* MetalRenderer::get_current_encoder() const noexcept {
     return nullptr;
   }
   return (__bridge void*)m_impl->current_encoder;
+}
+
+void* MetalRenderer::get_current_render_pass_descriptor() const noexcept {
+  if (!m_impl || m_impl->current_render_pass_descriptor == nil) {
+    return nullptr;
+  }
+  return (__bridge void*)m_impl->current_render_pass_descriptor;
 }
 
 double MetalRenderer::get_last_cpu_encode_time_ms() const noexcept {

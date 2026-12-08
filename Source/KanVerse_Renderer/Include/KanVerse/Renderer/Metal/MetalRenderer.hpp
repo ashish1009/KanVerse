@@ -184,6 +184,13 @@ public:
   [[nodiscard]] void* get_current_encoder() const noexcept;
 
   /**
+   * @brief Returns the active per-frame MTLRenderPassDescriptor handle, if any.
+   *
+   * @return Opaque pointer bridged from MTLRenderPassDescriptor*, or nullptr outside a frame.
+   */
+  [[nodiscard]] void* get_current_render_pass_descriptor() const noexcept;
+
+  /**
    * @brief Returns the CPU command encoding duration for the last completed frame.
    *
    * @return Elapsed CPU time between begin_frame() and end_frame() in milliseconds.

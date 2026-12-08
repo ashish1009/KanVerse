@@ -12,6 +12,7 @@
 #include <KanVerse/Core/Events/ApplicationEvent.hpp>
 #include <KanVerse/Core/Events/KeyEvent.hpp>
 #include <KanVerse/Core/Logger.hpp>
+#include <KanVerse/Core/Version.hpp>
 #include <KanVerse/ECS/ComponentEventBus.hpp>
 #include <KanVerse/ECS/Components.hpp>
 #include <KanVerse/ECS/ECS.hpp>
@@ -27,6 +28,9 @@
 #include <KanVerse/Renderer/Mesh/MeshPrimitives.hpp>
 #include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
 #include <KanVerse/Renderer/VertexLayout.hpp>
+#include <KanVerse/UI/ImGuiLayer.hpp>
+
+#include <imgui.h>
 
 #include <algorithm>
 #include <chrono>
@@ -670,7 +674,46 @@ void KreatorLayer::on_render() {
     KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 0.85f});
   KanVerse::Renderer::Renderer2D::end_scene(m_renderer.get_current_encoder());
 
+  if (m_imgui_layer != nullptr) {
+    const float dt = static_cast<float>(clock.get_delta_time_seconds());
+    m_imgui_layer->begin(dt, m_renderer.get_current_render_pass_descriptor());
+    for (KanVerse::Core::Layer* layer :
+         KanVerse::Core::Application::get().get_layer_stack()) {
+      layer->on_imgui_render();
+    }
+    m_imgui_layer->end(
+      m_renderer.get_current_encoder(),
+      m_renderer.get_current_command_buffer());
+  }
+
   m_renderer.end_frame();
+}
+
+void KreatorLayer::on_imgui_render() {
+  const auto& clock = KanVerse::Core::Application::get().get_engine_context().get_clock();
+  const double fps = clock.get_smoothed_fps();
+  const double frame_ms = clock.get_delta_time_seconds() * 1000.0;
+
+  ImGui::Begin("KanVerse Engine Stats");
+  ImGui::Text("%s v%s",
+              KanVerse::Core::get_engine_name().data(),
+              KanVerse::Core::get_version_string().data());
+  ImGui::Separator();
+  ImGui::Text("FPS: %.1f (%.2f ms)", fps, frame_ms);
+  ImGui::Text("CPU Encode: %.3f ms | GPU Exec: %.3f ms",
+              m_renderer.get_last_cpu_encode_time_ms(),
+              m_renderer.get_last_gpu_execution_time_ms());
+  ImGui::Text("Entities: %zu | Visible: %u | Culled: %u",
+              m_registry.get_alive_count(),
+              m_visible_count,
+              m_culled_count);
+  ImGui::Separator();
+  ImGui::Checkbox("Show ImGui Demo Window", &m_show_demo_window);
+  ImGui::End();
+
+  if (m_show_demo_window) {
+    ImGui::ShowDemoWindow(&m_show_demo_window);
+  }
 }
 
 void KreatorLayer::on_event(KanVerse::Core::Events::Event& event) {

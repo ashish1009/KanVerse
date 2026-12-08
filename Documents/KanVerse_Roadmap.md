@@ -11,7 +11,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Phase 2:** 3D Math Engine, Metal Shaders, Buffers & First 3D Perspective Mesh
 - [x] **Phase 3:** Application Framework, Event Bus, LayerStack & Platform Layer
 - [x] **Phase 4:** First-Person & Orbit Camera Subsystems with Smooth Input Integration
-- [ ] **Phase 5:** ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
+- [x] **Phase 5:** ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
 - [ ] **Phase 6:** ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host
 - [ ] **Phase 7:** Ray Picking, Interactive 3D Transform Gizmos & Scene Hierarchy Outliner
 - [ ] **Phase 8:** Inspector Panel, Undo/Redo Transaction History & Telemetry Profiler
@@ -164,7 +164,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ## Phase 6: ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host
 
-- [ ] **Step 6.1:** `KanVerse_UI` Module & Dear ImGui Metal + Cocoa Integration
+- [x] **Step 6.1:** `KanVerse_UI` Module & Dear ImGui Metal + Cocoa Integration
   - *Target:* `Source/KanVerse_UI/KanVerse_UI.xcodeproj`, `ImGuiLayer.hpp/.mm`
   - *Verification:* ImGui overlay renders cleanly on Metal at 60 FPS with full keyboard, character, mouse, and Retina HiDPI input forwarding.
 - [ ] **Step 6.2:** Borderless Cocoa Title Bar (`EditorTitleBar`) & Window State Persistence

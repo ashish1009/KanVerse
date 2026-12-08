@@ -1,0 +1,354 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		F10000010000000000000001 /* ImGuiLayer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F20000010000000000000001 /* ImGuiLayer.hpp */; };
+		F10000020000000000000001 /* ImGuiLayer.mm in Sources */ = {isa = PBXBuildFile; fileRef = F20000020000000000000001 /* ImGuiLayer.mm */; };
+		F10000030000000000000001 /* imgui.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000030000000000000001 /* imgui.cpp */; };
+		F10000040000000000000001 /* imgui_draw.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000040000000000000001 /* imgui_draw.cpp */; };
+		F10000050000000000000001 /* imgui_tables.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000050000000000000001 /* imgui_tables.cpp */; };
+		F10000060000000000000001 /* imgui_widgets.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000060000000000000001 /* imgui_widgets.cpp */; };
+		F10000070000000000000001 /* imgui_demo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000070000000000000001 /* imgui_demo.cpp */; };
+		F10000080000000000000001 /* imgui_impl_metal.mm in Sources */ = {isa = PBXBuildFile; fileRef = F20000080000000000000001 /* imgui_impl_metal.mm */; };
+		F10000090000000000000001 /* Cocoa.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F20000090000000000000001 /* Cocoa.framework */; };
+		F100000A0000000000000001 /* Metal.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000A0000000000000001 /* Metal.framework */; };
+		F100000B0000000000000001 /* QuartzCore.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = F200000B0000000000000001 /* QuartzCore.framework */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		F20000010000000000000001 /* ImGuiLayer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ImGuiLayer.hpp; sourceTree = "<group>"; };
+		F20000020000000000000001 /* ImGuiLayer.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = ImGuiLayer.mm; sourceTree = "<group>"; };
+		F20000030000000000000001 /* imgui.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = imgui.cpp; sourceTree = "<group>"; };
+		F20000040000000000000001 /* imgui_draw.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = imgui_draw.cpp; sourceTree = "<group>"; };
+		F20000050000000000000001 /* imgui_tables.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = imgui_tables.cpp; sourceTree = "<group>"; };
+		F20000060000000000000001 /* imgui_widgets.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = imgui_widgets.cpp; sourceTree = "<group>"; };
+		F20000070000000000000001 /* imgui_demo.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = imgui_demo.cpp; sourceTree = "<group>"; };
+		F20000080000000000000001 /* imgui_impl_metal.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = imgui_impl_metal.mm; sourceTree = "<group>"; };
+		F20000090000000000000001 /* Cocoa.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Cocoa.framework; path = System/Library/Frameworks/Cocoa.framework; sourceTree = SDKROOT; };
+		F200000A0000000000000001 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
+		F200000B0000000000000001 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
+		F200000C0000000000000001 /* libKanVerse_UI.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_UI.a; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		F30000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10000090000000000000001 /* Cocoa.framework in Frameworks */,
+				F100000A0000000000000001 /* Metal.framework in Frameworks */,
+				F100000B0000000000000001 /* QuartzCore.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		F40000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				F40000020000000000000001 /* Include */,
+				F40000050000000000000001 /* Source */,
+				F40000060000000000000001 /* Vendor */,
+				F40000080000000000000001 /* Frameworks */,
+				F40000090000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		F40000020000000000000001 /* Include */ = {
+			isa = PBXGroup;
+			children = (
+				F40000030000000000000001 /* KanVerse */,
+			);
+			path = Include;
+			sourceTree = "<group>";
+		};
+		F40000030000000000000001 /* KanVerse */ = {
+			isa = PBXGroup;
+			children = (
+				F40000040000000000000001 /* UI */,
+			);
+			path = KanVerse;
+			sourceTree = "<group>";
+		};
+		F40000040000000000000001 /* UI */ = {
+			isa = PBXGroup;
+			children = (
+				F20000010000000000000001 /* ImGuiLayer.hpp */,
+			);
+			path = UI;
+			sourceTree = "<group>";
+		};
+		F40000050000000000000001 /* Source */ = {
+			isa = PBXGroup;
+			children = (
+				F20000020000000000000001 /* ImGuiLayer.mm */,
+			);
+			path = Source;
+			sourceTree = "<group>";
+		};
+		F40000060000000000000001 /* Vendor */ = {
+			isa = PBXGroup;
+			children = (
+				F40000070000000000000001 /* imgui */,
+			);
+			path = Vendor;
+			sourceTree = "<group>";
+		};
+		F40000070000000000000001 /* imgui */ = {
+			isa = PBXGroup;
+			children = (
+				F20000030000000000000001 /* imgui.cpp */,
+				F20000040000000000000001 /* imgui_draw.cpp */,
+				F20000050000000000000001 /* imgui_tables.cpp */,
+				F20000060000000000000001 /* imgui_widgets.cpp */,
+				F20000070000000000000001 /* imgui_demo.cpp */,
+				F20000080000000000000001 /* imgui_impl_metal.mm */,
+			);
+			path = imgui;
+			sourceTree = "<group>";
+		};
+		F40000080000000000000001 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				F20000090000000000000001 /* Cocoa.framework */,
+				F200000A0000000000000001 /* Metal.framework */,
+				F200000B0000000000000001 /* QuartzCore.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		F40000090000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				F200000C0000000000000001 /* libKanVerse_UI.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		F50000010000000000000001 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10000010000000000000001 /* ImGuiLayer.hpp in Headers */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		F60000010000000000000001 /* KanVerse_UI */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = F80000020000000000000001 /* Build configuration list for PBXNativeTarget "KanVerse_UI" */;
+			buildPhases = (
+				F50000010000000000000001 /* Headers */,
+				F70000010000000000000001 /* Sources */,
+				F30000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KanVerse_UI;
+			productName = KanVerse_UI;
+			productReference = F200000C0000000000000001 /* libKanVerse_UI.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		F90000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			indentWidth = 2;
+			tabWidth = 2;
+			usesTabs = 0;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					F60000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = F80000010000000000000001 /* Build configuration list for PBXProject "KanVerse_UI" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = F40000010000000000000001;
+			productRefGroup = F40000090000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				F60000010000000000000001 /* KanVerse_UI */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		F70000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				F10000020000000000000001 /* ImGuiLayer.mm in Sources */,
+				F10000030000000000000001 /* imgui.cpp in Sources */,
+				F10000040000000000000001 /* imgui_draw.cpp in Sources */,
+				F10000050000000000000001 /* imgui_tables.cpp in Sources */,
+				F10000060000000000000001 /* imgui_widgets.cpp in Sources */,
+				F10000070000000000000001 /* imgui_demo.cpp in Sources */,
+				F10000080000000000000001 /* imgui_impl_metal.mm in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		FA0000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		FA0000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		FA0000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEAD_CODE_STRIPPING = YES;
+				EXECUTABLE_PREFIX = lib;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
+					"$(SRCROOT)/Vendor/imgui",
+					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Platform/Include",
+					"$(SRCROOT)/../KanVerse_Renderer/Include",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Debug;
+		};
+		FA0000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = YES;
+				DEAD_CODE_STRIPPING = YES;
+				EXECUTABLE_PREFIX = lib;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
+					"$(SRCROOT)/Vendor/imgui",
+					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Platform/Include",
+					"$(SRCROOT)/../KanVerse_Renderer/Include",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		F80000010000000000000001 /* Build configuration list for PBXProject "KanVerse_UI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA0000010000000000000001 /* Debug */,
+				FA0000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		F80000020000000000000001 /* Build configuration list for PBXNativeTarget "KanVerse_UI" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				FA0000030000000000000001 /* Debug */,
+				FA0000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = F90000010000000000000001 /* Project object */;
+}

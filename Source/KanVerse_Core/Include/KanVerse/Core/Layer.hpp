@@ -73,6 +73,11 @@ public:
   virtual void on_render() {}
 
   /**
+   * @brief Renders Dear ImGui widgets and panels for this layer.
+   */
+  virtual void on_imgui_render() {}
+
+  /**
    * @brief Processes an incoming transient Event (may set `event.handled = true`).
    *
    * @param event Stack-allocated Event propagated in reverse LayerStack order.

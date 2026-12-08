@@ -18,6 +18,7 @@
 #include <KanVerse/Kreator/KreatorLayer.hpp>
 #include <KanVerse/Platform/Mac/MacWindow.hpp>
 #include <KanVerse/Platform/Window.hpp>
+#include <KanVerse/UI/ImGuiLayer.hpp>
 
 #include <cstdint>
 #include <memory>
@@ -155,7 +156,14 @@ KreatorApp::KreatorApp(const KanVerse::Core::ApplicationSpecification& spec)
     on_event(event);
   });
 
-  push_layer(new KreatorLayer(m_impl->window->get_native_handle()));
+  auto* kreator_layer = new KreatorLayer(m_impl->window->get_native_handle());
+  auto* imgui_layer = new KanVerse::UI::ImGuiLayer(
+    m_impl->window->get_native_handle(),
+    kreator_layer->get_native_metal_device());
+  kreator_layer->set_imgui_layer(imgui_layer);
+
+  push_layer(kreator_layer);
+  push_overlay(imgui_layer);
 }
 
 KreatorApp::~KreatorApp() = default;
