@@ -17,6 +17,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <memory>
+#include <string>
 
 namespace KanVerse::Renderer {
 
@@ -87,6 +88,17 @@ public:
     std::uint32_t width = 256,
     std::uint32_t height = 256,
     std::uint32_t check_size = 32);
+
+  /**
+   * @brief Loads an image file (PNG/JPEG) from disk into an RGBA8Unorm Texture2D.
+   *
+   * @param device Initialized MetalDevice.
+   * @param file_path Path to the image file on disk.
+   * @return Shared pointer to the loaded Texture2D, or nullptr on failure.
+   */
+  [[nodiscard]] static std::shared_ptr<Texture2D> load_from_file(
+    Metal::MetalDevice& device,
+    const std::string& file_path);
 
   /**
    * @brief Uploads RGBA8 pixel data into the texture's mip 0 region.

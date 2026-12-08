@@ -170,7 +170,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 6.2:** Borderless Cocoa Title Bar (`EditorTitleBar`) & Window State Persistence
   - *Target:* `MacWindow.mm` (`NSWindowStyleMaskFullSizeContentView`), `Source/KanVerse_Kreator/Source/UI/EditorTitleBar.hpp/.cpp`
   - *Verification:* Custom $38\text{ px}$ obsidian header with close/min/max controls, drag-to-move, border resize, quick-action icons, and dirty `*` indicator works across Retina/1x displays; `editor_state.ini` restores window bounds.
-- [ ] **Step 6.3:** Studio Welcome Screen, Recent Projects (`projects.ini`) & Project Templates
+- [x] **Step 6.3:** Studio Welcome Screen, Recent Projects (`projects.ini`) & Project Templates
   - *Target:* `Source/KanVerse_Kreator/Source/UI/WelcomeScreen.hpp/.cpp`
   - *Verification:* Launching without `--project` opens Welcome Screen with recent project search, "Create New Project" folder wizard (`Assets/`, `Scenes/`, `Scripts/`, `Cache/`), and templates (*Empty 3D*, *Physics Playground*).
 - [ ] **Step 6.4:** Master `DockBuilder` Workspace, Menu Bar & Obsidian DCC Theme

@@ -18,6 +18,9 @@
 #import <Cocoa/Cocoa.h>
 #import <Metal/Metal.h>
 
+#include <filesystem>
+#include <string>
+
 namespace KanVerse::UI {
 
 namespace {
@@ -131,6 +134,33 @@ void ImGuiLayer::on_attach() {
   ImGuiStyle& style = ImGui::GetStyle();
   style.WindowRounding = 6.0f;
   style.FrameRounding = 4.0f;
+
+  // Load studio typography from Assets/Fonts/ if available.
+  namespace fs = std::filesystem;
+  const fs::path candidate_dirs[] = {
+    fs::path("Assets/Fonts"),
+    fs::path("Source/KanVerse_Kreator/Assets/Fonts")
+  };
+  for (const fs::path& dir : candidate_dirs) {
+    const fs::path regular_font = dir / "Opensans/Regular.ttf";
+    if (fs::exists(regular_font)) {
+      io.Fonts->AddFontFromFileTTF(regular_font.c_str(), 15.0f);
+      const fs::path bold_font = dir / "Opensans/Bold.ttf";
+      if (fs::exists(bold_font)) {
+        io.Fonts->AddFontFromFileTTF(bold_font.c_str(), 15.0f);
+      }
+      const fs::path mono_font = dir / "HfMonorita/Regular.ttf";
+      if (fs::exists(mono_font)) {
+        io.Fonts->AddFontFromFileTTF(mono_font.c_str(), 14.0f);
+      }
+      const fs::path header_font = dir / "Headers/Header.ttf";
+      if (fs::exists(header_font)) {
+        io.Fonts->AddFontFromFileTTF(header_font.c_str(), 22.0f);
+      }
+      KV_LOG_INFO("Loaded fonts from {}", dir.string());
+      break;
+    }
+  }
 
   @autoreleasepool {
     ImGui_ImplMetal_Init(m_impl->device);

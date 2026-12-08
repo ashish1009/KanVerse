@@ -9,6 +9,7 @@
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Renderer/Metal/MetalTexture.hpp>
 
+#import <AppKit/AppKit.h>
 #import <Metal/Metal.h>
 
 #include <vector>
@@ -127,6 +128,56 @@ std::shared_ptr<Texture2D> Texture2D::create_checkerboard(Metal::MetalDevice& de
               width,
               height);
   return tex;
+}
+
+std::shared_ptr<Texture2D> Texture2D::load_from_file(Metal::MetalDevice& device,
+                                                     const std::string& file_path) {
+  @autoreleasepool {
+    NSString* ns_path = [NSString stringWithUTF8String:file_path.c_str()];
+    NSImage* image = (ns_path != nil) ? [[NSImage alloc] initWithContentsOfFile:ns_path] : nil;
+    if (image == nil) {
+      KV_LOG_WARN("Texture2D::load_from_file failed to open '{}'.", file_path);
+      return nullptr;
+    }
+
+    NSRect rect = NSMakeRect(0.0, 0.0, image.size.width, image.size.height);
+    CGImageRef cg_image = [image CGImageForProposedRect:&rect context:nil hints:nil];
+    if (cg_image == nil) {
+      KV_LOG_WARN("Texture2D::load_from_file failed to decode '{}'.", file_path);
+      return nullptr;
+    }
+
+    const std::uint32_t width = static_cast<std::uint32_t>(CGImageGetWidth(cg_image));
+    const std::uint32_t height = static_cast<std::uint32_t>(CGImageGetHeight(cg_image));
+    if (width == 0U || height == 0U) {
+      return nullptr;
+    }
+
+    std::vector<std::uint8_t> pixels(
+      static_cast<std::size_t>(width) * static_cast<std::size_t>(height) * 4UZ,
+      0U);
+    CGColorSpaceRef color_space = CGColorSpaceCreateDeviceRGB();
+    CGContextRef context = CGBitmapContextCreate(
+      pixels.data(),
+      width,
+      height,
+      8,
+      static_cast<std::size_t>(width) * 4UZ,
+      color_space,
+      kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big);
+    CGColorSpaceRelease(color_space);
+
+    if (context == nil) {
+      return nullptr;
+    }
+
+    CGContextDrawImage(context, CGRectMake(0.0, 0.0, width, height), cg_image);
+    CGContextRelease(context);
+
+    auto tex = create(device, width, height, pixels.data());
+    KV_LOG_INFO("Loaded brand logo: {} (Texture2D {}x{})", file_path, width, height);
+    return tex;
+  }
 }
 
 void Texture2D::set_data(const void* data, std::size_t size) noexcept {

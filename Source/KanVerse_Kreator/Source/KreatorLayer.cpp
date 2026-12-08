@@ -30,7 +30,9 @@
 #include <KanVerse/Renderer/VertexLayout.hpp>
 #include <KanVerse/UI/ImGuiLayer.hpp>
 
+#include "Project/ProjectManager.hpp"
 #include "UI/EditorTitleBar.hpp"
+#include "UI/WelcomeScreen.hpp"
 
 #include <imgui.h>
 
@@ -316,6 +318,43 @@ void KreatorLayer::on_attach() {
 
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
   m_title_bar->init(m_window);
+
+  m_welcome_screen = std::make_unique<UI::WelcomeScreen>();
+  m_welcome_screen->init(
+    m_device,
+    [this](const ProjectMetadata& project) {
+      m_active_project_name = project.name;
+      m_show_welcome_screen = false;
+      const std::filesystem::path project_root =
+        std::filesystem::path(project.path).parent_path();
+      if (!project_root.empty()) {
+        std::error_code ec;
+        std::filesystem::current_path(project_root, ec);
+      }
+      KV_LOG_INFO("Loaded project '{}' from '{}'", project.name, project.path);
+    });
+
+  const auto& args = KanVerse::Core::Application::get().get_specification().command_line_args;
+  for (int i = 1; i < args.count; ++i) {
+    const char* raw_arg = args.get_arg(i);
+    if (raw_arg == nullptr) {
+      continue;
+    }
+    const std::string_view arg{raw_arg};
+    std::string_view proj_path;
+    if (arg.starts_with("--project=")) {
+      proj_path = arg.substr(10);
+    } else if (arg == "--project" && (i + 1) < args.count) {
+      proj_path = args.get_arg(++i);
+    }
+    if (!proj_path.empty()) {
+      if (auto opened = ProjectManager::open_project(std::filesystem::path{proj_path})) {
+        m_active_project_name = opened->name;
+        m_show_welcome_screen = false;
+      }
+      break;
+    }
+  }
 
   m_registry.on_component_added<MeshRendererComponent>(
     [this](EntityID id, MeshRendererComponent& /*mesh*/) {
@@ -702,7 +741,12 @@ void KreatorLayer::on_imgui_render() {
   const double frame_ms = clock.get_delta_time_seconds() * 1000.0;
 
   if (m_title_bar != nullptr) {
-    m_title_bar->render("KanVerse Kreator", "Untitled.kan", false, fps);
+    m_title_bar->render(m_active_project_name, "Untitled.kan", false, fps);
+  }
+
+  if (m_show_welcome_screen && m_welcome_screen != nullptr) {
+    m_welcome_screen->render();
+    return;
   }
 
   ImGui::Begin("KanVerse Engine Stats");

@@ -49,6 +49,7 @@ namespace KanVerse::Kreator {
 
 namespace UI {
 class EditorTitleBar;
+class WelcomeScreen;
 } // namespace UI
 
 /**
@@ -214,6 +215,15 @@ private:
 
   /// Custom 38px borderless obsidian title bar.
   std::unique_ptr<UI::EditorTitleBar> m_title_bar;
+
+  /// Studio Welcome Screen modal shown when no project is loaded.
+  std::unique_ptr<UI::WelcomeScreen> m_welcome_screen;
+
+  /// Active project display name shown in EditorTitleBar.
+  std::string m_active_project_name{"KanVerse Kreator"};
+
+  /// Controls whether the Studio Welcome Screen modal is displayed.
+  bool m_show_welcome_screen{true};
 
   /// Toggles Dear ImGui's built-in demo window.
   bool m_show_demo_window{false};

@@ -12,6 +12,8 @@
 		B10000030000000000000001 /* KreatorApp.mm in Sources */ = {isa = PBXBuildFile; fileRef = B20000040000000000000001 /* KreatorApp.mm */; };
 		B10000040000000000000001 /* EditorTitleBar.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000070000000000000001 /* EditorTitleBar.cpp */; };
 		B10000050000000000000001 /* EditorState.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000090000000000000001 /* EditorState.cpp */; };
+		B10000060000000000000001 /* ProjectManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000B0000000000000001 /* ProjectManager.cpp */; };
+		B10000070000000000000001 /* WelcomeScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000D0000000000000001 /* WelcomeScreen.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -37,6 +39,10 @@
 		B20000080000000000000001 /* EditorTitleBar.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = EditorTitleBar.hpp; sourceTree = "<group>"; };
 		B20000090000000000000001 /* EditorState.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = EditorState.cpp; sourceTree = "<group>"; };
 		B200000A0000000000000001 /* EditorState.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = EditorState.hpp; sourceTree = "<group>"; };
+		B200000B0000000000000001 /* ProjectManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ProjectManager.cpp; sourceTree = "<group>"; };
+		B200000C0000000000000001 /* ProjectManager.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ProjectManager.hpp; sourceTree = "<group>"; };
+		B200000D0000000000000001 /* WelcomeScreen.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WelcomeScreen.cpp; sourceTree = "<group>"; };
+		B200000E0000000000000001 /* WelcomeScreen.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = WelcomeScreen.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -90,9 +96,19 @@
 				B20000010000000000000001 /* Main.mm */,
 				B20000030000000000000001 /* KreatorLayer.cpp */,
 				B20000040000000000000001 /* KreatorApp.mm */,
+				B40000080000000000000001 /* Project */,
 				B40000070000000000000001 /* UI */,
 			);
 			path = Source;
+			sourceTree = "<group>";
+		};
+		B40000080000000000000001 /* Project */ = {
+			isa = PBXGroup;
+			children = (
+				B200000C0000000000000001 /* ProjectManager.hpp */,
+				B200000B0000000000000001 /* ProjectManager.cpp */,
+			);
+			path = Project;
 			sourceTree = "<group>";
 		};
 		B40000070000000000000001 /* UI */ = {
@@ -102,6 +118,8 @@
 				B20000070000000000000001 /* EditorTitleBar.cpp */,
 				B200000A0000000000000001 /* EditorState.hpp */,
 				B20000090000000000000001 /* EditorState.cpp */,
+				B200000E0000000000000001 /* WelcomeScreen.hpp */,
+				B200000D0000000000000001 /* WelcomeScreen.cpp */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -179,6 +197,8 @@
 				B10000030000000000000001 /* KreatorApp.mm in Sources */,
 				B10000040000000000000001 /* EditorTitleBar.cpp in Sources */,
 				B10000050000000000000001 /* EditorState.cpp in Sources */,
+				B10000060000000000000001 /* ProjectManager.cpp in Sources */,
+				B10000070000000000000001 /* WelcomeScreen.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

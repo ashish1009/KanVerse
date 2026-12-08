@@ -39,6 +39,14 @@ public:
    * @return Chosen absolute file path, or empty string if cancelled.
    */
   [[nodiscard]] static std::string save_file_dialog(std::string_view filter = "");
+
+  /**
+   * @brief Opens a native modal directory picker dialog.
+   *
+   * @param title Optional prompt title displayed on the dialog.
+   * @return Selected absolute folder path, or empty string if cancelled.
+   */
+  [[nodiscard]] static std::string open_folder_dialog(std::string_view title = "Select Folder");
 };
 
 } // namespace KanVerse::Platform

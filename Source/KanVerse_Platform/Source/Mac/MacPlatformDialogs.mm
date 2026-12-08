@@ -83,4 +83,31 @@ std::string PlatformDialogs::save_file_dialog(std::string_view filter) {
   }
 }
 
+std::string PlatformDialogs::open_folder_dialog(std::string_view title) {
+  @autoreleasepool {
+    NSOpenPanel* panel = [NSOpenPanel openPanel];
+    [panel setCanChooseFiles:NO];
+    [panel setCanChooseDirectories:YES];
+    [panel setCanCreateDirectories:YES];
+    [panel setAllowsMultipleSelection:NO];
+
+    if (!title.empty()) {
+      NSString* ns_title = [[NSString alloc] initWithBytes:title.data()
+                                                    length:title.size()
+                                                  encoding:NSUTF8StringEncoding];
+      if (ns_title != nil) {
+        [panel setMessage:ns_title];
+      }
+    }
+
+    if ([panel runModal] == NSModalResponseOK) {
+      NSURL* url = [panel URL];
+      if (url != nil && [url path] != nil) {
+        return std::string{[[url path] UTF8String]};
+      }
+    }
+    return {};
+  }
+}
+
 } // namespace KanVerse::Platform
