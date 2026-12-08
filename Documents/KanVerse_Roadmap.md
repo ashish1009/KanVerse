@@ -179,6 +179,9 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [ ] **Step 6.5:** Off-Screen `MetalFramebuffer`, `EditorViewportPanel` & Procedural Infinite Grid
   - *Target:* `MetalFramebuffer.hpp/.mm`, `Source/KanVerse_Kreator/Source/Panels/ViewportPanel.hpp/.cpp`, `Shaders/InfiniteGrid.metal`
   - *Verification:* 3D scene renders into an off-screen color+depth `MTLTexture` inside the dockable `Viewport` panel (aspect-ratio lock Free/16:9/16:10/21:9/4:3, hover/focus input gating, orientation cube, overlay toolbar, and anti-aliased infinite grid with XYZ axes).
+- [ ] **Step 6.6:** `KanVerse_Graph` Visual Node Canvas & Link System
+  - *Target:* `Source/KanVerse_UI/Include/KanVerse/UI/Graph/NodeCanvas.hpp`, `Node.hpp`, `Pin.hpp`, `Link.hpp`, `Source/KanVerse_Kreator/Source/Panels/NodeEditorPanel.hpp/.cpp`
+  - *Verification:* `KanVerse_Kreator` docks an interactive `Node Editor` canvas with an infinite grid, smooth zooming (0.1x to 2.0x), pan controls, multi-node marquee selection, typed pins (`Float`, `Vec2`, `Vec3`, `Vec4`, `Texture`, `Flow`), and Hermite/Cubic bezier links with wire cutting.
 
 ---
 
@@ -247,6 +250,9 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [ ] **Step 10.4:** Live `.metal` Shader Hot-Reloading & File Watcher
   - *Target:* `Source/KanVerse_Asset/Include/KanVerse/Asset/ShaderWatcher.hpp/.cpp`, `MetalPipeline.mm`
   - *Verification:* Editing and saving a `.metal` file on disk recompiles the PSO live without restarting `KanVerse_Kreator` (retaining the previous valid PSO on syntax error).
+- [ ] **Step 10.5:** Visual Material Graph & Metal Shading Language Transpiler
+  - *Target:* `Source/KanVerse_Asset/Source/Graph/MaterialCompiler.cpp`, `Source/KanVerse_Renderer/Shaders/Generated/`
+  - *Verification:* Author PBR surface shaders using `Constant`, `UV`, `TextureSample`, `Math`, `Fresnel`, and `PBRMasterNode`; graph AST performs topological sort and transpiles live `.metal` shader source injected into `ShaderWatcher` for instant viewport PSO updates.
 
 ---
 
@@ -292,6 +298,9 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [ ] **Step 13.4:** Campaign Level 2 (`Level02_Outpost`) & Level 3 (`Level03_Vault` + Warden Boss)
   - *Target:* `Scenes/Level02_Outpost.kan`, `Scenes/Level03_Vault.kan`, `WardenBossAI.cpp`
   - *Verification:* Completes the full 3-level `KanVerse_Battle` campaign (rain/mist watchtowers, moving cranes, power-grid puzzle, collapsing reactor shaft tiles, thermal embers, Warden mini-boss, and finale extraction) in both FPS and TPS modes at 60 FPS.
+- [ ] **Step 13.5:** Visual Behavior Tree Graph Editor & Live Debugger
+  - *Target:* `Source/KanVerse_Kreator/Source/Panels/BehaviorTreePanel.hpp/.cpp`, `Source/KanVerse_Battle/AI/BehaviorTreeSerializer.cpp`
+  - *Verification:* Visually author squad AI logic via execution pins connecting Composite, Decorator, and Action nodes; live execution debugger highlights active (green), succeeded (blue), and failed (red) states in real-time and serializes to `.kanbehavior`.
 
 ---
 
