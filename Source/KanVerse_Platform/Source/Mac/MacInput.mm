@@ -24,6 +24,18 @@ namespace {
 /// Sentinel macOS virtual keycode for unmapped keys.
 constexpr CGKeyCode INVALID_MAC_KEY_CODE{0xFFFF};
 
+/// Tracks whether the hardware cursor is currently locked for free-look.
+bool s_cursor_locked{false};
+
+/// Tracks whether a previous unlocked cursor position has been recorded.
+bool s_has_last_mouse_pos{false};
+
+/// Last recorded unlocked cursor X coordinate.
+float s_last_mouse_x{0.0f};
+
+/// Last recorded unlocked cursor Y coordinate.
+float s_last_mouse_y{0.0f};
+
 /**
  * @brief Translates KanVerse::Platform::KeyCode to macOS CGKeyCode.
  *
@@ -155,6 +167,54 @@ float Input::get_mouse_x() noexcept {
 
 float Input::get_mouse_y() noexcept {
   return get_mouse_position().second;
+}
+
+std::pair<float, float> Input::get_mouse_delta() noexcept {
+  if (s_cursor_locked) {
+    int32_t dx{0};
+    int32_t dy{0};
+    CGGetLastMouseDelta(&dx, &dy);
+    return {static_cast<float>(dx), static_cast<float>(dy)};
+  }
+
+  const auto [x, y] = get_mouse_position();
+  if (!s_has_last_mouse_pos) {
+    s_last_mouse_x = x;
+    s_last_mouse_y = y;
+    s_has_last_mouse_pos = true;
+    return {0.0f, 0.0f};
+  }
+
+  const float dx = x - s_last_mouse_x;
+  const float dy = y - s_last_mouse_y;
+  s_last_mouse_x = x;
+  s_last_mouse_y = y;
+  return {dx, dy};
+}
+
+void Input::set_cursor_locked(bool locked) {
+  if (s_cursor_locked == locked) {
+    return;
+  }
+
+  s_cursor_locked = locked;
+  CGAssociateMouseAndMouseCursorPosition(locked ? false : true);
+
+  @autoreleasepool {
+    if (locked) {
+      [NSCursor hide];
+      int32_t discard_x{0};
+      int32_t discard_y{0};
+      CGGetLastMouseDelta(&discard_x, &discard_y);
+    } else {
+      [NSCursor unhide];
+      s_has_last_mouse_pos = false;
+    }
+  }
+}
+
+bool Input::is_cursor_locked() noexcept {
+  return s_cursor_locked;
 }
 
 } // namespace KanVerse::Platform

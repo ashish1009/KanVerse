@@ -32,6 +32,8 @@
 		C10000170000000000000001 /* OrthographicCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C20000180000000000000001 /* OrthographicCamera.cpp */; };
 		C10000180000000000000001 /* OrbitCamera.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000190000000000000001 /* OrbitCamera.hpp */; };
 		C10000190000000000000001 /* OrbitCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C200001A0000000000000001 /* OrbitCamera.cpp */; };
+		C100001A0000000000000001 /* FlyCamera.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200001B0000000000000001 /* FlyCamera.hpp */; };
+		C100001B0000000000000001 /* FlyCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C200001C0000000000000001 /* FlyCamera.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -61,6 +63,8 @@
 		C20000180000000000000001 /* OrthographicCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OrthographicCamera.cpp; sourceTree = "<group>"; };
 		C20000190000000000000001 /* OrbitCamera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = OrbitCamera.hpp; sourceTree = "<group>"; };
 		C200001A0000000000000001 /* OrbitCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OrbitCamera.cpp; sourceTree = "<group>"; };
+		C200001B0000000000000001 /* FlyCamera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = FlyCamera.hpp; sourceTree = "<group>"; };
+		C200001C0000000000000001 /* FlyCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = FlyCamera.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -122,6 +126,7 @@
 				C20000150000000000000001 /* PerspectiveCamera.hpp */,
 				C20000160000000000000001 /* OrthographicCamera.hpp */,
 				C20000190000000000000001 /* OrbitCamera.hpp */,
+				C200001B0000000000000001 /* FlyCamera.hpp */,
 			);
 			path = Camera;
 			sourceTree = "<group>";
@@ -154,6 +159,7 @@
 				C20000170000000000000001 /* PerspectiveCamera.cpp */,
 				C20000180000000000000001 /* OrthographicCamera.cpp */,
 				C200001A0000000000000001 /* OrbitCamera.cpp */,
+				C200001C0000000000000001 /* FlyCamera.cpp */,
 			);
 			path = Camera;
 			sourceTree = "<group>";
@@ -210,6 +216,7 @@
 				C10000140000000000000001 /* PerspectiveCamera.hpp in Headers */,
 				C10000150000000000000001 /* OrthographicCamera.hpp in Headers */,
 				C10000180000000000000001 /* OrbitCamera.hpp in Headers */,
+				C100001A0000000000000001 /* FlyCamera.hpp in Headers */,
 				C10000010000000000000001 /* MetalDevice.hpp in Headers */,
 				C10000020000000000000001 /* MetalSwapchain.hpp in Headers */,
 				C10000030000000000000001 /* MetalRenderer.hpp in Headers */,
@@ -286,6 +293,7 @@
 				C10000160000000000000001 /* PerspectiveCamera.cpp in Sources */,
 				C10000170000000000000001 /* OrthographicCamera.cpp in Sources */,
 				C10000190000000000000001 /* OrbitCamera.cpp in Sources */,
+				C100001B0000000000000001 /* FlyCamera.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

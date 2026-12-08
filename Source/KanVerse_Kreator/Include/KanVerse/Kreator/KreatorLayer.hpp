@@ -15,6 +15,7 @@
 #include <KanVerse/Core/Events/Event.hpp>
 #include <KanVerse/Core/Layer.hpp>
 #include <KanVerse/Core/TimeStep.hpp>
+#include <KanVerse/Renderer/Camera/FlyCamera.hpp>
 #include <KanVerse/Renderer/Camera/OrbitCamera.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
@@ -96,6 +97,12 @@ private:
 
   /// Active DCC-style orbit camera driving the viewport projection and view.
   KanVerse::Renderer::Camera::OrbitCamera m_camera;
+
+  /// First-person 6-DOF noclip camera for right-click free-flight navigation.
+  KanVerse::Renderer::Camera::FlyCamera m_fly_camera;
+
+  /// Selects which camera provides the active view-projection matrix.
+  bool m_use_fly_camera{false};
 
   /// Accumulator for 1-second console telemetry logging.
   double m_log_accumulator_seconds{0.0};

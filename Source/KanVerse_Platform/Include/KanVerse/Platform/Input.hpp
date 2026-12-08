@@ -62,6 +62,33 @@ public:
    * @return Cursor Y coordinate in points.
    */
   [[nodiscard]] static float get_mouse_y() noexcept;
+
+  /**
+   * @brief Returns the frame-to-frame raw mouse movement delta (dx, dy).
+   *
+   * Uses CoreGraphics hardware deltas when the cursor is locked so infinite
+   * free-look movement is unconstrained by screen edges.
+   *
+   * @return Pair of {dx, dy} mouse movement deltas.
+   */
+  [[nodiscard]] static std::pair<float, float> get_mouse_delta() noexcept;
+
+  /**
+   * @brief Locks or unlocks the hardware cursor for unconstrained free-look.
+   *
+   * Decouples mouse movement from the display cursor position and toggles
+   * system cursor visibility.
+   *
+   * @param locked true to lock and hide the cursor, false to restore it.
+   */
+  static void set_cursor_locked(bool locked);
+
+  /**
+   * @brief Queries whether the hardware cursor is currently locked.
+   *
+   * @return true if locked, false otherwise.
+   */
+  [[nodiscard]] static bool is_cursor_locked() noexcept;
 };
 
 } // namespace KanVerse::Platform

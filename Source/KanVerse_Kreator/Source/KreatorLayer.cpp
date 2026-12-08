@@ -155,6 +155,13 @@ void KreatorLayer::on_attach() {
     m_swapchain.get_drawable_width(),
     m_swapchain.get_drawable_height());
 
+  m_fly_camera = KanVerse::Renderer::Camera::FlyCamera(
+    KanVerse::Math::radians(60.0f),
+    1280.0f / 720.0f);
+  m_fly_camera.set_viewport_size(
+    m_swapchain.get_drawable_width(),
+    m_swapchain.get_drawable_height());
+
   KV_LOG_INFO("Pushed Layer: '{}'", get_name());
 }
 
@@ -176,20 +183,37 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
   using KanVerse::Platform::Input;
   using KanVerse::Platform::KeyCode;
 
-  m_camera.on_update(ts);
+  m_fly_camera.on_update(ts);
 
+  const bool alt_pressed =
+    Input::is_key_pressed(KeyCode::LeftAlt) ||
+    Input::is_key_pressed(KeyCode::RightAlt);
   const bool frame_pressed = Input::is_key_pressed(KeyCode::F);
-  if (frame_pressed && !m_frame_key_was_pressed) {
-    m_camera.frame_target(KanVerse::Math::Vec3::zero());
+
+  if (m_fly_camera.is_active()) {
+    m_use_fly_camera = true;
+  } else {
+    m_camera.on_update(ts);
+    if (alt_pressed) {
+      m_use_fly_camera = false;
+    }
+    if (frame_pressed && !m_frame_key_was_pressed) {
+      m_camera.frame_target(KanVerse::Math::Vec3::zero());
+      m_use_fly_camera = false;
+    }
   }
   m_frame_key_was_pressed = frame_pressed;
 
-  m_rotation_speed = Input::is_key_pressed(KeyCode::Space) ? 4.0f : 1.0f;
-  if (Input::is_key_pressed(KeyCode::W) || Input::is_key_pressed(KeyCode::Up)) {
-    m_rotation_speed += 2.0f;
-  }
-  if (Input::is_key_pressed(KeyCode::S) || Input::is_key_pressed(KeyCode::Down)) {
-    m_rotation_speed = -m_rotation_speed;
+  if (!m_fly_camera.is_active()) {
+    m_rotation_speed = Input::is_key_pressed(KeyCode::Space) ? 4.0f : 1.0f;
+    if (Input::is_key_pressed(KeyCode::W) || Input::is_key_pressed(KeyCode::Up)) {
+      m_rotation_speed += 2.0f;
+    }
+    if (Input::is_key_pressed(KeyCode::S) || Input::is_key_pressed(KeyCode::Down)) {
+      m_rotation_speed = -m_rotation_speed;
+    }
+  } else {
+    m_rotation_speed = 1.0f;
   }
   m_cube_angle += m_rotation_speed * ts.get_seconds();
 
@@ -217,7 +241,10 @@ void KreatorLayer::on_render() {
     m_cube_angle,
     KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f});
 
-  const TransformUniforms uniforms{m_camera.get_view_projection() * model};
+  const KanVerse::Math::Mat4x4& view_proj = m_use_fly_camera
+    ? m_fly_camera.get_view_projection()
+    : m_camera.get_view_projection();
+  const TransformUniforms uniforms{view_proj * model};
 
   m_renderer.begin_frame(r, g, b, 1.0);
   m_renderer.set_pipeline(m_pipeline);
@@ -235,7 +262,18 @@ void KreatorLayer::on_render() {
 }
 
 void KreatorLayer::on_event(KanVerse::Core::Events::Event& event) {
-  m_camera.on_event(event);
+  m_fly_camera.on_event(event);
+  if (!m_fly_camera.is_active()) {
+    if (event.get_event_type() == KanVerse::Core::Events::EventType::MouseScrolled) {
+      m_use_fly_camera = false;
+    }
+    m_camera.on_event(event);
+  } else {
+    // Ensure resize still updates OrbitCamera projection even during active flight.
+    if (event.get_event_type() == KanVerse::Core::Events::EventType::WindowResize) {
+      m_camera.on_event(event);
+    }
+  }
 
   KanVerse::Core::Events::EventDispatcher dispatcher(event);
   dispatcher.dispatch<KanVerse::Core::Events::WindowResizeEvent>(

@@ -127,7 +127,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 4.2:** Editor `OrbitCamera` Controller & Camera Framing
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Camera/OrbitCamera.hpp/.cpp`
   - *Verification:* Alt + Left-click orbits smoothly around target, Alt + Middle-click pans, Alt + Right-click/scroll zooms with clamping, pitch locks at $\pm 89^\circ$, and `F` frames target.
-- [ ] **Step 4.3:** First-Person `FlyCamera` & Hardware Cursor Lock
+- [x] **Step 4.3:** First-Person `FlyCamera` & Hardware Cursor Lock
   - *Target:* `Source/KanVerse_Renderer/Include/KanVerse/Renderer/Camera/FlyCamera.hpp/.cpp`, `MacInput.mm` (`set_cursor_locked`)
   - *Verification:* Right-click locks cursor (`CGAssociateMouseAndMouseCursorPosition(false)`), enabling smooth WASD/QE + Shift speed-boost navigation around the 3D cube.
 - [ ] **Step 4.4:** Geometric Primitives & Frustum Culling (`Ray`, `Plane`, `Sphere`, `AABB`, `Frustum`)
