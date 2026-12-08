@@ -148,10 +148,9 @@ void KreatorLayer::on_attach() {
     "Clipboard round-trip verification failed!");
   KV_LOG_INFO("Clipboard subsystem verified: Round-trip string matches.");
 
-  m_camera.look_at(
-    KanVerse::Math::Vec3{0.0f, 2.0f, -4.0f},
-    KanVerse::Math::Vec3::zero(),
-    KanVerse::Math::Vec3::up());
+  m_camera = KanVerse::Renderer::Camera::OrbitCamera(
+    KanVerse::Math::radians(60.0f),
+    1280.0f / 720.0f);
   m_camera.set_viewport_size(
     m_swapchain.get_drawable_width(),
     m_swapchain.get_drawable_height());
@@ -176,6 +175,14 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
 
   using KanVerse::Platform::Input;
   using KanVerse::Platform::KeyCode;
+
+  m_camera.on_update(ts);
+
+  const bool frame_pressed = Input::is_key_pressed(KeyCode::F);
+  if (frame_pressed && !m_frame_key_was_pressed) {
+    m_camera.frame_target(KanVerse::Math::Vec3::zero());
+  }
+  m_frame_key_was_pressed = frame_pressed;
 
   m_rotation_speed = Input::is_key_pressed(KeyCode::Space) ? 4.0f : 1.0f;
   if (Input::is_key_pressed(KeyCode::W) || Input::is_key_pressed(KeyCode::Up)) {
@@ -228,12 +235,13 @@ void KreatorLayer::on_render() {
 }
 
 void KreatorLayer::on_event(KanVerse::Core::Events::Event& event) {
+  m_camera.on_event(event);
+
   KanVerse::Core::Events::EventDispatcher dispatcher(event);
   dispatcher.dispatch<KanVerse::Core::Events::WindowResizeEvent>(
     [this](KanVerse::Core::Events::WindowResizeEvent& e) {
       KV_LOG_TRACE("Window resized: {}x{}", e.get_width(), e.get_height());
       m_swapchain.resize(e.get_width(), e.get_height());
-      m_camera.set_viewport_size(e.get_width(), e.get_height());
       return false;
     });
   dispatcher.dispatch<KanVerse::Core::Events::KeyPressedEvent>(

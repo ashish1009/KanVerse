@@ -15,7 +15,7 @@
 #include <KanVerse/Core/Events/Event.hpp>
 #include <KanVerse/Core/Layer.hpp>
 #include <KanVerse/Core/TimeStep.hpp>
-#include <KanVerse/Renderer/Camera/PerspectiveCamera.hpp>
+#include <KanVerse/Renderer/Camera/OrbitCamera.hpp>
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
@@ -94,8 +94,8 @@ private:
   /// Cube index buffer.
   KanVerse::Renderer::Metal::MetalBuffer m_index_buffer;
 
-  /// Active 3D perspective camera driving the viewport projection and view.
-  KanVerse::Renderer::Camera::PerspectiveCamera m_camera;
+  /// Active DCC-style orbit camera driving the viewport projection and view.
+  KanVerse::Renderer::Camera::OrbitCamera m_camera;
 
   /// Accumulator for 1-second console telemetry logging.
   double m_log_accumulator_seconds{0.0};
@@ -105,6 +105,9 @@ private:
 
   /// Current cube angular velocity multiplier (modulated by Input polling).
   float m_rotation_speed{1.0f};
+
+  /// Edge-trigger state for the F-key target framing shortcut.
+  bool m_frame_key_was_pressed{false};
 };
 
 } // namespace KanVerse::Kreator

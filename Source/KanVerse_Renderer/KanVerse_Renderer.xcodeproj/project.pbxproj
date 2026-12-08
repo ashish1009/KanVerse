@@ -30,6 +30,8 @@
 		C10000150000000000000001 /* OrthographicCamera.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000160000000000000001 /* OrthographicCamera.hpp */; };
 		C10000160000000000000001 /* PerspectiveCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C20000170000000000000001 /* PerspectiveCamera.cpp */; };
 		C10000170000000000000001 /* OrthographicCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C20000180000000000000001 /* OrthographicCamera.cpp */; };
+		C10000180000000000000001 /* OrbitCamera.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000190000000000000001 /* OrbitCamera.hpp */; };
+		C10000190000000000000001 /* OrbitCamera.cpp in Sources */ = {isa = PBXBuildFile; fileRef = C200001A0000000000000001 /* OrbitCamera.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -57,6 +59,8 @@
 		C20000160000000000000001 /* OrthographicCamera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = OrthographicCamera.hpp; sourceTree = "<group>"; };
 		C20000170000000000000001 /* PerspectiveCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PerspectiveCamera.cpp; sourceTree = "<group>"; };
 		C20000180000000000000001 /* OrthographicCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OrthographicCamera.cpp; sourceTree = "<group>"; };
+		C20000190000000000000001 /* OrbitCamera.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = OrbitCamera.hpp; sourceTree = "<group>"; };
+		C200001A0000000000000001 /* OrbitCamera.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = OrbitCamera.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -117,6 +121,7 @@
 				C20000140000000000000001 /* Camera.hpp */,
 				C20000150000000000000001 /* PerspectiveCamera.hpp */,
 				C20000160000000000000001 /* OrthographicCamera.hpp */,
+				C20000190000000000000001 /* OrbitCamera.hpp */,
 			);
 			path = Camera;
 			sourceTree = "<group>";
@@ -148,6 +153,7 @@
 			children = (
 				C20000170000000000000001 /* PerspectiveCamera.cpp */,
 				C20000180000000000000001 /* OrthographicCamera.cpp */,
+				C200001A0000000000000001 /* OrbitCamera.cpp */,
 			);
 			path = Camera;
 			sourceTree = "<group>";
@@ -203,6 +209,7 @@
 				C10000130000000000000001 /* Camera.hpp in Headers */,
 				C10000140000000000000001 /* PerspectiveCamera.hpp in Headers */,
 				C10000150000000000000001 /* OrthographicCamera.hpp in Headers */,
+				C10000180000000000000001 /* OrbitCamera.hpp in Headers */,
 				C10000010000000000000001 /* MetalDevice.hpp in Headers */,
 				C10000020000000000000001 /* MetalSwapchain.hpp in Headers */,
 				C10000030000000000000001 /* MetalRenderer.hpp in Headers */,
@@ -278,6 +285,7 @@
 				C10000120000000000000001 /* MetalDepthState.mm in Sources */,
 				C10000160000000000000001 /* PerspectiveCamera.cpp in Sources */,
 				C10000170000000000000001 /* OrthographicCamera.cpp in Sources */,
+				C10000190000000000000001 /* OrbitCamera.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -391,6 +399,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Include",
 					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Platform/Include",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -408,6 +417,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Include",
 					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Platform/Include",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
