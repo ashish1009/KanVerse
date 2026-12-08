@@ -141,7 +141,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 5.1:** `KanVerse_ECS` Entity Registry, `SparseSet` Storage & Deferred Deletion
   - *Target:* `Source/KanVerse_ECS/KanVerse_ECS.xcodeproj`, `Entity.hpp`, `SparseSet.hpp`, `Registry.hpp`
   - *Verification:* `KanVerse_Kreator` spawns, queries (`Registry::view<...>`), recycles versioned IDs, and defers mid-frame deletions with O(1) lookup.
-- [ ] **Step 5.2:** Core Engine Components & Component Event Messaging
+- [x] **Step 5.2:** Core Engine Components & Component Event Messaging
   - *Target:* `Source/KanVerse_ECS/Include/KanVerse/ECS/Components.hpp` (`Tag`, `Transform`, `MeshRenderer`, `SpriteRenderer`, `Camera`, `Light`)
   - *Verification:* Scene entities hold transform, mesh, sprite, camera, and light components driving live rendering.
 - [ ] **Step 5.3:** Scene Hierarchy Graph (`RelationshipComponent` & Dirty-Flag Transform Solver)

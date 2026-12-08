@@ -13,12 +13,14 @@
 #pragma once
 
 #include <KanVerse/Core/Assert.hpp>
+#include <KanVerse/ECS/ComponentEventBus.hpp>
 #include <KanVerse/ECS/EntityID.hpp>
 #include <KanVerse/ECS/SparseSet.hpp>
 #include <KanVerse/ECS/View.hpp>
 
 #include <cstdint>
 #include <memory>
+#include <string_view>
 #include <tuple>
 #include <typeindex>
 #include <unordered_map>
@@ -26,6 +28,8 @@
 #include <vector>
 
 namespace KanVerse::ECS {
+
+class Entity;
 
 /**
  * @class Registry
@@ -54,6 +58,45 @@ public:
    * @return Newly created or recycled valid EntityID.
    */
   [[nodiscard]] EntityID create();
+
+  /**
+   * @brief Creates a new entity with a TagComponent and returns an Entity handle.
+   *
+   * @param tag Initial display name for TagComponent.
+   * @return Ergonomic Entity handle bound to this Registry.
+   */
+  [[nodiscard]] Entity create_entity(std::string_view tag = "Entity");
+
+  /**
+   * @brief Subscribes a callback invoked whenever component T is added.
+   *
+   * @tparam T Component type.
+   * @param callback Callback receiving (EntityID, T&).
+   */
+  template <typename T>
+  void on_component_added(ComponentEventBus::ComponentCallback<T> callback) {
+    m_event_bus.subscribe_on_added<T>(std::move(callback));
+  }
+
+  /**
+   * @brief Subscribes a callback invoked before component T is removed.
+   *
+   * @tparam T Component type.
+   * @param callback Callback receiving (EntityID, T&).
+   */
+  template <typename T>
+  void on_component_removed(ComponentEventBus::ComponentCallback<T> callback) {
+    m_event_bus.subscribe_on_removed<T>(std::move(callback));
+  }
+
+  /**
+   * @brief Returns the Registry's component lifecycle event bus.
+   *
+   * @return Reference to ComponentEventBus.
+   */
+  [[nodiscard]] ComponentEventBus& get_event_bus() noexcept {
+    return m_event_bus;
+  }
 
   /**
    * @brief Immediately destroys an entity, removes its components, and bumps version.
@@ -101,7 +144,9 @@ public:
   template <typename T, typename... Args>
   T& emplace(EntityID entity, Args&&... args) {
     KV_CORE_ASSERT(is_valid(entity), "Cannot emplace component onto invalid/stale entity!");
-    return get_or_create_pool<T>().emplace(entity, std::forward<Args>(args)...);
+    T& component = get_or_create_pool<T>().emplace(entity, std::forward<Args>(args)...);
+    m_event_bus.emit_added<T>(entity, component);
+    return component;
   }
 
   /**
@@ -162,7 +207,8 @@ public:
       return;
     }
     SparseSet<T>* pool = find_pool<T>();
-    if (pool != nullptr) {
+    if (pool != nullptr && pool->has(entity)) {
+      m_event_bus.emit_removed<T>(entity, pool->get(entity));
       pool->remove(entity);
     }
   }
@@ -223,6 +269,9 @@ private:
 
   /// Queue of entities marked for end-of-frame destruction.
   std::vector<EntityID> m_deferred_deletions;
+
+  /// Lifecycle event bus notifying subscribers of component add/remove events.
+  ComponentEventBus m_event_bus;
 };
 
 } // namespace KanVerse::ECS

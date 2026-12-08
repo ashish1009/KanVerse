@@ -14,6 +14,8 @@
 		E10000050000000000000001 /* Entity.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E20000050000000000000001 /* Entity.hpp */; };
 		E10000060000000000000001 /* ECS.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E20000060000000000000001 /* ECS.hpp */; };
 		E10000070000000000000001 /* Registry.cpp in Sources */ = {isa = PBXBuildFile; fileRef = E20000070000000000000001 /* Registry.cpp */; };
+		E10000080000000000000001 /* Components.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E20000090000000000000001 /* Components.hpp */; };
+		E10000090000000000000001 /* ComponentEventBus.hpp in Headers */ = {isa = PBXBuildFile; fileRef = E200000A0000000000000001 /* ComponentEventBus.hpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -25,6 +27,8 @@
 		E20000060000000000000001 /* ECS.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ECS.hpp; sourceTree = "<group>"; };
 		E20000070000000000000001 /* Registry.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Registry.cpp; sourceTree = "<group>"; };
 		E20000080000000000000001 /* libKanVerse_ECS.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_ECS.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		E20000090000000000000001 /* Components.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Components.hpp; sourceTree = "<group>"; };
+		E200000A0000000000000001 /* ComponentEventBus.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ComponentEventBus.hpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -71,6 +75,8 @@
 				E20000030000000000000001 /* View.hpp */,
 				E20000040000000000000001 /* Registry.hpp */,
 				E20000050000000000000001 /* Entity.hpp */,
+				E20000090000000000000001 /* Components.hpp */,
+				E200000A0000000000000001 /* ComponentEventBus.hpp */,
 				E20000060000000000000001 /* ECS.hpp */,
 			);
 			path = ECS;
@@ -104,6 +110,8 @@
 				E10000030000000000000001 /* View.hpp in Headers */,
 				E10000040000000000000001 /* Registry.hpp in Headers */,
 				E10000050000000000000001 /* Entity.hpp in Headers */,
+				E10000080000000000000001 /* Components.hpp in Headers */,
+				E10000090000000000000001 /* ComponentEventBus.hpp in Headers */,
 				E10000060000000000000001 /* ECS.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -258,6 +266,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Include",
 					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Renderer/Include",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;
@@ -279,6 +288,7 @@
 				HEADER_SEARCH_PATHS = (
 					"$(SRCROOT)/Include",
 					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Renderer/Include",
 				);
 				PRODUCT_NAME = "$(TARGET_NAME)";
 				SKIP_INSTALL = YES;

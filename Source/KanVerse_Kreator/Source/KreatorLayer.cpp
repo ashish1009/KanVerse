@@ -11,6 +11,8 @@
 #include <KanVerse/Core/Events/ApplicationEvent.hpp>
 #include <KanVerse/Core/Events/KeyEvent.hpp>
 #include <KanVerse/Core/Logger.hpp>
+#include <KanVerse/ECS/ComponentEventBus.hpp>
+#include <KanVerse/ECS/Components.hpp>
 #include <KanVerse/ECS/ECS.hpp>
 #include <KanVerse/Kreator/KreatorLayer.hpp>
 #include <KanVerse/Math/Math.hpp>
@@ -19,6 +21,7 @@
 #include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
 #include <KanVerse/Renderer/VertexLayout.hpp>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 
@@ -207,12 +210,14 @@ KreatorLayer::KreatorLayer(void* native_window_handle)
   , m_renderer(m_device, m_swapchain)
   , m_pipeline(m_device, KanVerse::Renderer::Shaders::k_basic_shader_source)
   , m_depth_state(m_device, true)
-  , m_vertex_buffer(create_cube_vertex_buffer(m_device))
-  , m_index_buffer(create_cube_index_buffer(m_device)) {
+  , m_cube_vertex_buffer(std::make_shared<KanVerse::Renderer::Metal::MetalBuffer>(
+      create_cube_vertex_buffer(m_device)))
+  , m_cube_index_buffer(std::make_shared<KanVerse::Renderer::Metal::MetalBuffer>(
+      create_cube_index_buffer(m_device))) {
   KV_CORE_ASSERT(m_pipeline.is_valid(), "Basic shader pipeline failed to compile!");
   KV_CORE_ASSERT(m_depth_state.get_native_depth_state() != nullptr, "Depth state invalid!");
-  KV_CORE_ASSERT(m_vertex_buffer.get_native_buffer() != nullptr, "Vertex buffer invalid!");
-  KV_CORE_ASSERT(m_index_buffer.get_native_buffer() != nullptr, "Index buffer invalid!");
+  KV_CORE_ASSERT(m_cube_vertex_buffer->get_native_buffer() != nullptr, "Vertex buffer invalid!");
+  KV_CORE_ASSERT(m_cube_index_buffer->get_native_buffer() != nullptr, "Index buffer invalid!");
 }
 
 void KreatorLayer::on_attach() {
@@ -240,25 +245,35 @@ void KreatorLayer::on_attach() {
     m_swapchain.get_drawable_width(),
     m_swapchain.get_drawable_height());
 
-  constexpr float k_cube_bound_half_extent = 0.87f;
-  const KanVerse::Math::Vec3 half_extents{
-    k_cube_bound_half_extent,
-    k_cube_bound_half_extent,
-    k_cube_bound_half_extent
-  };
-  const std::array<KanVerse::Math::Vec3, 5> positions{
-    KanVerse::Math::Vec3{  0.0f, 0.0f,   0.0f},
-    KanVerse::Math::Vec3{ 10.0f, 0.0f,   0.0f},
-    KanVerse::Math::Vec3{-10.0f, 0.0f,   0.0f},
-    KanVerse::Math::Vec3{  0.0f, 0.0f,  15.0f},
-    KanVerse::Math::Vec3{  0.0f, 0.0f, -15.0f}
-  };
-  for (std::size_t i = 0; i < m_test_entities.size(); ++i) {
-    m_test_entities[i] = TestEntity{
-      positions[i],
-      KanVerse::Math::AABB{positions[i] - half_extents, positions[i] + half_extents}
-    };
-  }
+  using namespace KanVerse::ECS;
+
+  m_registry.on_component_added<MeshRendererComponent>(
+    [this](EntityID id, MeshRendererComponent& /*mesh*/) {
+      const std::string& tag = m_registry.has<TagComponent>(id)
+        ? m_registry.get<TagComponent>(id).tag
+        : "Entity";
+      KV_LOG_INFO("Spawned Entity '{}' [ID: 0x{:016X}] with Transform & MeshRenderer",
+                  tag,
+                  id);
+    });
+
+  Entity cube1 = m_registry.create_entity("Hero Cube");
+  cube1.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, 0.0f, 0.0f});
+  cube1.add<MeshRendererComponent>(
+    m_cube_vertex_buffer,
+    m_cube_index_buffer,
+    36U,
+    KanVerse::Math::Vec4{1.0f, 0.2f, 0.2f, 1.0f});
+
+  Entity cube2 = m_registry.create_entity("Orbiting Cube");
+  cube2.add<TransformComponent>(
+    KanVerse::Math::Vec3{3.0f, 0.0f, 0.0f},
+    KanVerse::Math::Vec3{0.5f, 0.5f, 0.5f});
+  cube2.add<MeshRendererComponent>(
+    m_cube_vertex_buffer,
+    m_cube_index_buffer,
+    36U,
+    KanVerse::Math::Vec4{0.2f, 0.8f, 1.0f, 1.0f});
 
   KV_LOG_INFO("Pushed Layer: '{}'", get_name());
 }
@@ -315,11 +330,24 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
   }
   m_cube_angle += m_rotation_speed * ts.get_seconds();
 
+  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::TagComponent>().each(
+    [this](KanVerse::ECS::EntityID /*id*/,
+           KanVerse::ECS::TransformComponent& transform,
+           const KanVerse::ECS::TagComponent& tag) {
+      const KanVerse::Math::Vec3 axis = (tag.tag == "Orbiting Cube")
+        ? KanVerse::Math::Vec3{0.0f, 1.0f, 0.5f}
+        : KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f};
+      const float angle = (tag.tag == "Orbiting Cube") ? -m_cube_angle * 1.5f : m_cube_angle;
+      transform.set_rotation(KanVerse::Math::Quat::from_axis_angle(axis, angle));
+    });
+
   m_log_accumulator_seconds += static_cast<double>(ts.get_seconds());
   if (m_log_accumulator_seconds >= 1.0) {
-    KV_LOG_INFO("Frustum Culling: Visible: {} / {} | Culled: {}",
+    const std::size_t total_entities = m_registry.get_alive_count();
+    KV_LOG_INFO("Active Scene Entities: {} | Rendered: {} / {} (Culled: {})",
+                total_entities,
                 m_visible_count,
-                m_test_entities.size(),
+                m_visible_count + m_culled_count,
                 m_culled_count);
     KV_LOG_INFO("FPS: {:.1f} | CPU Encode: {:.3f}ms | GPU Exec: {:.3f}ms | Allocated: {}B / {}MB (Reset)",
           clock.get_smoothed_fps(),
@@ -339,10 +367,6 @@ void KreatorLayer::on_render() {
   const double g = std::sin(t + 2.0) * std::sin(t + 2.0);
   const double b = std::sin(t + 4.0) * std::sin(t + 4.0);
 
-  const KanVerse::Math::Mat4x4 rotation = KanVerse::Math::Mat4x4::rotate(
-    m_cube_angle,
-    KanVerse::Math::Vec3{0.5f, 1.0f, 0.0f});
-
   const KanVerse::Math::Mat4x4& view_proj = m_use_fly_camera
     ? m_fly_camera.get_view_projection()
     : m_camera.get_view_projection();
@@ -354,28 +378,49 @@ void KreatorLayer::on_render() {
   m_renderer.set_pipeline(m_pipeline);
   m_renderer.set_depth_state(m_depth_state);
   m_renderer.set_cull_mode(KanVerse::Renderer::CullMode::Back);
-  m_renderer.set_vertex_buffer(m_vertex_buffer, 0, 0);
 
   std::uint32_t visible_count = 0;
   std::uint32_t culled_count = 0;
-  for (const TestEntity& entity : m_test_entities) {
-    if (!frustum.is_on_frustum(entity.aabb)) {
-      ++culled_count;
-      continue;
-    }
+  constexpr float k_cube_bound_half_extent = 0.87f;
 
-    ++visible_count;
-    const KanVerse::Math::Mat4x4 model =
-      KanVerse::Math::Mat4x4::translate(entity.position) * rotation;
-    const TransformUniforms uniforms{view_proj * model};
-    m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
-    m_renderer.draw_indexed_primitives(
-      KanVerse::Renderer::PrimitiveType::Triangle,
-      36,
-      m_index_buffer,
-      0,
-      false);
-  }
+  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::MeshRendererComponent>().each(
+    [&](KanVerse::ECS::EntityID /*id*/,
+        const KanVerse::ECS::TransformComponent& transform,
+        const KanVerse::ECS::MeshRendererComponent& mesh) {
+      if (!mesh.is_visible ||
+          mesh.vertex_buffer == nullptr ||
+          mesh.index_buffer == nullptr ||
+          mesh.index_count == 0) {
+        return;
+      }
+
+      const float max_scale = std::max(
+        std::abs(transform.scale.x),
+        std::max(std::abs(transform.scale.y), std::abs(transform.scale.z)));
+      const float bound_radius = k_cube_bound_half_extent * max_scale;
+      const KanVerse::Math::Vec3 half_extents{bound_radius, bound_radius, bound_radius};
+      const KanVerse::Math::AABB world_aabb{
+        transform.translation - half_extents,
+        transform.translation + half_extents
+      };
+
+      if (!frustum.is_on_frustum(world_aabb)) {
+        ++culled_count;
+        return;
+      }
+
+      ++visible_count;
+      const TransformUniforms uniforms{view_proj * transform.get_transform()};
+      m_renderer.set_vertex_buffer(*mesh.vertex_buffer, 0, 0);
+      m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
+      m_renderer.draw_indexed_primitives(
+        KanVerse::Renderer::PrimitiveType::Triangle,
+        mesh.index_count,
+        *mesh.index_buffer,
+        0,
+        false);
+    });
+
   m_visible_count = visible_count;
   m_culled_count = culled_count;
 

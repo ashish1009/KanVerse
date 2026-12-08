@@ -10,6 +10,8 @@
 
 #pragma once
 
+#include <KanVerse/ECS/ComponentEventBus.hpp>
+#include <KanVerse/ECS/Components.hpp>
 #include <KanVerse/ECS/Entity.hpp>
 #include <KanVerse/ECS/EntityID.hpp>
 #include <KanVerse/ECS/Registry.hpp>

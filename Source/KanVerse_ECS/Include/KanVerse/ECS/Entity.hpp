@@ -12,9 +12,11 @@
 #pragma once
 
 #include <KanVerse/Core/Assert.hpp>
+#include <KanVerse/ECS/Components.hpp>
 #include <KanVerse/ECS/EntityID.hpp>
 #include <KanVerse/ECS/Registry.hpp>
 
+#include <string>
 #include <utility>
 
 namespace KanVerse::ECS {
@@ -150,5 +152,11 @@ private:
   /// Non-owning pointer to the host Registry.
   Registry* m_registry{nullptr};
 };
+
+inline Entity Registry::create_entity(std::string_view tag) {
+  const EntityID id = create();
+  emplace<TagComponent>(id, std::string{tag});
+  return Entity{id, this};
+}
 
 } // namespace KanVerse::ECS
