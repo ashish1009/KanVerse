@@ -17,11 +17,13 @@
 #include <KanVerse/Math/Quat.hpp>
 #include <KanVerse/Math/Vec3.hpp>
 #include <KanVerse/Physics/Broadphase.hpp>
+#include <KanVerse/Physics/CCD.hpp>
 #include <KanVerse/Physics/CollisionShapes.hpp>
 #include <KanVerse/Physics/ContactManifold.hpp>
 #include <KanVerse/Physics/ECS/PhysicsComponents.hpp>
 #include <KanVerse/Physics/Joints.hpp>
 #include <KanVerse/Physics/SequentialImpulseSolver.hpp>
+#include <KanVerse/Physics/TriggerVolume.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -103,6 +105,9 @@ struct PhysicsBodyState {
 
   /// Trigger flag disabling physical contact resolution.
   bool is_trigger{false};
+
+  /// Enables Continuous Collision Detection (TOI) for fast-moving projectiles.
+  bool enable_ccd{false};
 };
 
 /**
@@ -176,6 +181,20 @@ public:
    */
   [[nodiscard]] SequentialImpulseSolver& get_solver() noexcept {
     return m_solver;
+  }
+
+  /**
+   * @brief Registers a callback invoked for TriggerEnter, Stay, and Exit events.
+   *
+   * @param callback TriggerCallback invoked after each fixed step.
+   */
+  void set_trigger_callback(TriggerCallback callback);
+
+  /**
+   * @brief Returns all TriggerEvents dispatched during the most recent fixed step.
+   */
+  [[nodiscard]] const std::vector<TriggerEvent>& get_trigger_events() const noexcept {
+    return m_trigger_events;
   }
 
   /**
@@ -263,6 +282,8 @@ private:
   std::vector<ContactManifold> m_manifolds;
   std::vector<JointConstraint> m_joints;
   SequentialImpulseSolver m_solver;
+  TriggerTracker m_trigger_tracker;
+  std::vector<TriggerEvent> m_trigger_events;
 };
 
 } // namespace KanVerse::Physics

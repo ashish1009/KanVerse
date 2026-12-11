@@ -227,7 +227,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 9.4:** Sequential Impulse Constraint Solver & Joint System
   - *Target:* `Source/KanVerse_Physics/Source/Solver/SequentialImpulseSolver.cpp`, `Joints.hpp`
   - *Verification:* Baumgarte stabilization + Sequential Impulse solver stacks 10+ crates without jitter; `Distance`, `Revolute` (Hinge), and `Spring-Damper` joints drive seesaws and bounce pads cleanly.
-- [ ] **Step 9.5:** Continuous Collision Detection (CCD) & `TriggerVolume` Events
+- [x] **Step 9.5:** Continuous Collision Detection (CCD) & `TriggerVolume` Events
   - *Target:* `Source/KanVerse_Physics/Source/CCD.cpp`, `TriggerVolume.cpp`
   - *Verification:* Time-of-Impact (TOI) prevents fast projectiles from tunneling; `TriggerVolume` fires `OnTriggerEnter` / `Stay` / `Exit` without physical blocking.
 - [ ] **Step 9.6:** Multi-Mode Execution State Machine (`EditorMode`, `SimulatorMode`, `RunningMode`)

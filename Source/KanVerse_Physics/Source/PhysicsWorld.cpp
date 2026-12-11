@@ -79,8 +79,14 @@ void PhysicsWorld::clear() noexcept {
   m_candidate_pairs.clear();
   m_manifolds.clear();
   m_joints.clear();
+  m_trigger_tracker.clear();
+  m_trigger_events.clear();
   m_accumulator = 0.0f;
   m_interpolation_alpha = 0.0f;
+}
+
+void PhysicsWorld::set_trigger_callback(TriggerCallback callback) {
+  m_trigger_tracker.set_callback(std::move(callback));
 }
 
 void PhysicsWorld::add_joint(const JointConstraint& joint) {
@@ -128,6 +134,7 @@ void PhysicsWorld::fixed_step(float dt) {
   }
 
   // 1. Snapshot previous poses & integrate forces -> velocities (Semi-Implicit Euler).
+  m_trigger_tracker.begin_step();
   for (auto& [id, body] : m_bodies) {
     body.prev_position = body.position;
     body.prev_rotation = body.rotation;
@@ -192,12 +199,21 @@ void PhysicsWorld::fixed_step(float dt) {
     }
     const PhysicsBodyState& body_a = it_a->second;
     const PhysicsBodyState& body_b = it_b->second;
-    if (body_a.is_trigger || body_b.is_trigger) {
-      continue;
-    }
-
     const TransformState ta{body_a.position, body_a.rotation, body_a.scale};
     const TransformState tb{body_b.position, body_b.rotation, body_b.scale};
+
+    if (body_a.is_trigger || body_b.is_trigger) {
+      ContactManifold trigger_test{};
+      if (collide_convex(
+            pair.a, body_a.shape, ta,
+            pair.b, body_b.shape, tb,
+            trigger_test)) {
+        const std::uint64_t trigger_id = body_a.is_trigger ? pair.a : pair.b;
+        const std::uint64_t other_id = body_a.is_trigger ? pair.b : pair.a;
+        m_trigger_tracker.record_overlap(trigger_id, other_id);
+      }
+      continue;
+    }
 
     ContactManifold* target_manifold = nullptr;
     for (ContactManifold& existing : m_manifolds) {
@@ -226,7 +242,7 @@ void PhysicsWorld::fixed_step(float dt) {
   // 5. Solve contact & joint constraints via Sequential Impulse.
   m_solver.solve(m_bodies, m_manifolds, m_joints, dt);
 
-  // 6. Integrate velocities -> transforms and clear accumulators.
+  // 6. Continuous Collision Detection (TOI) & position/rotation integration.
   for (auto& [id, body] : m_bodies) {
     if (body.type == BodyType::Static || body.is_sleeping) {
       body.force_accumulator = Math::Vec3::zero();
@@ -234,7 +250,31 @@ void PhysicsWorld::fixed_step(float dt) {
       continue;
     }
 
-    body.position += body.linear_velocity * dt;
+    bool ccd_resolved = false;
+    if (should_use_ccd(body, dt)) {
+      TOIResult earliest{};
+      const PhysicsBodyState* earliest_target = nullptr;
+
+      for (const auto& [other_id, other] : m_bodies) {
+        if (other_id == id || other.is_trigger || (body.layer & other.layer) == 0U) {
+          continue;
+        }
+        const TOIResult candidate = compute_toi_swept_sphere(body, other, dt);
+        if (candidate.hit && (!earliest.hit || candidate.toi < earliest.toi)) {
+          earliest = candidate;
+          earliest_target = &other;
+        }
+      }
+
+      if (earliest.hit && earliest_target != nullptr) {
+        resolve_ccd_step(body, *earliest_target, earliest, dt);
+        ccd_resolved = true;
+      }
+    }
+
+    if (!ccd_resolved) {
+      body.position += body.linear_velocity * dt;
+    }
 
     const Math::Quat omega_quat{body.angular_velocity, 0.0f};
     const Math::Quat dq = (omega_quat * body.rotation) * (0.5f * dt);
@@ -243,6 +283,9 @@ void PhysicsWorld::fixed_step(float dt) {
     body.force_accumulator = Math::Vec3::zero();
     body.torque_accumulator = Math::Vec3::zero();
   }
+
+  // 7. Dispatch TriggerVolume Enter/Stay/Exit events.
+  m_trigger_tracker.finalize_and_dispatch(m_trigger_events);
 }
 
 bool PhysicsWorld::get_interpolated_transform(std::uint64_t body_id,
