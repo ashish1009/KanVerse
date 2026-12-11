@@ -36,6 +36,7 @@
 #include <KanVerse/UI/ImGuiLayer.hpp>
 #include <KanVerse/UI/Theme.hpp>
 
+#include "Panels/InspectorPanel.hpp"
 #include "Panels/NodeEditorPanel.hpp"
 #include "Panels/SceneHierarchyPanel.hpp"
 #include "Panels/ViewportPanel.hpp"
@@ -339,6 +340,7 @@ void KreatorLayer::on_attach() {
 
   m_viewport_framebuffer.init(m_device, 1280U, 720U);
   m_viewport_panel = std::make_unique<ViewportPanel>();
+  m_inspector_panel = std::make_unique<InspectorPanel>();
   m_node_editor_panel = std::make_unique<NodeEditorPanel>();
   m_scene_hierarchy_panel = std::make_unique<SceneHierarchyPanel>();
   m_selection_manager = std::make_unique<SelectionManager>();
@@ -940,48 +942,19 @@ void KreatorLayer::on_imgui_render() {
       viewport_focused);
   }
 
-  ImGui::Begin("Inspector");
-  if (m_selection_manager != nullptr) {
-    if (const KanVerse::ECS::Entity primary = m_selection_manager->get_primary_selection();
-        primary.is_valid()) {
-      const std::string& tag = primary.has<KanVerse::ECS::TagComponent>()
-        ? primary.get<KanVerse::ECS::TagComponent>().tag
-        : std::string{"Entity"};
-      ImGui::TextColored(ImVec4(0.35f, 0.72f, 1.0f, 1.0f),
-                         "Selected: %s",
-                         tag.c_str());
-      ImGui::Text("Entity ID: 0x%016llX (%zu selected)",
-                  static_cast<unsigned long long>(primary.get_id()),
-                  m_selection_manager->get_selected_entities().size());
-      if (primary.has<KanVerse::ECS::TransformComponent>()) {
-        const auto& tr = primary.get<KanVerse::ECS::TransformComponent>();
-        ImGui::Text("Translation: (%.2f, %.2f, %.2f)",
-                    tr.translation.x,
-                    tr.translation.y,
-                    tr.translation.z);
-        ImGui::Text("Scale:       (%.2f, %.2f, %.2f)",
-                    tr.scale.x,
-                    tr.scale.y,
-                    tr.scale.z);
-      }
-      ImGui::Separator();
-    }
+  if (m_inspector_panel != nullptr && m_selection_manager != nullptr) {
+    m_inspector_panel->on_imgui_render(
+      m_registry,
+      m_scene_graph,
+      *m_selection_manager,
+      HierarchyCreationMeshes{
+        m_cube_mesh,
+        m_sphere_mesh,
+        m_torus_mesh,
+        m_cylinder_mesh,
+        m_white_texture
+      });
   }
-  ImGui::Text("%s v%s",
-              KanVerse::Core::get_engine_name().data(),
-              KanVerse::Core::get_version_string().data());
-  ImGui::Separator();
-  ImGui::Text("FPS: %.1f (%.2f ms)", fps, frame_ms);
-  ImGui::Text("CPU Encode: %.3f ms | GPU Exec: %.3f ms",
-              m_renderer.get_last_cpu_encode_time_ms(),
-              m_renderer.get_last_gpu_execution_time_ms());
-  ImGui::Text("Entities: %zu | Visible: %u | Culled: %u",
-              m_registry.get_alive_count(),
-              m_visible_count,
-              m_culled_count);
-  ImGui::Separator();
-  ImGui::Checkbox("Show ImGui Demo Window", &m_show_demo_window);
-  ImGui::End();
 
   ImGui::Begin("Content Browser");
   ImGui::TextColored(ImVec4(0.55f, 0.55f, 0.58f, 1.0f),

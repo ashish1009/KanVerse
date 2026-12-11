@@ -19,6 +19,7 @@
 		B100000A0000000000000001 /* ViewportPicker.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000130000000000000001 /* ViewportPicker.cpp */; };
 		B100000B0000000000000001 /* TransformGizmo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000150000000000000001 /* TransformGizmo.cpp */; };
 		B100000C0000000000000001 /* SceneHierarchyPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000170000000000000001 /* SceneHierarchyPanel.cpp */; };
+		B100000D0000000000000001 /* InspectorPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000190000000000000001 /* InspectorPanel.cpp */; };
 		B25159D930C801AB004F9870 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
@@ -59,6 +60,8 @@
 		B20000160000000000000001 /* TransformGizmo.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TransformGizmo.hpp; sourceTree = "<group>"; };
 		B20000170000000000000001 /* SceneHierarchyPanel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SceneHierarchyPanel.cpp; sourceTree = "<group>"; };
 		B20000180000000000000001 /* SceneHierarchyPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SceneHierarchyPanel.hpp; sourceTree = "<group>"; };
+		B20000190000000000000001 /* InspectorPanel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = InspectorPanel.cpp; sourceTree = "<group>"; };
+		B200001A0000000000000001 /* InspectorPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = InspectorPanel.hpp; sourceTree = "<group>"; };
 		B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -126,6 +129,8 @@
 				B20000110000000000000001 /* NodeEditorPanel.cpp */,
 				B20000180000000000000001 /* SceneHierarchyPanel.hpp */,
 				B20000170000000000000001 /* SceneHierarchyPanel.cpp */,
+				B200001A0000000000000001 /* InspectorPanel.hpp */,
+				B20000190000000000000001 /* InspectorPanel.cpp */,
 			);
 			path = Panels;
 			sourceTree = "<group>";
@@ -254,6 +259,7 @@
 				B100000A0000000000000001 /* ViewportPicker.cpp in Sources */,
 				B100000B0000000000000001 /* TransformGizmo.cpp in Sources */,
 				B100000C0000000000000001 /* SceneHierarchyPanel.cpp in Sources */,
+				B100000D0000000000000001 /* InspectorPanel.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

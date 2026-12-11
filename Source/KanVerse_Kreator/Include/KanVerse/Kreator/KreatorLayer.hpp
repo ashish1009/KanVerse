@@ -50,6 +50,7 @@ class ImGuiLayer;
 
 namespace KanVerse::Kreator {
 
+class InspectorPanel;
 class NodeEditorPanel;
 class SceneHierarchyPanel;
 class SelectionManager;
@@ -233,6 +234,9 @@ private:
 
   /// Dockable center 3D Viewport panel hosting the off-screen framebuffer.
   std::unique_ptr<ViewportPanel> m_viewport_panel;
+
+  /// Dockable Entity Inspector panel.
+  std::unique_ptr<InspectorPanel> m_inspector_panel;
 
   /// Dockable visual node graph editor panel.
   std::unique_ptr<NodeEditorPanel> m_node_editor_panel;

@@ -12,8 +12,8 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Phase 3:** Application Framework, Event Bus, LayerStack & Platform Layer
 - [x] **Phase 4:** First-Person & Orbit Camera Subsystems with Smooth Input Integration
 - [x] **Phase 5:** ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
-- [ ] **Phase 6:** ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host
-- [ ] **Phase 7:** Ray Picking, Interactive 3D Transform Gizmos & Scene Hierarchy Outliner
+- [x] **Phase 6:** ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host
+- [x] **Phase 7:** Ray Picking, Interactive 3D Transform Gizmos & Scene Hierarchy Outliner
 - [ ] **Phase 8:** Inspector Panel, Undo/Redo Transaction History & Telemetry Profiler
 - [ ] **Phase 9:** Full 3D Physics Engine (`KanVerse_Physics`) & Multi-Mode Simulation
 - [ ] **Phase 10:** Scene Serialization (`.kan`), Project Manager, Asset Pipeline & Shader Hot-Reload
@@ -201,7 +201,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ## Phase 8: Inspector Panel, Undo/Redo Transaction History & Telemetry Profiler
 
-- [ ] **Step 8.1:** Entity Inspector Panel & Component Property Drawers
+- [x] **Step 8.1:** Entity Inspector Panel & Component Property Drawers
   - *Target:* `Source/KanVerse_Kreator/Source/Panels/InspectorPanel.hpp/.cpp`
   - *Verification:* Specialized drawers for `Transform`, `MeshRenderer`, `SpriteRenderer`, `Camera`, `RigidBody`, `Collider`, and `Light` update the viewport live; supports Add/Remove Component menus.
 - [ ] **Step 8.2:** Command Pattern Undo/Redo History (`Cmd+Z` / `Cmd+Shift+Z`)
