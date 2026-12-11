@@ -218,7 +218,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 9.1:** Collision Shapes, Broadphase (`SAP` / `DBVT`) & `Raycast` / `SphereCast`
   - *Target:* `Source/KanVerse_Physics/KanVerse_Physics.xcodeproj`, `CollisionShapes.hpp`, `Broadphase.cpp`, `Raycast.cpp`
   - *Verification:* `Box`, `Sphere`, `Plane`, and `Mesh` colliders partition via Sweep & Prune / Dynamic BVH (culling static-static pairs) and support `RaycastAll`, `BoxCast`, and `SphereCast`.
-- [ ] **Step 9.2:** Narrowphase Collision Detection (`GJK` + `EPA` + Persistent Contact Manifolds)
+- [x] **Step 9.2:** Narrowphase Collision Detection (`GJK` + `EPA` + Persistent Contact Manifolds)
   - *Target:* `Source/KanVerse_Physics/Source/Narrowphase/GJK.cpp`, `EPA.cpp`, `ContactManifold.hpp`
   - *Verification:* Convex shapes resolve exact contact normals, penetration depths, and 4-point warm-started manifolds for stable box stacking.
 - [ ] **Step 9.3:** `RigidBody3D` Dynamics & Fixed Timestep Accumulator (`1/60s`)
