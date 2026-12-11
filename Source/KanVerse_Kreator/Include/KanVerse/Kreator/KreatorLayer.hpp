@@ -48,6 +48,7 @@ class ImGuiLayer;
 
 namespace KanVerse::Kreator {
 
+class NodeEditorPanel;
 class ViewportPanel;
 
 namespace UI {
@@ -227,6 +228,9 @@ private:
 
   /// Dockable center 3D Viewport panel hosting the off-screen framebuffer.
   std::unique_ptr<ViewportPanel> m_viewport_panel;
+
+  /// Dockable visual node graph editor panel.
+  std::unique_ptr<NodeEditorPanel> m_node_editor_panel;
 
   /// Active project display name shown in EditorTitleBar.
   std::string m_active_project_name{"KanVerse Kreator"};

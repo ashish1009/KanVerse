@@ -15,6 +15,11 @@
 		F100000F0000000000000001 /* IconAtlas.mm in Sources */ = {isa = PBXBuildFile; fileRef = F20000100000000000000001 /* IconAtlas.mm */; };
 		F10000100000000000000001 /* Dockspace.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F20000110000000000000001 /* Dockspace.hpp */; };
 		F10000110000000000000001 /* Dockspace.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000120000000000000001 /* Dockspace.cpp */; };
+		F10000120000000000000001 /* Pin.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F20000130000000000000001 /* Pin.hpp */; };
+		F10000130000000000000001 /* Node.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F20000140000000000000001 /* Node.hpp */; };
+		F10000140000000000000001 /* Link.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F20000150000000000000001 /* Link.hpp */; };
+		F10000150000000000000001 /* NodeCanvas.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F20000160000000000000001 /* NodeCanvas.hpp */; };
+		F10000160000000000000001 /* NodeCanvas.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000170000000000000001 /* NodeCanvas.cpp */; };
 		F10000030000000000000001 /* imgui.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000030000000000000001 /* imgui.cpp */; };
 		F10000040000000000000001 /* imgui_draw.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000040000000000000001 /* imgui_draw.cpp */; };
 		F10000050000000000000001 /* imgui_tables.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000050000000000000001 /* imgui_tables.cpp */; };
@@ -45,6 +50,11 @@
 		F20000100000000000000001 /* IconAtlas.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = IconAtlas.mm; sourceTree = "<group>"; };
 		F20000110000000000000001 /* Dockspace.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Dockspace.hpp; sourceTree = "<group>"; };
 		F20000120000000000000001 /* Dockspace.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Dockspace.cpp; sourceTree = "<group>"; };
+		F20000130000000000000001 /* Pin.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Pin.hpp; sourceTree = "<group>"; };
+		F20000140000000000000001 /* Node.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Node.hpp; sourceTree = "<group>"; };
+		F20000150000000000000001 /* Link.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Link.hpp; sourceTree = "<group>"; };
+		F20000160000000000000001 /* NodeCanvas.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = NodeCanvas.hpp; sourceTree = "<group>"; };
+		F20000170000000000000001 /* NodeCanvas.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = NodeCanvas.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -95,8 +105,20 @@
 				F200000D0000000000000001 /* Theme.hpp */,
 				F200000F0000000000000001 /* IconAtlas.hpp */,
 				F20000110000000000000001 /* Dockspace.hpp */,
+				F400000A0000000000000001 /* Graph */,
 			);
 			path = UI;
+			sourceTree = "<group>";
+		};
+		F400000A0000000000000001 /* Graph */ = {
+			isa = PBXGroup;
+			children = (
+				F20000130000000000000001 /* Pin.hpp */,
+				F20000140000000000000001 /* Node.hpp */,
+				F20000150000000000000001 /* Link.hpp */,
+				F20000160000000000000001 /* NodeCanvas.hpp */,
+			);
+			path = Graph;
 			sourceTree = "<group>";
 		};
 		F40000050000000000000001 /* Source */ = {
@@ -106,8 +128,17 @@
 				F200000E0000000000000001 /* Theme.cpp */,
 				F20000100000000000000001 /* IconAtlas.mm */,
 				F20000120000000000000001 /* Dockspace.cpp */,
+				F400000B0000000000000001 /* Graph */,
 			);
 			path = Source;
+			sourceTree = "<group>";
+		};
+		F400000B0000000000000001 /* Graph */ = {
+			isa = PBXGroup;
+			children = (
+				F20000170000000000000001 /* NodeCanvas.cpp */,
+			);
+			path = Graph;
 			sourceTree = "<group>";
 		};
 		F40000060000000000000001 /* Vendor */ = {
@@ -160,6 +191,10 @@
 				F100000C0000000000000001 /* Theme.hpp in Headers */,
 				F100000E0000000000000001 /* IconAtlas.hpp in Headers */,
 				F10000100000000000000001 /* Dockspace.hpp in Headers */,
+				F10000120000000000000001 /* Pin.hpp in Headers */,
+				F10000130000000000000001 /* Node.hpp in Headers */,
+				F10000140000000000000001 /* Link.hpp in Headers */,
+				F10000150000000000000001 /* NodeCanvas.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -227,6 +262,7 @@
 				F100000D0000000000000001 /* Theme.cpp in Sources */,
 				F100000F0000000000000001 /* IconAtlas.mm in Sources */,
 				F10000110000000000000001 /* Dockspace.cpp in Sources */,
+				F10000160000000000000001 /* NodeCanvas.cpp in Sources */,
 				F10000030000000000000001 /* imgui.cpp in Sources */,
 				F10000040000000000000001 /* imgui_draw.cpp in Sources */,
 				F10000050000000000000001 /* imgui_tables.cpp in Sources */,

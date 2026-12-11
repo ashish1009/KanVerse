@@ -162,7 +162,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ---
 
-## Phase 6: ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host
+## Phase 6: ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host (Complete)
 
 - [x] **Step 6.1:** `KanVerse_UI` Module & Dear ImGui Metal + Cocoa Integration
   - *Target:* `Source/KanVerse_UI/KanVerse_UI.xcodeproj`, `ImGuiLayer.hpp/.mm`
@@ -179,7 +179,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 6.5:** Off-Screen `MetalFramebuffer`, `EditorViewportPanel` & Procedural Infinite Grid
   - *Target:* `MetalFramebuffer.hpp/.mm`, `Source/KanVerse_Kreator/Source/Panels/ViewportPanel.hpp/.cpp`, `Shaders/InfiniteGrid.metal`
   - *Verification:* 3D scene renders into an off-screen color+depth `MTLTexture` inside the dockable `Viewport` panel (aspect-ratio lock Free/16:9/16:10/21:9/4:3, hover/focus input gating, orientation cube, overlay toolbar, and anti-aliased infinite grid with XYZ axes).
-- [ ] **Step 6.6:** `KanVerse_Graph` Visual Node Canvas & Link System
+- [x] **Step 6.6:** `KanVerse_Graph` Visual Node Canvas & Link System
   - *Target:* `Source/KanVerse_UI/Include/KanVerse/UI/Graph/NodeCanvas.hpp`, `Node.hpp`, `Pin.hpp`, `Link.hpp`, `Source/KanVerse_Kreator/Source/Panels/NodeEditorPanel.hpp/.cpp`
   - *Verification:* `KanVerse_Kreator` docks an interactive `Node Editor` canvas with an infinite grid, smooth zooming (0.1x to 2.0x), pan controls, multi-node marquee selection, typed pins (`Float`, `Vec2`, `Vec3`, `Vec4`, `Texture`, `Flow`), and Hermite/Cubic bezier links with wire cutting.
 

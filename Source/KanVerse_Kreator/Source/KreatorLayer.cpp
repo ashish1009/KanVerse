@@ -33,6 +33,7 @@
 #include <KanVerse/UI/ImGuiLayer.hpp>
 #include <KanVerse/UI/Theme.hpp>
 
+#include "Panels/NodeEditorPanel.hpp"
 #include "Panels/ViewportPanel.hpp"
 #include "Project/ProjectManager.hpp"
 #include "UI/EditorTitleBar.hpp"
@@ -326,6 +327,7 @@ void KreatorLayer::on_attach() {
 
   m_viewport_framebuffer.init(m_device, 1280U, 720U);
   m_viewport_panel = std::make_unique<ViewportPanel>();
+  m_node_editor_panel = std::make_unique<NodeEditorPanel>();
 
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
   m_title_bar->init(m_window);
@@ -818,6 +820,10 @@ void KreatorLayer::on_imgui_render() {
       m_viewport_framebuffer.get_color_texture(),
       view_mat,
       m_render_debug_mode);
+  }
+
+  if (m_node_editor_panel != nullptr) {
+    m_node_editor_panel->on_imgui_render();
   }
 
   ImGui::Begin("Scene Hierarchy");
