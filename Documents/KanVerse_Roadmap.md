@@ -215,7 +215,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ## Phase 9: Full 3D Physics Engine (`KanVerse_Physics`) & Multi-Mode Simulation
 
-- [ ] **Step 9.1:** Collision Shapes, Broadphase (`SAP` / `DBVT`) & `Raycast` / `SphereCast`
+- [x] **Step 9.1:** Collision Shapes, Broadphase (`SAP` / `DBVT`) & `Raycast` / `SphereCast`
   - *Target:* `Source/KanVerse_Physics/KanVerse_Physics.xcodeproj`, `CollisionShapes.hpp`, `Broadphase.cpp`, `Raycast.cpp`
   - *Verification:* `Box`, `Sphere`, `Plane`, and `Mesh` colliders partition via Sweep & Prune / Dynamic BVH (culling static-static pairs) and support `RaycastAll`, `BoxCast`, and `SphereCast`.
 - [ ] **Step 9.2:** Narrowphase Collision Detection (`GJK` + `EPA` + Persistent Contact Manifolds)
