@@ -213,7 +213,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ---
 
-## Phase 9: Full 3D Physics Engine (`KanVerse_Physics`) & Multi-Mode Simulation
+## Phase 9: Full 3D Physics Engine (`KanVerse_Physics`) & Multi-Mode Simulation (Complete)
 
 - [x] **Step 9.1:** Collision Shapes, Broadphase (`SAP` / `DBVT`) & `Raycast` / `SphereCast`
   - *Target:* `Source/KanVerse_Physics/KanVerse_Physics.xcodeproj`, `CollisionShapes.hpp`, `Broadphase.cpp`, `Raycast.cpp`
@@ -230,7 +230,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 9.5:** Continuous Collision Detection (CCD) & `TriggerVolume` Events
   - *Target:* `Source/KanVerse_Physics/Source/CCD.cpp`, `TriggerVolume.cpp`
   - *Verification:* Time-of-Impact (TOI) prevents fast projectiles from tunneling; `TriggerVolume` fires `OnTriggerEnter` / `Stay` / `Exit` without physical blocking.
-- [ ] **Step 9.6:** Multi-Mode Execution State Machine (`EditorMode`, `SimulatorMode`, `RunningMode`)
+- [x] **Step 9.6:** Multi-Mode Execution State Machine (`EditorMode`, `SimulatorMode`, `RunningMode`)
   - *Target:* `Source/KanVerse_Kreator/Source/Editor/ModeManager.hpp/.cpp`
   - *Verification:* Play/Pause/Step toolbar (`Cmd+P` / `Cmd+Shift+P`) captures an in-memory scene snapshot on Play, runs live physics/scripts in `SimulatorMode`, hides editor chrome in `RunningMode`, and restores exact pre-play state on Stop.
 

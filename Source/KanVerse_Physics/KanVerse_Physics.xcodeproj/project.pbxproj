@@ -12,6 +12,21 @@
 		AA1000030000000000000001 /* Raycast.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA2000030000000000000001 /* Raycast.hpp */; };
 		AA1000040000000000000001 /* Broadphase.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA2000040000000000000001 /* Broadphase.cpp */; };
 		AA1000050000000000000001 /* Raycast.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA2000050000000000000001 /* Raycast.cpp */; };
+		AA1000060000000000000001 /* ContactManifold.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA2000070000000000000001 /* ContactManifold.hpp */; };
+		AA1000070000000000000001 /* GJK.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA2000080000000000000001 /* GJK.hpp */; };
+		AA1000080000000000000001 /* GJK.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA2000090000000000000001 /* GJK.cpp */; };
+		AA1000090000000000000001 /* EPA.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA20000A0000000000000001 /* EPA.hpp */; };
+		AA10000A0000000000000001 /* EPA.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA20000B0000000000000001 /* EPA.cpp */; };
+		AA10000B0000000000000001 /* PhysicsComponents.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA20000C0000000000000001 /* PhysicsComponents.hpp */; };
+		AA10000C0000000000000001 /* PhysicsWorld.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA20000D0000000000000001 /* PhysicsWorld.hpp */; };
+		AA10000D0000000000000001 /* PhysicsWorld.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA20000E0000000000000001 /* PhysicsWorld.cpp */; };
+		AA10000E0000000000000001 /* Joints.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA20000F0000000000000001 /* Joints.hpp */; };
+		AA10000F0000000000000001 /* SequentialImpulseSolver.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA2000100000000000000001 /* SequentialImpulseSolver.hpp */; };
+		AA1000100000000000000001 /* SequentialImpulseSolver.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA2000110000000000000001 /* SequentialImpulseSolver.cpp */; };
+		AA1000110000000000000001 /* CCD.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA2000120000000000000001 /* CCD.hpp */; };
+		AA1000120000000000000001 /* CCD.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA2000130000000000000001 /* CCD.cpp */; };
+		AA1000130000000000000001 /* TriggerVolume.hpp in Headers */ = {isa = PBXBuildFile; fileRef = AA2000140000000000000001 /* TriggerVolume.hpp */; };
+		AA1000140000000000000001 /* TriggerVolume.cpp in Sources */ = {isa = PBXBuildFile; fileRef = AA2000150000000000000001 /* TriggerVolume.cpp */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -21,6 +36,21 @@
 		AA2000040000000000000001 /* Broadphase.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Broadphase.cpp; sourceTree = "<group>"; };
 		AA2000050000000000000001 /* Raycast.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Raycast.cpp; sourceTree = "<group>"; };
 		AA2000060000000000000001 /* libKanVerse_Physics.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_Physics.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		AA2000070000000000000001 /* ContactManifold.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ContactManifold.hpp; sourceTree = "<group>"; };
+		AA2000080000000000000001 /* GJK.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = GJK.hpp; sourceTree = "<group>"; };
+		AA2000090000000000000001 /* GJK.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = GJK.cpp; sourceTree = "<group>"; };
+		AA20000A0000000000000001 /* EPA.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = EPA.hpp; sourceTree = "<group>"; };
+		AA20000B0000000000000001 /* EPA.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = EPA.cpp; sourceTree = "<group>"; };
+		AA20000C0000000000000001 /* PhysicsComponents.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PhysicsComponents.hpp; sourceTree = "<group>"; };
+		AA20000D0000000000000001 /* PhysicsWorld.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PhysicsWorld.hpp; sourceTree = "<group>"; };
+		AA20000E0000000000000001 /* PhysicsWorld.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PhysicsWorld.cpp; sourceTree = "<group>"; };
+		AA20000F0000000000000001 /* Joints.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Joints.hpp; sourceTree = "<group>"; };
+		AA2000100000000000000001 /* SequentialImpulseSolver.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SequentialImpulseSolver.hpp; sourceTree = "<group>"; };
+		AA2000110000000000000001 /* SequentialImpulseSolver.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SequentialImpulseSolver.cpp; sourceTree = "<group>"; };
+		AA2000120000000000000001 /* CCD.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = CCD.hpp; sourceTree = "<group>"; };
+		AA2000130000000000000001 /* CCD.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = CCD.cpp; sourceTree = "<group>"; };
+		AA2000140000000000000001 /* TriggerVolume.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TriggerVolume.hpp; sourceTree = "<group>"; };
+		AA2000150000000000000001 /* TriggerVolume.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TriggerVolume.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -62,20 +92,59 @@
 		AA4000040000000000000001 /* Physics */ = {
 			isa = PBXGroup;
 			children = (
+				AA4000080000000000000001 /* ECS */,
 				AA2000010000000000000001 /* CollisionShapes.hpp */,
 				AA2000020000000000000001 /* Broadphase.hpp */,
 				AA2000030000000000000001 /* Raycast.hpp */,
+				AA2000070000000000000001 /* ContactManifold.hpp */,
+				AA2000080000000000000001 /* GJK.hpp */,
+				AA20000A0000000000000001 /* EPA.hpp */,
+				AA20000D0000000000000001 /* PhysicsWorld.hpp */,
+				AA20000F0000000000000001 /* Joints.hpp */,
+				AA2000100000000000000001 /* SequentialImpulseSolver.hpp */,
+				AA2000120000000000000001 /* CCD.hpp */,
+				AA2000140000000000000001 /* TriggerVolume.hpp */,
 			);
 			path = Physics;
+			sourceTree = "<group>";
+		};
+		AA4000080000000000000001 /* ECS */ = {
+			isa = PBXGroup;
+			children = (
+				AA20000C0000000000000001 /* PhysicsComponents.hpp */,
+			);
+			path = ECS;
 			sourceTree = "<group>";
 		};
 		AA4000050000000000000001 /* Source */ = {
 			isa = PBXGroup;
 			children = (
 				AA4000070000000000000001 /* Broadphase */,
+				AA4000090000000000000001 /* Narrowphase */,
+				AA40000A0000000000000001 /* Solver */,
 				AA2000050000000000000001 /* Raycast.cpp */,
+				AA20000E0000000000000001 /* PhysicsWorld.cpp */,
+				AA2000130000000000000001 /* CCD.cpp */,
+				AA2000150000000000000001 /* TriggerVolume.cpp */,
 			);
 			path = Source;
+			sourceTree = "<group>";
+		};
+		AA4000090000000000000001 /* Narrowphase */ = {
+			isa = PBXGroup;
+			children = (
+				AA2000090000000000000001 /* GJK.cpp */,
+				AA20000B0000000000000001 /* EPA.cpp */,
+			);
+			path = Narrowphase;
+			sourceTree = "<group>";
+		};
+		AA40000A0000000000000001 /* Solver */ = {
+			isa = PBXGroup;
+			children = (
+				AA2000110000000000000001 /* SequentialImpulseSolver.cpp */,
+			);
+			path = Solver;
 			sourceTree = "<group>";
 		};
 		AA4000070000000000000001 /* Broadphase */ = {
@@ -104,6 +173,15 @@
 				AA1000010000000000000001 /* CollisionShapes.hpp in Headers */,
 				AA1000020000000000000001 /* Broadphase.hpp in Headers */,
 				AA1000030000000000000001 /* Raycast.hpp in Headers */,
+				AA1000060000000000000001 /* ContactManifold.hpp in Headers */,
+				AA1000070000000000000001 /* GJK.hpp in Headers */,
+				AA1000090000000000000001 /* EPA.hpp in Headers */,
+				AA10000B0000000000000001 /* PhysicsComponents.hpp in Headers */,
+				AA10000C0000000000000001 /* PhysicsWorld.hpp in Headers */,
+				AA10000E0000000000000001 /* Joints.hpp in Headers */,
+				AA10000F0000000000000001 /* SequentialImpulseSolver.hpp in Headers */,
+				AA1000110000000000000001 /* CCD.hpp in Headers */,
+				AA1000130000000000000001 /* TriggerVolume.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -169,6 +247,12 @@
 			files = (
 				AA1000040000000000000001 /* Broadphase.cpp in Sources */,
 				AA1000050000000000000001 /* Raycast.cpp in Sources */,
+				AA1000080000000000000001 /* GJK.cpp in Sources */,
+				AA10000A0000000000000001 /* EPA.cpp in Sources */,
+				AA10000D0000000000000001 /* PhysicsWorld.cpp in Sources */,
+				AA1000100000000000000001 /* SequentialImpulseSolver.cpp in Sources */,
+				AA1000120000000000000001 /* CCD.cpp in Sources */,
+				AA1000140000000000000001 /* TriggerVolume.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

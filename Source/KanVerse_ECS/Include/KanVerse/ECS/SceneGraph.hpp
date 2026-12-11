@@ -14,6 +14,7 @@
 
 #include <KanVerse/ECS/EntityID.hpp>
 #include <KanVerse/ECS/Registry.hpp>
+#include <KanVerse/Math/Mat4x4.hpp>
 
 #include <cstddef>
 #include <vector>

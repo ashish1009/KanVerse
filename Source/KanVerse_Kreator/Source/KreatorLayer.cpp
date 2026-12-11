@@ -6,9 +6,12 @@
  * @date 2026
  */
 
+#include "Editor/ModeManager.hpp"
 #include "Editor/TransformGizmo.hpp"
 #include "Editor/UndoStack.hpp"
 #include "Editor/ViewportPicker.hpp"
+
+#include <KanVerse/Physics/PhysicsWorld.hpp>
 
 #include <KanVerse/Core/Application.hpp>
 #include <KanVerse/Core/Assert.hpp>
@@ -350,6 +353,8 @@ void KreatorLayer::on_attach() {
   m_console_panel = std::make_unique<ConsolePanel>();
   m_selection_manager = std::make_unique<SelectionManager>();
   m_command_history = std::make_unique<CommandHistory>();
+  m_mode_manager = std::make_unique<ModeManager>();
+  m_physics_world = std::make_unique<KanVerse::Physics::PhysicsWorld>();
   m_transform_gizmo = std::make_unique<TransformGizmo>();
 
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
@@ -587,39 +592,59 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
   } else {
     m_rotation_speed = 1.0f;
   }
-  m_cube_angle += m_rotation_speed * ts.get_seconds();
-
-  const bool script_entity_selected =
-    (m_selection_manager != nullptr) &&
-    std::any_of(
-      m_selection_manager->get_selected_entities().begin(),
-      m_selection_manager->get_selected_entities().end(),
-      [](const KanVerse::ECS::Entity& entity) {
-        return entity.is_valid() && entity.has<KanVerse::ECS::NativeScriptComponent>();
-      });
-
-  if (!gizmo_using && !script_entity_selected) {
-    KanVerse::ECS::Systems::NativeScriptSystem::on_update(m_registry, ts);
+  if (m_title_bar != nullptr && m_mode_manager != nullptr && m_physics_world != nullptr) {
+    const bool title_playing = m_title_bar->is_playing();
+    const bool title_paused = m_title_bar->is_paused();
+    if (title_playing != m_prev_title_playing) {
+      if (title_playing) {
+        m_mode_manager->enter_simulator(m_registry, *m_physics_world);
+      } else {
+        m_mode_manager->stop_and_restore(m_registry, *m_physics_world, m_scene_graph);
+      }
+    }
+    if (title_paused != m_prev_title_paused && m_mode_manager->is_playing()) {
+      m_mode_manager->set_paused(title_paused);
+    }
+    m_prev_title_playing = title_playing;
+    m_prev_title_paused = title_paused;
   }
 
-  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::TagComponent>().each(
-    [this, gizmo_using](KanVerse::ECS::EntityID id,
-                        KanVerse::ECS::TransformComponent& transform,
-                        const KanVerse::ECS::TagComponent& tag) {
-      if (gizmo_using ||
-          (m_selection_manager != nullptr && m_selection_manager->is_selected(id))) {
-        return;
-      }
-      if (tag.tag == "Earth") {
-        transform.set_rotation(
-          KanVerse::Math::Quat::from_axis_angle(
-            KanVerse::Math::Vec3{0.0f, 0.0f, 1.0f},
-            m_cube_angle * 2.0f));
-      } else if (tag.tag == "Moon") {
-        transform.set_rotation(
-          KanVerse::Math::Quat::from_axis_angle(KanVerse::Math::Vec3::up(), m_cube_angle * 3.0f));
-      }
-    });
+  const bool single_step =
+    (m_mode_manager != nullptr) && m_mode_manager->consume_single_step();
+  const bool sim_active =
+    (m_mode_manager != nullptr) &&
+    m_mode_manager->is_playing() &&
+    (!m_mode_manager->is_paused() || single_step);
+
+  if (sim_active) {
+    const float sim_dt = single_step
+      ? KanVerse::Physics::PhysicsWorld::k_fixed_dt
+      : ts.get_seconds();
+    m_cube_angle += m_rotation_speed * sim_dt;
+
+    if (m_physics_world != nullptr) {
+      (void)m_physics_world->step(sim_dt);
+    }
+
+    KanVerse::ECS::Systems::NativeScriptSystem::on_update(
+      m_registry,
+      KanVerse::Core::TimeStep{sim_dt});
+
+    m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::TagComponent>().each(
+      [this](KanVerse::ECS::EntityID /*id*/,
+             KanVerse::ECS::TransformComponent& transform,
+             const KanVerse::ECS::TagComponent& tag) {
+        if (tag.tag == "Earth") {
+          transform.set_rotation(
+            KanVerse::Math::Quat::from_axis_angle(
+              KanVerse::Math::Vec3{0.0f, 0.0f, 1.0f},
+              m_cube_angle * 2.0f));
+        } else if (tag.tag == "Moon") {
+          transform.set_rotation(
+            KanVerse::Math::Quat::from_axis_angle(KanVerse::Math::Vec3::up(), m_cube_angle * 3.0f));
+        }
+      });
+  }
 
   m_scene_graph.update_transforms();
 
@@ -912,6 +937,46 @@ void KreatorLayer::on_imgui_render() {
     }
   }
 
+  if (m_mode_manager != nullptr && m_physics_world != nullptr && !ImGui::GetIO().WantTextInput) {
+    using KanVerse::Platform::Input;
+    using KanVerse::Platform::KeyCode;
+
+    const bool hw_cmd =
+      Input::is_key_pressed(KeyCode::LeftCommand) ||
+      Input::is_key_pressed(KeyCode::RightCommand);
+    const bool hw_shift =
+      Input::is_key_pressed(KeyCode::LeftShift) ||
+      Input::is_key_pressed(KeyCode::RightShift);
+    const bool hw_p = Input::is_key_pressed(KeyCode::P);
+    static bool s_hw_cmd_p_was_down = false;
+    const bool hw_cmd_p = hw_cmd && hw_p;
+    const bool hw_cmd_p_triggered = hw_cmd_p && !s_hw_cmd_p_was_down;
+    s_hw_cmd_p_was_down = hw_cmd_p;
+
+    const bool imgui_play =
+      ImGui::IsKeyChordPressed(ImGuiMod_Super | ImGuiKey_P) ||
+      ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_P);
+    const bool imgui_pause =
+      ImGui::IsKeyChordPressed(ImGuiMod_Super | ImGuiMod_Shift | ImGuiKey_P) ||
+      ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_P);
+
+    if (imgui_pause || (hw_cmd_p_triggered && hw_shift)) {
+      m_mode_manager->toggle_pause();
+    } else if (imgui_play || (hw_cmd_p_triggered && !hw_shift)) {
+      if (m_mode_manager->is_playing()) {
+        m_mode_manager->stop_and_restore(m_registry, *m_physics_world, m_scene_graph);
+      } else {
+        m_mode_manager->enter_simulator(m_registry, *m_physics_world);
+      }
+    } else if (m_mode_manager->get_mode() == EditorMode::Running &&
+               ImGui::IsKeyPressed(ImGuiKey_Escape, false)) {
+      m_mode_manager->stop_and_restore(m_registry, *m_physics_world, m_scene_graph);
+    }
+  }
+
+  const bool chrome_visible =
+    (m_mode_manager == nullptr) || m_mode_manager->is_editor_chrome_visible();
+
   KanVerse::UI::Dockspace::begin(UI::EditorTitleBar::k_title_bar_height);
 
   if (m_viewport_panel != nullptr) {
@@ -930,7 +995,7 @@ void KreatorLayer::on_imgui_render() {
       m_viewport_framebuffer.get_color_texture(),
       view_mat,
       m_render_debug_mode,
-      m_transform_gizmo.get(),
+      chrome_visible ? m_transform_gizmo.get() : nullptr,
       &m_registry,
       selection_ptr,
       &active_camera,
@@ -989,59 +1054,108 @@ void KreatorLayer::on_imgui_render() {
     }
   }
 
-  if (m_node_editor_panel != nullptr) {
-    m_node_editor_panel->on_imgui_render();
+  if (chrome_visible) {
+    if (m_node_editor_panel != nullptr) {
+      m_node_editor_panel->on_imgui_render();
+    }
+
+    if (m_scene_hierarchy_panel != nullptr && m_selection_manager != nullptr) {
+      const bool viewport_focused =
+        (m_viewport_panel != nullptr) &&
+        (m_viewport_panel->is_focused() || m_viewport_panel->is_hovered());
+      m_scene_hierarchy_panel->on_imgui_render(
+        m_registry,
+        m_scene_graph,
+        *m_selection_manager,
+        HierarchyCreationMeshes{
+          m_cube_mesh,
+          m_sphere_mesh,
+          m_torus_mesh,
+          m_cylinder_mesh,
+          m_white_texture
+        },
+        viewport_focused,
+        m_command_history.get());
+    }
+
+    if (m_inspector_panel != nullptr && m_selection_manager != nullptr) {
+      m_inspector_panel->on_imgui_render(
+        m_registry,
+        m_scene_graph,
+        *m_selection_manager,
+        HierarchyCreationMeshes{
+          m_cube_mesh,
+          m_sphere_mesh,
+          m_torus_mesh,
+          m_cylinder_mesh,
+          m_white_texture
+        },
+        m_command_history.get());
+    }
+
+    ImGui::Begin("Content Browser");
+    ImGui::TextColored(ImVec4(0.55f, 0.55f, 0.58f, 1.0f),
+                       "Project Root: %s",
+                       m_active_project_name.c_str());
+    ImGui::End();
+
+    if (m_show_profiler_panel && m_profiler_panel != nullptr) {
+      m_profiler_panel->on_imgui_render(&m_show_profiler_panel);
+    }
+
+    if (m_show_console_panel && m_console_panel != nullptr) {
+      m_console_panel->on_imgui_render(&m_show_console_panel);
+    }
   }
 
-  if (m_scene_hierarchy_panel != nullptr && m_selection_manager != nullptr) {
-    const bool viewport_focused =
-      (m_viewport_panel != nullptr) &&
-      (m_viewport_panel->is_focused() || m_viewport_panel->is_hovered());
-    m_scene_hierarchy_panel->on_imgui_render(
-      m_registry,
-      m_scene_graph,
-      *m_selection_manager,
-      HierarchyCreationMeshes{
-        m_cube_mesh,
-        m_sphere_mesh,
-        m_torus_mesh,
-        m_cylinder_mesh,
-        m_white_texture
-      },
-      viewport_focused,
-      m_command_history.get());
-  }
+  if (m_mode_manager != nullptr && m_physics_world != nullptr) {
+    ImGui::Begin("Simulation");
+    const char* status = m_mode_manager->get_status_label();
+    const ImVec4 status_col =
+      (m_mode_manager->is_paused()) ? ImVec4(0.95f, 0.72f, 0.22f, 1.0f) :
+      (m_mode_manager->get_mode() == EditorMode::Simulator) ? ImVec4(0.32f, 0.78f, 0.45f, 1.0f) :
+      (m_mode_manager->get_mode() == EditorMode::Running) ? ImVec4(0.23f, 0.51f, 0.96f, 1.0f) :
+      ImVec4(0.60f, 0.62f, 0.68f, 1.0f);
+    ImGui::TextColored(status_col, "[%s]", status);
+    ImGui::SameLine();
 
-  if (m_inspector_panel != nullptr && m_selection_manager != nullptr) {
-    m_inspector_panel->on_imgui_render(
-      m_registry,
-      m_scene_graph,
-      *m_selection_manager,
-      HierarchyCreationMeshes{
-        m_cube_mesh,
-        m_sphere_mesh,
-        m_torus_mesh,
-        m_cylinder_mesh,
-        m_white_texture
-      },
-      m_command_history.get());
-  }
-
-  ImGui::Begin("Content Browser");
-  ImGui::TextColored(ImVec4(0.55f, 0.55f, 0.58f, 1.0f),
-                     "Project Root: %s",
-                     m_active_project_name.c_str());
-  ImGui::End();
-
-  if (m_show_profiler_panel && m_profiler_panel != nullptr) {
-    m_profiler_panel->on_imgui_render(&m_show_profiler_panel);
-  }
-
-  if (m_show_console_panel && m_console_panel != nullptr) {
-    m_console_panel->on_imgui_render(&m_show_console_panel);
+    if (m_mode_manager->get_mode() != EditorMode::Simulator) {
+      if (ImGui::SmallButton("Simulate (Cmd+P)")) {
+        m_mode_manager->enter_simulator(m_registry, *m_physics_world);
+      }
+      ImGui::SameLine();
+    }
+    if (m_mode_manager->get_mode() != EditorMode::Running) {
+      if (ImGui::SmallButton("Run Game")) {
+        m_mode_manager->enter_running(m_registry, *m_physics_world);
+      }
+      ImGui::SameLine();
+    }
+    if (m_mode_manager->is_playing()) {
+      if (ImGui::SmallButton(m_mode_manager->is_paused() ? "Resume" : "Pause")) {
+        m_mode_manager->toggle_pause();
+      }
+      ImGui::SameLine();
+      if (m_mode_manager->is_paused()) {
+        if (ImGui::SmallButton("Step")) {
+          m_mode_manager->request_single_step();
+        }
+        ImGui::SameLine();
+      }
+      ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.75f, 0.22f, 0.22f, 1.0f));
+      if (ImGui::SmallButton("Stop")) {
+        m_mode_manager->stop_and_restore(m_registry, *m_physics_world, m_scene_graph);
+      }
+      ImGui::PopStyleColor();
+    }
+    ImGui::End();
   }
 
   KanVerse::UI::Dockspace::end();
+
+  const std::string status_project = (m_mode_manager != nullptr)
+    ? (m_active_project_name + " [" + m_mode_manager->get_status_label() + "]")
+    : m_active_project_name;
 
   KanVerse::UI::Dockspace::render_status_bar(
     fps,
@@ -1049,7 +1163,7 @@ void KreatorLayer::on_imgui_render() {
     m_registry.get_alive_count(),
     (m_console_panel != nullptr) ? m_console_panel->get_warning_count() : 0U,
     (m_console_panel != nullptr) ? m_console_panel->get_error_count() : 0U,
-    m_active_project_name);
+    status_project);
 
   if (m_show_demo_window) {
     ImGui::ShowDemoWindow(&m_show_demo_window);

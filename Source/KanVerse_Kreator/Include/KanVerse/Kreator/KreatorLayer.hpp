@@ -48,11 +48,16 @@ namespace KanVerse::UI {
 class ImGuiLayer;
 } // namespace KanVerse::UI
 
+namespace KanVerse::Physics {
+class PhysicsWorld;
+} // namespace KanVerse::Physics
+
 namespace KanVerse::Kreator {
 
 class CommandHistory;
 class ConsolePanel;
 class InspectorPanel;
+class ModeManager;
 class NodeEditorPanel;
 class ProfilerPanel;
 class SceneHierarchyPanel;
@@ -259,6 +264,12 @@ private:
   /// Bounded 200-depth Undo/Redo command history.
   std::unique_ptr<CommandHistory> m_command_history;
 
+  /// Multi-mode execution state machine (Editor, Simulator, Running).
+  std::unique_ptr<ModeManager> m_mode_manager;
+
+  /// 3D rigid body physics simulation world.
+  std::unique_ptr<KanVerse::Physics::PhysicsWorld> m_physics_world;
+
   /// Interactive 3D Translate/Rotate/Scale gizmo controller.
   std::unique_ptr<TransformGizmo> m_transform_gizmo;
 
@@ -280,6 +291,10 @@ private:
 
   /// Controls visibility of the dockable Console panel.
   bool m_show_console_panel{true};
+
+  /// Tracks previous EditorTitleBar Play/Pause states to sync ModeManager transitions.
+  bool m_prev_title_playing{false};
+  bool m_prev_title_paused{false};
 };
 
 } // namespace KanVerse::Kreator

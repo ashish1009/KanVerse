@@ -23,6 +23,7 @@
 		B100000E0000000000000001 /* UndoStack.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200001B0000000000000001 /* UndoStack.cpp */; };
 		B100000F0000000000000001 /* ProfilerPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200001D0000000000000001 /* ProfilerPanel.cpp */; };
 		B10000100000000000000001 /* ConsolePanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200001F0000000000000001 /* ConsolePanel.cpp */; };
+		B10000110000000000000001 /* ModeManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000210000000000000001 /* ModeManager.cpp */; };
 		B25159D930C801AB004F9870 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
@@ -71,6 +72,8 @@
 		B200001E0000000000000001 /* ProfilerPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ProfilerPanel.hpp; sourceTree = "<group>"; };
 		B200001F0000000000000001 /* ConsolePanel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConsolePanel.cpp; sourceTree = "<group>"; };
 		B20000200000000000000001 /* ConsolePanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ConsolePanel.hpp; sourceTree = "<group>"; };
+		B20000210000000000000001 /* ModeManager.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ModeManager.cpp; sourceTree = "<group>"; };
+		B20000220000000000000001 /* ModeManager.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ModeManager.hpp; sourceTree = "<group>"; };
 		B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -127,6 +130,8 @@
 				B20000150000000000000001 /* TransformGizmo.cpp */,
 				B200001C0000000000000001 /* UndoStack.hpp */,
 				B200001B0000000000000001 /* UndoStack.cpp */,
+				B20000220000000000000001 /* ModeManager.hpp */,
+				B20000210000000000000001 /* ModeManager.cpp */,
 			);
 			path = Editor;
 			sourceTree = "<group>";
@@ -278,6 +283,7 @@
 				B100000E0000000000000001 /* UndoStack.cpp in Sources */,
 				B100000F0000000000000001 /* ProfilerPanel.cpp in Sources */,
 				B10000100000000000000001 /* ConsolePanel.cpp in Sources */,
+				B10000110000000000000001 /* ModeManager.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -359,6 +365,7 @@
 					"$(SRCROOT)/../KanVerse_Platform/Include",
 					"$(SRCROOT)/../KanVerse_Renderer/Include",
 					"$(SRCROOT)/../KanVerse_ECS/Include",
+					"$(SRCROOT)/../KanVerse_Physics/Include",
 					"$(SRCROOT)/../KanVerse_UI/Include",
 					"$(SRCROOT)/../KanVerse_UI/Vendor/imgui",
 				);
@@ -367,6 +374,7 @@
 					"$(inherited)",
 					"-lKanVerse_Renderer",
 					"-lKanVerse_UI",
+					"-lKanVerse_Physics",
 					"-lKanVerse_ECS",
 					"-lKanVerse_Platform",
 					"-lKanVerse_Core",
@@ -396,6 +404,7 @@
 					"$(SRCROOT)/../KanVerse_Platform/Include",
 					"$(SRCROOT)/../KanVerse_Renderer/Include",
 					"$(SRCROOT)/../KanVerse_ECS/Include",
+					"$(SRCROOT)/../KanVerse_Physics/Include",
 					"$(SRCROOT)/../KanVerse_UI/Include",
 					"$(SRCROOT)/../KanVerse_UI/Vendor/imgui",
 				);
@@ -404,6 +413,7 @@
 					"$(inherited)",
 					"-lKanVerse_Renderer",
 					"-lKanVerse_UI",
+					"-lKanVerse_Physics",
 					"-lKanVerse_ECS",
 					"-lKanVerse_Platform",
 					"-lKanVerse_Core",
