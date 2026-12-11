@@ -467,31 +467,31 @@ void InspectorPanel::on_imgui_render(
       }
 
       float mass = rb.mass;
-      if (ImGui::DragFloat("Mass", &mass, 0.1f, 0.0f, 10000.0f, "%.2f kg")) {
+      if (ImGui::DragFloat("Mass", &mass, 0.1f, 0.001f, 10000.0f, "%.3f kg")) {
         rb.set_mass(mass);
       }
-      activated = activated || ImGui::IsItemActivated();
-      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
-
-      ImGui::DragFloat("Linear Damping", &rb.linear_damping, 0.01f, 0.0f, 1.0f, "%.2f");
-      activated = activated || ImGui::IsItemActivated();
-      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
-
-      ImGui::DragFloat("Angular Damping", &rb.angular_damping, 0.01f, 0.0f, 1.0f, "%.2f");
-      activated = activated || ImGui::IsItemActivated();
-      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
-
-      ImGui::DragFloat("Restitution", &rb.restitution, 0.02f, 0.0f, 1.0f, "%.2f");
-      activated = activated || ImGui::IsItemActivated();
-      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
-
-      ImGui::DragFloat("Friction", &rb.friction, 0.02f, 0.0f, 2.0f, "%.2f");
       activated = activated || ImGui::IsItemActivated();
       deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
 
       if (ImGui::Checkbox("Use Gravity", &rb.use_gravity)) {
         immediate_commit = true;
       }
+
+      ImGui::SliderFloat("Bounciness (Restitution)", &rb.restitution, 0.0f, 1.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      ImGui::SliderFloat("Friction", &rb.friction, 0.0f, 1.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      ImGui::SliderFloat("Linear Damping", &rb.linear_damping, 0.0f, 1.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      ImGui::SliderFloat("Angular Damping", &rb.angular_damping, 0.0f, 1.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
 
       if (activated) {
         s_rb_edit_id = entity_id;

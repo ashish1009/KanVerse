@@ -12,11 +12,14 @@
 #include <KanVerse/Physics/PhysicsWorld.hpp>
 
 #include <algorithm>
+#include <array>
 #include <cmath>
 
 namespace KanVerse::Physics {
 
 namespace {
+
+std::vector<std::array<float, ContactManifold::k_max_contacts>> g_restitution_biases;
 
 [[nodiscard]] Math::Vec3 mul_mat3_vec3(const Math::Mat4x4& m,
                                          const Math::Vec3& v) noexcept {
@@ -82,6 +85,37 @@ void SequentialImpulseSolver::solve(
     return;
   }
 
+  g_restitution_biases.resize(manifolds.size());
+  constexpr float k_rest_velocity_threshold = 0.5f;
+
+  for (std::size_t mi = 0U; mi < manifolds.size(); ++mi) {
+    g_restitution_biases[mi].fill(0.0f);
+    ContactManifold& manifold = manifolds[mi];
+    const auto it_a = bodies.find(manifold.body_a);
+    const auto it_b = bodies.find(manifold.body_b);
+    if (it_a == bodies.end() || it_b == bodies.end()) {
+      continue;
+    }
+
+    const PhysicsBodyState& a = it_a->second;
+    const PhysicsBodyState& b = it_b->second;
+    const float restitution = std::max(a.restitution, b.restitution);
+
+    for (std::uint32_t ci = 0U; ci < manifold.count; ++ci) {
+      ContactPoint& cp = manifold.points[ci];
+      const Math::Vec3 r_a = cp.world_point_a - a.position;
+      const Math::Vec3 r_b = cp.world_point_b - b.position;
+      const Math::Vec3 v_a = a.linear_velocity + Math::Vec3::cross(a.angular_velocity, r_a);
+      const Math::Vec3 v_b = b.linear_velocity + Math::Vec3::cross(b.angular_velocity, r_b);
+      const float vn = Math::Vec3::dot(v_b - v_a, cp.normal);
+
+      if (vn < -k_rest_velocity_threshold && restitution > 0.0f) {
+        g_restitution_biases[mi][ci] = -restitution * vn;
+        cp.normal_impulse = 0.0f;
+      }
+    }
+  }
+
   warm_start(bodies, manifolds);
 
   for (int iter = 0; iter < m_settings.velocity_iterations; ++iter) {
@@ -132,7 +166,8 @@ void SequentialImpulseSolver::solve_contacts(
   float dt) const {
   const float inv_dt = 1.0f / dt;
 
-  for (ContactManifold& manifold : manifolds) {
+  for (std::size_t mi = 0U; mi < manifolds.size(); ++mi) {
+    ContactManifold& manifold = manifolds[mi];
     const auto it_a = bodies.find(manifold.body_a);
     const auto it_b = bodies.find(manifold.body_b);
     if (it_a == bodies.end() || it_b == bodies.end()) {
@@ -145,7 +180,6 @@ void SequentialImpulseSolver::solve_contacts(
       continue;
     }
 
-    const float restitution = std::max(a.restitution, b.restitution);
     const float friction = std::sqrt(std::max(0.0f, a.friction * b.friction));
 
     for (std::uint32_t i = 0U; i < manifold.count; ++i) {
@@ -153,7 +187,7 @@ void SequentialImpulseSolver::solve_contacts(
       const Math::Vec3 r_a = cp.world_point_a - a.position;
       const Math::Vec3 r_b = cp.world_point_b - b.position;
 
-      // 1. Normal impulse with Baumgarte stabilization + thresholded restitution.
+      // 1. Normal impulse with Baumgarte stabilization + precomputed restitution bias.
       {
         const Math::Vec3 v_a = a.linear_velocity + Math::Vec3::cross(a.angular_velocity, r_a);
         const Math::Vec3 v_b = b.linear_velocity + Math::Vec3::cross(b.angular_velocity, r_b);
@@ -164,10 +198,11 @@ void SequentialImpulseSolver::solve_contacts(
           (m_settings.baumgarte_beta * inv_dt) *
           std::max(0.0f, cp.penetration - m_settings.penetration_slop);
         const float bounce =
-          (v_n < -m_settings.restitution_threshold) ? (-restitution * v_n) : 0.0f;
+          (mi < g_restitution_biases.size()) ? g_restitution_biases[mi][i] : 0.0f;
+        const float target_vel = std::max(baumgarte, bounce);
 
         const float eff_mass = compute_effective_mass(a, b, r_a, r_b, cp.normal);
-        const float delta_lambda = (-v_n + baumgarte + bounce) * eff_mass;
+        const float delta_lambda = (-v_n + target_vel) * eff_mass;
 
         const float old_impulse = cp.normal_impulse;
         cp.normal_impulse = std::max(0.0f, old_impulse + delta_lambda);

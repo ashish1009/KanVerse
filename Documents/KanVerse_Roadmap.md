@@ -14,8 +14,8 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Phase 5:** ECS Scene Graph, Task Scheduler, Scripting & Metal Forward/Shadow Rendering
 - [x] **Phase 6:** ImGui Metal Docking, Custom Chrome, Welcome Screen & Viewport Host
 - [x] **Phase 7:** Ray Picking, Interactive 3D Transform Gizmos & Scene Hierarchy Outliner
-- [ ] **Phase 8:** Inspector Panel, Undo/Redo Transaction History & Telemetry Profiler
-- [ ] **Phase 9:** Full 3D Physics Engine (`KanVerse_Physics`) & Multi-Mode Simulation
+- [x] **Phase 8:** Inspector Panel, Undo/Redo Transaction History & Telemetry Profiler
+- [x] **Phase 9:** Full 3D Physics Engine (`KanVerse_Physics`) & Multi-Mode Simulation
 - [ ] **Phase 10:** Scene Serialization (`.kan`), Project Manager, Asset Pipeline & Shader Hot-Reload
 - [ ] **Phase 11:** `KanVerse_Battle` Core: FPS/TPS Controller, Guardhouse Compound, Puzzles & Combat
 - [ ] **Phase 12:** Environment Lighting, Procedural Skybox, Fog, HDR Bloom & Particle VFX
