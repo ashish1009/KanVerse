@@ -150,6 +150,9 @@ public:
   void on_event(KanVerse::Core::Events::Event& event) override;
 
 private:
+  void sync_ecs_to_physics();
+  void sync_physics_to_ecs();
+
   /// Metal GPU device and master command queue.
   KanVerse::Renderer::Metal::MetalDevice m_device;
 

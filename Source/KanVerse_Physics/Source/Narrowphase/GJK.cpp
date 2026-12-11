@@ -10,6 +10,9 @@
 
 #include <KanVerse/Math/MathCommon.hpp>
 
+#include <algorithm>
+#include <cmath>
+
 namespace KanVerse::Physics {
 
 namespace {
@@ -180,9 +183,15 @@ bool gjk_intersect(
   out_simplex.push_front(initial);
   direction = -initial.point;
 
-  for (std::uint32_t iter = 0U; iter < max_iterations; ++iter) {
-    if (direction.length_squared() <= Math::EPSILON) {
-      return true;
+  constexpr std::uint32_t k_hard_max_iterations = 32U;
+  const std::uint32_t clamped_iters = std::min(max_iterations, k_hard_max_iterations);
+
+  for (std::uint32_t iter = 0U; iter < clamped_iters; ++iter) {
+    if (!std::isfinite(direction.x) ||
+        !std::isfinite(direction.y) ||
+        !std::isfinite(direction.z) ||
+        direction.length_squared() < 1e-8f) {
+      return false;
     }
 
     const SimplexPoint support = compute_minkowski_support(
@@ -191,6 +200,12 @@ bool gjk_intersect(
       shape_b,
       transform_b,
       direction);
+
+    if (!std::isfinite(support.point.x) ||
+        !std::isfinite(support.point.y) ||
+        !std::isfinite(support.point.z)) {
+      return false;
+    }
 
     if (Math::Vec3::dot(support.point, direction) <= 0.0f) {
       return false;

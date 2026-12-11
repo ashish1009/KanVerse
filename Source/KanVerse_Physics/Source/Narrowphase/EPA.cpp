@@ -30,30 +30,39 @@ struct PolytopeFace {
   float distance{0.0f};
 };
 
-[[nodiscard]] PolytopeFace make_face(const std::vector<SimplexPoint>& vertices,
-                                     std::uint32_t i0,
-                                     std::uint32_t i1,
-                                     std::uint32_t i2) noexcept {
+[[nodiscard]] bool is_finite_vec3(const Math::Vec3& v) noexcept {
+  return std::isfinite(v.x) && std::isfinite(v.y) && std::isfinite(v.z);
+}
+
+[[nodiscard]] bool make_face(const std::vector<SimplexPoint>& vertices,
+                             std::uint32_t i0,
+                             std::uint32_t i1,
+                             std::uint32_t i2,
+                             PolytopeFace& out_face) noexcept {
   const Math::Vec3& a = vertices[i0].point;
   const Math::Vec3& b = vertices[i1].point;
   const Math::Vec3& c = vertices[i2].point;
 
   Math::Vec3 normal = Math::Vec3::cross(b - a, c - a);
   const float len_sq = normal.length_squared();
-  if (len_sq > Math::EPSILON) {
-    normal = normal * (1.0f / std::sqrt(len_sq));
-  } else {
-    normal = Math::Vec3::up();
+  if (!is_finite_vec3(normal) || len_sq < 1e-8f) {
+    return false;
   }
 
+  normal = normal * (1.0f / std::sqrt(len_sq));
   float distance = Math::Vec3::dot(normal, a);
+  if (!std::isfinite(distance)) {
+    return false;
+  }
+
   if (distance < 0.0f) {
     normal = -normal;
     distance = -distance;
     std::swap(i1, i2);
   }
 
-  return PolytopeFace{i0, i1, i2, normal, distance};
+  out_face = PolytopeFace{i0, i1, i2, normal, distance};
+  return true;
 }
 
 [[nodiscard]] Math::Vec3 compute_barycentric(const Math::Vec3& p,
@@ -270,9 +279,16 @@ EPAResult epa_penetration(
     return result;
   }
 
+  constexpr std::uint32_t k_hard_max_iterations = 64U;
+  constexpr std::size_t k_max_faces = 256U;
+  const std::uint32_t clamped_iters = std::min(max_iterations, k_hard_max_iterations);
+
   std::vector<SimplexPoint> vertices;
-  vertices.reserve(initial_simplex.count + max_iterations);
+  vertices.reserve(initial_simplex.count + clamped_iters);
   for (std::uint32_t i = 0U; i < initial_simplex.count; ++i) {
+    if (!is_finite_vec3(initial_simplex.points[i].point)) {
+      return result;
+    }
     vertices.push_back(initial_simplex.points[i]);
   }
   if (vertices.size() < 4U) {
@@ -283,16 +299,58 @@ EPAResult epa_penetration(
   }
 
   std::vector<PolytopeFace> faces;
-  faces.reserve(64U);
-  faces.push_back(make_face(vertices, 0U, 1U, 2U));
-  faces.push_back(make_face(vertices, 0U, 2U, 3U));
-  faces.push_back(make_face(vertices, 0U, 3U, 1U));
-  faces.push_back(make_face(vertices, 1U, 3U, 2U));
+  faces.reserve(k_max_faces);
+  const std::array<std::array<std::uint32_t, 3U>, 4U> init_indices{{
+    {{0U, 1U, 2U}},
+    {{0U, 2U, 3U}},
+    {{0U, 3U, 1U}},
+    {{1U, 3U, 2U}}
+  }};
+  for (const auto& tri : init_indices) {
+    PolytopeFace f{};
+    if (make_face(vertices, tri[0], tri[1], tri[2], f)) {
+      faces.push_back(f);
+    }
+  }
+  if (faces.empty()) {
+    return result;
+  }
 
   constexpr float k_convergence_eps = 1e-4f;
+  constexpr float k_dup_vertex_eps_sq = 1e-8f;
 
-  for (std::uint32_t iter = 0U; iter < max_iterations; ++iter) {
-    if (faces.empty()) {
+  auto build_result_from_face = [&vertices](const PolytopeFace& face) noexcept -> EPAResult {
+    EPAResult res{};
+    if (!is_finite_vec3(face.normal) ||
+        face.normal.length_squared() < 1e-8f ||
+        !std::isfinite(face.distance)) {
+      return res;
+    }
+    const Math::Vec3 projected = face.normal * face.distance;
+    const Math::Vec3 bary = compute_barycentric(
+      projected,
+      vertices[face.i0].point,
+      vertices[face.i1].point,
+      vertices[face.i2].point);
+    if (!is_finite_vec3(bary)) {
+      return res;
+    }
+    res.valid = true;
+    res.normal = face.normal;
+    res.depth = std::max(0.0f, face.distance);
+    res.contact_a =
+      (vertices[face.i0].point_a * bary.x) +
+      (vertices[face.i1].point_a * bary.y) +
+      (vertices[face.i2].point_a * bary.z);
+    res.contact_b =
+      (vertices[face.i0].point_b * bary.x) +
+      (vertices[face.i1].point_b * bary.y) +
+      (vertices[face.i2].point_b * bary.z);
+    return res;
+  };
+
+  for (std::uint32_t iter = 0U; iter < clamped_iters; ++iter) {
+    if (faces.empty() || faces.size() >= k_max_faces) {
       break;
     }
 
@@ -306,34 +364,33 @@ EPAResult epa_penetration(
     }
 
     const PolytopeFace closest = faces[min_face_idx];
+    if (!is_finite_vec3(closest.normal) || closest.normal.length_squared() < 1e-8f) {
+      return result;
+    }
+
     const SimplexPoint support = compute_minkowski_support(
       shape_a,
       transform_a,
       shape_b,
       transform_b,
       closest.normal);
+    if (!is_finite_vec3(support.point)) {
+      return result;
+    }
+
+    const bool duplicate_vertex = std::any_of(
+      vertices.begin(),
+      vertices.end(),
+      [&support, k_dup_vertex_eps_sq](const SimplexPoint& existing) {
+        return (existing.point - support.point).length_squared() < k_dup_vertex_eps_sq;
+      });
 
     const float support_dist = Math::Vec3::dot(support.point, closest.normal);
-    if ((support_dist - closest.distance) < k_convergence_eps || iter + 1U == max_iterations) {
-      const Math::Vec3 projected = closest.normal * closest.distance;
-      const Math::Vec3 bary = compute_barycentric(
-        projected,
-        vertices[closest.i0].point,
-        vertices[closest.i1].point,
-        vertices[closest.i2].point);
-
-      result.valid = true;
-      result.normal = closest.normal;
-      result.depth = std::max(0.0f, closest.distance);
-      result.contact_a =
-        (vertices[closest.i0].point_a * bary.x) +
-        (vertices[closest.i1].point_a * bary.y) +
-        (vertices[closest.i2].point_a * bary.z);
-      result.contact_b =
-        (vertices[closest.i0].point_b * bary.x) +
-        (vertices[closest.i1].point_b * bary.y) +
-        (vertices[closest.i2].point_b * bary.z);
-      return result;
+    if (duplicate_vertex ||
+        !std::isfinite(support_dist) ||
+        (support_dist - closest.distance) < k_convergence_eps ||
+        (iter + 1U) == clamped_iters) {
+      return build_result_from_face(closest);
     }
 
     std::vector<std::pair<std::uint32_t, std::uint32_t>> horizon_edges;
@@ -350,15 +407,28 @@ EPAResult epa_penetration(
       }
     }
 
-    if (horizon_edges.empty()) {
-      break;
+    if (horizon_edges.empty() || (faces.size() + horizon_edges.size()) > k_max_faces) {
+      return build_result_from_face(closest);
     }
 
     const std::uint32_t new_idx = static_cast<std::uint32_t>(vertices.size());
     vertices.push_back(support);
     for (const auto& [ea, eb] : horizon_edges) {
-      faces.push_back(make_face(vertices, ea, eb, new_idx));
+      PolytopeFace new_face{};
+      if (make_face(vertices, ea, eb, new_idx, new_face)) {
+        faces.push_back(new_face);
+      }
     }
+  }
+
+  if (!faces.empty()) {
+    std::size_t best_idx = 0U;
+    for (std::size_t i = 1U; i < faces.size(); ++i) {
+      if (faces[i].distance < faces[best_idx].distance) {
+        best_idx = i;
+      }
+    }
+    return build_result_from_face(faces[best_idx]);
   }
 
   return result;
@@ -402,7 +472,10 @@ bool collide_convex(
     shape_a, transform_a,
     shape_b, transform_b,
     simplex);
-  if (!epa.valid) {
+  if (!epa.valid ||
+      !std::isfinite(epa.depth) ||
+      !is_finite_vec3(epa.normal) ||
+      epa.normal.length_squared() < 1e-8f) {
     return false;
   }
 

@@ -21,6 +21,7 @@
 #include <KanVerse/ECS/SceneGraph.hpp>
 #include <KanVerse/Math/Quat.hpp>
 #include <KanVerse/Math/Vec3.hpp>
+#include <KanVerse/Physics/ECS/PhysicsComponents.hpp>
 
 namespace KanVerse::Kreator {
 

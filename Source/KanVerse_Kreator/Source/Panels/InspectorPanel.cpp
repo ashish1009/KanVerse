@@ -445,8 +445,146 @@ void InspectorPanel::on_imgui_render(
       }
     });
 
-  // Note: SpriteRendererComponent, RigidBodyComponent, and ColliderComponent drawers
-  // will be added here once those component types are introduced in KanVerse_ECS.
+  draw_component<Physics::RigidBody3DComponent>(
+    "RigidBody3D",
+    registry,
+    entity_id,
+    true,
+    [&](Physics::RigidBody3DComponent& rb) {
+      const Physics::RigidBody3DComponent before_frame = rb;
+      static ECS::EntityID s_rb_edit_id = ECS::k_null_entity;
+      static Physics::RigidBody3DComponent s_rb_before{};
+      bool immediate_commit = false;
+      bool activated = false;
+      bool deactivated = false;
+
+      const char* body_types[] = {"Static", "Dynamic", "Kinematic"};
+      int type_idx = static_cast<int>(rb.type);
+      if (ImGui::Combo("Body Type", &type_idx, body_types, 3)) {
+        rb.type = static_cast<Physics::BodyType>(type_idx);
+        rb.set_mass(rb.mass);
+        immediate_commit = true;
+      }
+
+      float mass = rb.mass;
+      if (ImGui::DragFloat("Mass", &mass, 0.1f, 0.0f, 10000.0f, "%.2f kg")) {
+        rb.set_mass(mass);
+      }
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      ImGui::DragFloat("Linear Damping", &rb.linear_damping, 0.01f, 0.0f, 1.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      ImGui::DragFloat("Angular Damping", &rb.angular_damping, 0.01f, 0.0f, 1.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      ImGui::DragFloat("Restitution", &rb.restitution, 0.02f, 0.0f, 1.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      ImGui::DragFloat("Friction", &rb.friction, 0.02f, 0.0f, 2.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      if (ImGui::Checkbox("Use Gravity", &rb.use_gravity)) {
+        immediate_commit = true;
+      }
+
+      if (activated) {
+        s_rb_edit_id = entity_id;
+        s_rb_before = before_frame;
+      }
+      if (immediate_commit && command_history != nullptr) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<Physics::RigidBody3DComponent>>(
+            registry, entity_id, before_frame, rb, "Edit RigidBody3D"));
+      } else if (deactivated && command_history != nullptr && s_rb_edit_id == entity_id) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<Physics::RigidBody3DComponent>>(
+            registry, entity_id, s_rb_before, rb, "Edit RigidBody3D"));
+      }
+    });
+
+  draw_component<Physics::ColliderComponent>(
+    "Collider",
+    registry,
+    entity_id,
+    true,
+    [&](Physics::ColliderComponent& col) {
+      const Physics::ColliderComponent before_frame = col;
+      static ECS::EntityID s_col_edit_id = ECS::k_null_entity;
+      static Physics::ColliderComponent s_col_before{};
+      bool immediate_commit = false;
+      bool activated = false;
+      bool deactivated = false;
+
+      const char* shape_types[] = {"Box", "Sphere", "Plane"};
+      int shape_idx = (col.shape.type == Physics::ColliderType::Sphere) ? 1 :
+                      (col.shape.type == Physics::ColliderType::Plane) ? 2 : 0;
+      if (ImGui::Combo("Shape Type", &shape_idx, shape_types, 3)) {
+        col.shape.type = static_cast<Physics::ColliderType>(shape_idx);
+        immediate_commit = true;
+      }
+
+      if (col.shape.type == Physics::ColliderType::Box) {
+        if (draw_vec3_control(
+              "Half Extents",
+              col.shape.box.half_extents,
+              0.5f,
+              0.02f,
+              96.0f,
+              &activated,
+              &deactivated)) {
+          col.shape.box.half_extents.x = std::max(0.01f, col.shape.box.half_extents.x);
+          col.shape.box.half_extents.y = std::max(0.01f, col.shape.box.half_extents.y);
+          col.shape.box.half_extents.z = std::max(0.01f, col.shape.box.half_extents.z);
+        }
+      } else if (col.shape.type == Physics::ColliderType::Sphere) {
+        if (ImGui::DragFloat("Radius", &col.shape.sphere.radius, 0.02f, 0.01f, 500.0f, "%.2f m")) {
+          col.shape.sphere.radius = std::max(0.01f, col.shape.sphere.radius);
+        }
+        activated = activated || ImGui::IsItemActivated();
+        deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+      } else if (col.shape.type == Physics::ColliderType::Plane) {
+        if (draw_vec3_control(
+              "Normal",
+              col.shape.plane.normal,
+              0.0f,
+              0.02f,
+              96.0f,
+              &activated,
+              &deactivated)) {
+          if (col.shape.plane.normal.length_squared() > Math::EPSILON) {
+            col.shape.plane.normal = col.shape.plane.normal.normalized();
+          }
+        }
+        ImGui::DragFloat("Distance", &col.shape.plane.distance, 0.05f, -500.0f, 500.0f, "%.2f m");
+        activated = activated || ImGui::IsItemActivated();
+        deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+      }
+
+      (void)draw_vec3_control("Offset", col.offset, 0.0f, 0.02f, 96.0f, &activated, &deactivated);
+      if (ImGui::Checkbox("Is Trigger", &col.is_trigger)) {
+        immediate_commit = true;
+      }
+
+      if (activated) {
+        s_col_edit_id = entity_id;
+        s_col_before = before_frame;
+      }
+      if (immediate_commit && command_history != nullptr) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<Physics::ColliderComponent>>(
+            registry, entity_id, before_frame, col, "Edit Collider"));
+      } else if (deactivated && command_history != nullptr && s_col_edit_id == entity_id) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<Physics::ColliderComponent>>(
+            registry, entity_id, s_col_before, col, "Edit Collider"));
+      }
+    });
 
   ImGui::Spacing();
   const float button_w = ImGui::GetContentRegionAvail().x;
@@ -484,6 +622,21 @@ void InspectorPanel::on_imgui_render(
     if (!registry.has<ECS::PointLightComponent>(entity_id)) {
       if (ImGui::MenuItem("Point Light")) {
         registry.emplace<ECS::PointLightComponent>(entity_id);
+      }
+    }
+    if (!registry.has<Physics::RigidBody3DComponent>(entity_id)) {
+      if (ImGui::MenuItem("RigidBody3D")) {
+        auto& rb = registry.emplace<Physics::RigidBody3DComponent>(entity_id);
+        rb.type = Physics::BodyType::Dynamic;
+        rb.set_mass(1.0f);
+        rb.use_gravity = true;
+      }
+    }
+    if (!registry.has<Physics::ColliderComponent>(entity_id)) {
+      if (ImGui::MenuItem("Collider")) {
+        auto& col = registry.emplace<Physics::ColliderComponent>(entity_id);
+        col.shape.type = Physics::ColliderType::Box;
+        col.shape.box.half_extents = Math::Vec3{0.5f, 0.5f, 0.5f};
       }
     }
     ImGui::EndPopup();

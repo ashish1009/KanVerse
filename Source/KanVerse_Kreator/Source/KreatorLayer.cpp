@@ -11,6 +11,7 @@
 #include "Editor/UndoStack.hpp"
 #include "Editor/ViewportPicker.hpp"
 
+#include <KanVerse/Physics/ECS/PhysicsComponents.hpp>
 #include <KanVerse/Physics/PhysicsWorld.hpp>
 
 #include <KanVerse/Core/Application.hpp>
@@ -457,9 +458,20 @@ void KreatorLayer::on_attach() {
     KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 1.0f},
     true,
     m_checkerboard_texture);
+  {
+    auto& ground_rb = ground.add<KanVerse::Physics::RigidBody3DComponent>();
+    ground_rb.type = KanVerse::Physics::BodyType::Static;
+    ground_rb.set_mass(0.0f);
+    ground_rb.use_gravity = false;
+    ground_rb.restitution = 0.3f;
+    auto& ground_col = ground.add<KanVerse::Physics::ColliderComponent>();
+    ground_col.shape.type = KanVerse::Physics::ColliderType::Box;
+    ground_col.shape.box.half_extents = KanVerse::Math::Vec3{5.0f, 0.05f, 5.0f};
+    ground_col.offset = KanVerse::Math::Vec3{0.0f, -0.05f, 0.0f};
+  }
 
   Entity sphere = m_registry.create_entity("Sphere");
-  sphere.add<TransformComponent>(KanVerse::Math::Vec3{-2.5f, 0.0f, -2.5f});
+  sphere.add<TransformComponent>(KanVerse::Math::Vec3{-2.5f, 1.2f, -2.5f});
   sphere.add<MeshRendererComponent>(
     m_sphere_mesh->get_vertex_buffer(),
     m_sphere_mesh->get_index_buffer(),
@@ -467,6 +479,16 @@ void KreatorLayer::on_attach() {
     KanVerse::Math::Vec4{0.3f, 0.9f, 0.5f, 1.0f},
     true,
     m_checkerboard_texture);
+  {
+    auto& sphere_rb = sphere.add<KanVerse::Physics::RigidBody3DComponent>();
+    sphere_rb.type = KanVerse::Physics::BodyType::Dynamic;
+    sphere_rb.set_mass(1.0f);
+    sphere_rb.use_gravity = true;
+    sphere_rb.restitution = 0.45f;
+    auto& sphere_col = sphere.add<KanVerse::Physics::ColliderComponent>();
+    sphere_col.shape.type = KanVerse::Physics::ColliderType::Sphere;
+    sphere_col.shape.sphere.radius = 0.6f;
+  }
 
   Entity torus = m_registry.create_entity("Torus");
   torus.add<TransformComponent>(KanVerse::Math::Vec3{2.5f, 0.0f, -2.5f});
@@ -623,7 +645,11 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
     m_cube_angle += m_rotation_speed * sim_dt;
 
     if (m_physics_world != nullptr) {
+      if (m_physics_world->get_body_count() == 0U) {
+        sync_ecs_to_physics();
+      }
       (void)m_physics_world->step(sim_dt);
+      sync_physics_to_ecs();
     }
 
     KanVerse::ECS::Systems::NativeScriptSystem::on_update(
@@ -1215,6 +1241,137 @@ void KreatorLayer::on_event(KanVerse::Core::Events::Event& event) {
       }
       return false;
     });
+}
+
+void KreatorLayer::sync_ecs_to_physics() {
+  if (m_physics_world == nullptr) {
+    return;
+  }
+
+  m_physics_world->clear();
+
+  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::Physics::RigidBody3DComponent>().each(
+    [this](KanVerse::ECS::EntityID id,
+           const KanVerse::ECS::TransformComponent& tr,
+           KanVerse::Physics::RigidBody3DComponent& rb) {
+      rb.set_mass(rb.mass);
+
+      KanVerse::Physics::ColliderShape shape{};
+      KanVerse::Math::Vec3 col_offset{KanVerse::Math::Vec3::zero()};
+      std::uint32_t col_layer = 0xFFFFFFFFU;
+      bool is_trigger = false;
+
+      if (m_registry.has<KanVerse::Physics::ColliderComponent>(id)) {
+        const auto& col = m_registry.get<KanVerse::Physics::ColliderComponent>(id);
+        shape = col.shape;
+        col_offset = col.offset;
+        col_layer = col.layer;
+        is_trigger = col.is_trigger;
+      }
+
+      if (rb.type == KanVerse::Physics::BodyType::Dynamic) {
+        KanVerse::Math::Vec3 inertia{1.0f, 1.0f, 1.0f};
+        if (shape.type == KanVerse::Physics::ColliderType::Sphere) {
+          inertia = KanVerse::Physics::compute_sphere_inertia(rb.mass, shape.sphere.radius);
+        } else {
+          inertia = KanVerse::Physics::compute_box_inertia(rb.mass, shape.box.half_extents);
+        }
+        rb.set_local_inertia(inertia);
+      } else {
+        rb.set_local_inertia(KanVerse::Math::Vec3::zero());
+      }
+
+      const KanVerse::Math::Vec3 body_pos =
+        tr.translation + tr.rotation.rotate_vector(col_offset);
+
+      KanVerse::Physics::PhysicsBodyState state{};
+      state.body_id = id;
+      state.type = rb.type;
+      state.position = body_pos;
+      state.rotation = tr.rotation;
+      state.scale = tr.scale;
+      state.prev_position = body_pos;
+      state.prev_rotation = tr.rotation;
+      state.linear_velocity = rb.linear_velocity;
+      state.angular_velocity = rb.angular_velocity;
+      state.force_accumulator = rb.force_accumulator;
+      state.torque_accumulator = rb.torque_accumulator;
+      state.inv_mass = rb.inv_mass;
+      state.inv_local_inertia = rb.inv_local_inertia;
+      state.linear_damping = rb.linear_damping;
+      state.angular_damping = rb.angular_damping;
+      state.restitution = rb.restitution;
+      state.friction = rb.friction;
+      state.use_gravity = rb.use_gravity;
+      state.is_sleeping = rb.is_sleeping;
+      state.shape = shape;
+      state.layer = col_layer;
+      state.is_trigger = is_trigger;
+
+      m_physics_world->add_or_update_body(state);
+    });
+
+  // Also register static ColliderComponents without a RigidBody3DComponent.
+  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::Physics::ColliderComponent>().each(
+    [this](KanVerse::ECS::EntityID id,
+           const KanVerse::ECS::TransformComponent& tr,
+           const KanVerse::Physics::ColliderComponent& col) {
+      if (m_registry.has<KanVerse::Physics::RigidBody3DComponent>(id)) {
+        return;
+      }
+      const KanVerse::Math::Vec3 body_pos =
+        tr.translation + tr.rotation.rotate_vector(col.offset);
+
+      KanVerse::Physics::PhysicsBodyState state{};
+      state.body_id = id;
+      state.type = KanVerse::Physics::BodyType::Static;
+      state.position = body_pos;
+      state.rotation = tr.rotation;
+      state.scale = tr.scale;
+      state.prev_position = body_pos;
+      state.prev_rotation = tr.rotation;
+      state.inv_mass = 0.0f;
+      state.inv_local_inertia = KanVerse::Math::Vec3::zero();
+      state.shape = col.shape;
+      state.layer = col.layer;
+      state.is_trigger = col.is_trigger;
+
+      m_physics_world->add_or_update_body(state);
+    });
+}
+
+void KreatorLayer::sync_physics_to_ecs() {
+  if (m_physics_world == nullptr) {
+    return;
+  }
+
+  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::Physics::RigidBody3DComponent>().each(
+    [this](KanVerse::ECS::EntityID id,
+           KanVerse::ECS::TransformComponent& tr,
+           KanVerse::Physics::RigidBody3DComponent& rb) {
+      if (rb.type != KanVerse::Physics::BodyType::Dynamic) {
+        return;
+      }
+
+      const KanVerse::Physics::PhysicsBodyState* body = m_physics_world->get_body(id);
+      if (body == nullptr) {
+        return;
+      }
+
+      KanVerse::Math::Vec3 pos = body->position;
+      KanVerse::Math::Quat rot = body->rotation;
+      if (m_registry.has<KanVerse::Physics::ColliderComponent>(id)) {
+        const auto& col = m_registry.get<KanVerse::Physics::ColliderComponent>(id);
+        pos -= rot.rotate_vector(col.offset);
+      }
+
+      tr.set_translation(pos);
+      tr.set_rotation(rot);
+      rb.linear_velocity = body->linear_velocity;
+      rb.angular_velocity = body->angular_velocity;
+    });
+
+  m_scene_graph.update_transforms();
 }
 
 } // namespace KanVerse::Kreator
