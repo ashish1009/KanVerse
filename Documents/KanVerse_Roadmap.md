@@ -176,7 +176,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 6.4:** Master `DockBuilder` Workspace, Menu Bar & Obsidian DCC Theme
   - *Target:* `Source/KanVerse_UI/Include/KanVerse/UI/Dockspace.hpp/.cpp`, `Theme.hpp/.cpp`, `IconAtlas.mm`
   - *Verification:* Boots into Maya/Blender-style 4-quadrant dockspace (`imgui.ini` persistence + Reset Layout), `File/Edit/Scene/Window/Help` menu bar, Obsidian palette (`Inter` + `JetBrains Mono` fonts), `IconAtlas`, and bottom status bar with FPS/entity/error badges.
-- [ ] **Step 6.5:** Off-Screen `MetalFramebuffer`, `EditorViewportPanel` & Procedural Infinite Grid
+- [x] **Step 6.5:** Off-Screen `MetalFramebuffer`, `EditorViewportPanel` & Procedural Infinite Grid
   - *Target:* `MetalFramebuffer.hpp/.mm`, `Source/KanVerse_Kreator/Source/Panels/ViewportPanel.hpp/.cpp`, `Shaders/InfiniteGrid.metal`
   - *Verification:* 3D scene renders into an off-screen color+depth `MTLTexture` inside the dockable `Viewport` panel (aspect-ratio lock Free/16:9/16:10/21:9/4:3, hover/focus input gating, orientation cube, overlay toolbar, and anti-aliased infinite grid with XYZ axes).
 - [ ] **Step 6.6:** `KanVerse_Graph` Visual Node Canvas & Link System

@@ -33,6 +33,7 @@
 #include <KanVerse/UI/ImGuiLayer.hpp>
 #include <KanVerse/UI/Theme.hpp>
 
+#include "Panels/ViewportPanel.hpp"
 #include "Project/ProjectManager.hpp"
 #include "UI/EditorTitleBar.hpp"
 #include "UI/WelcomeScreen.hpp"
@@ -323,6 +324,9 @@ void KreatorLayer::on_attach() {
   KanVerse::UI::Theme::apply_obsidian_theme();
   KanVerse::UI::IconAtlas::init(m_device);
 
+  m_viewport_framebuffer.init(m_device, 1280U, 720U);
+  m_viewport_panel = std::make_unique<ViewportPanel>();
+
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
   m_title_bar->init(m_window);
 
@@ -487,6 +491,7 @@ void KreatorLayer::on_attach() {
 
 void KreatorLayer::on_detach() {
   KanVerse::ECS::Systems::NativeScriptSystem::on_destroy(m_registry);
+  m_viewport_framebuffer.shutdown();
   KanVerse::UI::IconAtlas::shutdown();
   KanVerse::Renderer::Renderer2D::shutdown();
   KV_LOG_INFO("Detached Layer: '{}'", get_name());
@@ -506,26 +511,33 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
   using KanVerse::Platform::Input;
   using KanVerse::Platform::KeyCode;
 
-  m_fly_camera.on_update(ts);
+  const bool viewport_active =
+    !m_show_welcome_screen &&
+    m_viewport_panel != nullptr &&
+    (m_viewport_panel->is_hovered() || m_viewport_panel->is_focused());
 
-  const bool alt_pressed =
-    Input::is_key_pressed(KeyCode::LeftAlt) ||
-    Input::is_key_pressed(KeyCode::RightAlt);
-  const bool frame_pressed = Input::is_key_pressed(KeyCode::F);
+  if (viewport_active || m_fly_camera.is_active()) {
+    m_fly_camera.on_update(ts);
 
-  if (m_fly_camera.is_active()) {
-    m_use_fly_camera = true;
-  } else {
-    m_camera.on_update(ts);
-    if (alt_pressed) {
-      m_use_fly_camera = false;
+    const bool alt_pressed =
+      Input::is_key_pressed(KeyCode::LeftAlt) ||
+      Input::is_key_pressed(KeyCode::RightAlt);
+    const bool frame_pressed = Input::is_key_pressed(KeyCode::F);
+
+    if (m_fly_camera.is_active()) {
+      m_use_fly_camera = true;
+    } else if (viewport_active) {
+      m_camera.on_update(ts);
+      if (alt_pressed) {
+        m_use_fly_camera = false;
+      }
+      if (frame_pressed && !m_frame_key_was_pressed) {
+        m_camera.frame_target(KanVerse::Math::Vec3::zero());
+        m_use_fly_camera = false;
+      }
     }
-    if (frame_pressed && !m_frame_key_was_pressed) {
-      m_camera.frame_target(KanVerse::Math::Vec3::zero());
-      m_use_fly_camera = false;
-    }
+    m_frame_key_was_pressed = frame_pressed;
   }
-  m_frame_key_was_pressed = frame_pressed;
 
   if (!m_fly_camera.is_active()) {
     m_rotation_speed = Input::is_key_pressed(KeyCode::Space) ? 4.0f : 1.0f;
@@ -580,6 +592,36 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
 void KreatorLayer::on_render() {
   const auto& clock = KanVerse::Core::Application::get().get_engine_context().get_clock();
   const double t = clock.get_elapsed_seconds();
+
+  if (m_show_welcome_screen) {
+    m_renderer.begin_frame(0.071, 0.071, 0.071, 1.0);
+    if (m_imgui_layer != nullptr) {
+      const float dt = static_cast<float>(clock.get_delta_time_seconds());
+      m_imgui_layer->begin(dt, m_renderer.get_current_render_pass_descriptor());
+      for (KanVerse::Core::Layer* layer :
+           KanVerse::Core::Application::get().get_layer_stack()) {
+        layer->on_imgui_render();
+      }
+      m_imgui_layer->end(
+        m_renderer.get_current_encoder(),
+        m_renderer.get_current_command_buffer());
+    }
+    m_renderer.end_frame();
+    return;
+  }
+
+  // Synchronize off-screen framebuffer and cameras to ViewportPanel dimensions.
+  if (m_viewport_panel != nullptr) {
+    const KanVerse::Math::Vec2 vp_size = m_viewport_panel->get_content_size();
+    const std::uint32_t vp_w = static_cast<std::uint32_t>(std::max(vp_size.x, 1.0f));
+    const std::uint32_t vp_h = static_cast<std::uint32_t>(std::max(vp_size.y, 1.0f));
+    if (vp_w != m_viewport_framebuffer.get_width() ||
+        vp_h != m_viewport_framebuffer.get_height()) {
+      m_viewport_framebuffer.resize(vp_w, vp_h);
+      m_camera.set_viewport_size(vp_w, vp_h);
+      m_fly_camera.set_viewport_size(vp_w, vp_h);
+    }
+  }
 
   // Populate LightingUniforms from active ECS light components.
   KanVerse::Renderer::LightingUniforms lighting{};
@@ -644,7 +686,7 @@ void KreatorLayer::on_render() {
     });
   m_shadow_pass.end_pass();
 
-  // Pass 2: Forward Lighting Color Pass
+  // Pass 2: Off-Screen Viewport Render Pass (3D Scene + Infinite Grid + 2D HUD)
   const KanVerse::Math::Mat4x4& view_proj = m_use_fly_camera
     ? m_fly_camera.get_view_projection()
     : m_camera.get_view_projection();
@@ -652,82 +694,91 @@ void KreatorLayer::on_render() {
     ? m_fly_camera.get_frustum()
     : m_camera.get_frustum();
 
-  m_renderer.begin_frame(0.08, 0.09, 0.12, 1.0);
-  m_renderer.set_pipeline(m_pipeline);
-  m_renderer.set_depth_state(m_depth_state);
-  m_renderer.set_cull_mode(KanVerse::Renderer::CullMode::Back);
-  m_shadow_pass.bind_shadow_map(m_renderer.get_current_encoder(), 1U, 1U);
-  m_renderer.set_fragment_uniform(&lighting, sizeof(lighting), 2U);
+  void* offscreen_encoder = m_viewport_framebuffer.begin_pass(m_device);
+  if (offscreen_encoder != nullptr) {
+    m_viewport_framebuffer.set_pipeline(m_pipeline);
+    m_viewport_framebuffer.set_depth_state(m_depth_state);
+    m_viewport_framebuffer.set_cull_mode(KanVerse::Renderer::CullMode::Back);
+    m_viewport_framebuffer.bind_shadow_map(m_shadow_pass, 1U, 1U);
+    m_viewport_framebuffer.set_fragment_uniform(&lighting, sizeof(lighting), 2U);
 
-  std::uint32_t visible_count = 0;
-  std::uint32_t culled_count = 0;
-  constexpr float k_cube_bound_half_extent = 0.87f;
+    std::uint32_t visible_count = 0;
+    std::uint32_t culled_count = 0;
+    constexpr float k_cube_bound_half_extent = 0.87f;
 
-  m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::MeshRendererComponent>().each(
-    [&](KanVerse::ECS::EntityID /*id*/,
-        const KanVerse::ECS::TransformComponent& transform,
-        const KanVerse::ECS::MeshRendererComponent& mesh) {
-      if (!mesh.is_visible ||
-          mesh.vertex_buffer == nullptr ||
-          mesh.index_buffer == nullptr ||
-          mesh.index_count == 0) {
-        return;
-      }
+    m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::MeshRendererComponent>().each(
+      [&](KanVerse::ECS::EntityID /*id*/,
+          const KanVerse::ECS::TransformComponent& transform,
+          const KanVerse::ECS::MeshRendererComponent& mesh) {
+        if (!mesh.is_visible ||
+            mesh.vertex_buffer == nullptr ||
+            mesh.index_buffer == nullptr ||
+            mesh.index_count == 0) {
+          return;
+        }
 
-      const KanVerse::Math::Mat4x4& world = transform.world_transform;
-      const KanVerse::Math::Vec3 world_pos{
-        world.columns[3].x,
-        world.columns[3].y,
-        world.columns[3].z
-      };
-      const float sx = KanVerse::Math::Vec3{world.m[0][0], world.m[0][1], world.m[0][2]}.length();
-      const float sy = KanVerse::Math::Vec3{world.m[1][0], world.m[1][1], world.m[1][2]}.length();
-      const float sz = KanVerse::Math::Vec3{world.m[2][0], world.m[2][1], world.m[2][2]}.length();
-      const float max_scale = std::max(sx, std::max(sy, sz));
-      const float bound_radius = (mesh.index_count > 100U && max_scale >= 1.0f)
-        ? 5.5f * max_scale
-        : k_cube_bound_half_extent * max_scale;
-      const KanVerse::Math::Vec3 half_extents{bound_radius, bound_radius, bound_radius};
-      const KanVerse::Math::AABB world_aabb{
-        world_pos - half_extents,
-        world_pos + half_extents
-      };
+        const KanVerse::Math::Mat4x4& world = transform.world_transform;
+        const KanVerse::Math::Vec3 world_pos{
+          world.columns[3].x,
+          world.columns[3].y,
+          world.columns[3].z
+        };
+        const float sx = KanVerse::Math::Vec3{world.m[0][0], world.m[0][1], world.m[0][2]}.length();
+        const float sy = KanVerse::Math::Vec3{world.m[1][0], world.m[1][1], world.m[1][2]}.length();
+        const float sz = KanVerse::Math::Vec3{world.m[2][0], world.m[2][1], world.m[2][2]}.length();
+        const float max_scale = std::max(sx, std::max(sy, sz));
+        const float bound_radius = (mesh.index_count > 100U && max_scale >= 1.0f)
+          ? 5.5f * max_scale
+          : k_cube_bound_half_extent * max_scale;
+        const KanVerse::Math::Vec3 half_extents{bound_radius, bound_radius, bound_radius};
+        const KanVerse::Math::AABB world_aabb{
+          world_pos - half_extents,
+          world_pos + half_extents
+        };
 
-      if (!frustum.is_on_frustum(world_aabb)) {
-        ++culled_count;
-        return;
-      }
+        if (!frustum.is_on_frustum(world_aabb)) {
+          ++culled_count;
+          return;
+        }
 
-      ++visible_count;
-      const ObjectUniforms uniforms{view_proj * world, world, mesh.color};
-      m_renderer.set_vertex_buffer(*mesh.vertex_buffer, 0, 0);
-      m_renderer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
-      m_renderer.set_fragment_texture(
-        mesh.texture != nullptr ? *mesh.texture : *m_white_texture,
-        0U);
-      m_renderer.draw_indexed_primitives(
-        KanVerse::Renderer::PrimitiveType::Triangle,
-        mesh.index_count,
-        *mesh.index_buffer,
-        0,
-        true);
-    });
+        ++visible_count;
+        const ObjectUniforms uniforms{view_proj * world, world, mesh.color};
+        m_viewport_framebuffer.set_vertex_buffer(*mesh.vertex_buffer, 0, 0);
+        m_viewport_framebuffer.set_vertex_uniform(&uniforms, sizeof(uniforms), 1);
+        m_viewport_framebuffer.set_fragment_texture(
+          mesh.texture != nullptr ? *mesh.texture : *m_white_texture,
+          0U);
+        m_viewport_framebuffer.draw_indexed_primitives(
+          KanVerse::Renderer::PrimitiveType::Triangle,
+          mesh.index_count,
+          *mesh.index_buffer,
+          0,
+          true);
+      });
 
-  m_visible_count = visible_count;
-  m_culled_count = culled_count;
+    m_visible_count = visible_count;
+    m_culled_count = culled_count;
 
-  // Pass 3: Batched Renderer2D Crosshair HUD Overlay
-  KanVerse::Renderer::Renderer2D::begin_scene(KanVerse::Math::Mat4x4::identity());
-  KanVerse::Renderer::Renderer2D::draw_quad(
-    KanVerse::Math::Vec2{0.0f, 0.0f},
-    KanVerse::Math::Vec2{0.025f, 0.003f},
-    KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 0.85f});
-  KanVerse::Renderer::Renderer2D::draw_quad(
-    KanVerse::Math::Vec2{0.0f, 0.0f},
-    KanVerse::Math::Vec2{0.003f, 0.04f},
-    KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 0.85f});
-  KanVerse::Renderer::Renderer2D::end_scene(m_renderer.get_current_encoder());
+    if (m_viewport_panel == nullptr || m_viewport_panel->is_grid_enabled()) {
+      m_viewport_framebuffer.draw_infinite_grid(view_proj, cam_pos);
+    }
 
+    KanVerse::Renderer::Renderer2D::begin_scene(KanVerse::Math::Mat4x4::identity());
+    KanVerse::Renderer::Renderer2D::draw_quad(
+      KanVerse::Math::Vec2{0.0f, 0.0f},
+      KanVerse::Math::Vec2{0.025f, 0.003f},
+      KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 0.85f});
+    KanVerse::Renderer::Renderer2D::draw_quad(
+      KanVerse::Math::Vec2{0.0f, 0.0f},
+      KanVerse::Math::Vec2{0.003f, 0.04f},
+      KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 0.85f});
+    KanVerse::Renderer::Renderer2D::end_scene(offscreen_encoder);
+
+    m_viewport_framebuffer.end_pass();
+  }
+
+  // Pass 3: Main Swapchain ImGui Pass
+  m_renderer.begin_frame(0.071, 0.071, 0.071, 1.0);
   if (m_imgui_layer != nullptr) {
     const float dt = static_cast<float>(clock.get_delta_time_seconds());
     m_imgui_layer->begin(dt, m_renderer.get_current_render_pass_descriptor());
@@ -759,13 +810,15 @@ void KreatorLayer::on_imgui_render() {
 
   KanVerse::UI::Dockspace::begin(UI::EditorTitleBar::k_title_bar_height);
 
-  ImGui::Begin("Viewport");
-  ImGui::Text("Camera Mode: %s | Render Mode: %u",
-              m_use_fly_camera ? "FlyCamera (6-DOF)" : "OrbitCamera (DCC)",
-              m_render_debug_mode);
-  ImGui::TextColored(ImVec4(0.55f, 0.55f, 0.58f, 1.0f),
-                     "Alt+Drag: Orbit/Pan/Zoom | Right-Click+WASD: Fly | Keys 1-4: Debug View");
-  ImGui::End();
+  if (m_viewport_panel != nullptr) {
+    const KanVerse::Math::Mat4x4& view_mat = m_use_fly_camera
+      ? m_fly_camera.get_view_matrix()
+      : m_camera.get_view_matrix();
+    m_viewport_panel->render(
+      m_viewport_framebuffer.get_color_texture(),
+      view_mat,
+      m_render_debug_mode);
+  }
 
   ImGui::Begin("Scene Hierarchy");
   m_registry.view<KanVerse::ECS::TagComponent>().each(
@@ -824,15 +877,20 @@ void KreatorLayer::on_imgui_render() {
 }
 
 void KreatorLayer::on_event(KanVerse::Core::Events::Event& event) {
-  m_fly_camera.on_event(event);
-  if (!m_fly_camera.is_active()) {
-    if (event.get_event_type() == KanVerse::Core::Events::EventType::MouseScrolled) {
-      m_use_fly_camera = false;
-    }
+  const bool viewport_active =
+    !m_show_welcome_screen &&
+    m_viewport_panel != nullptr &&
+    (m_viewport_panel->is_hovered() || m_viewport_panel->is_focused());
+
+  if (event.get_event_type() == KanVerse::Core::Events::EventType::WindowResize) {
+    m_fly_camera.on_event(event);
     m_camera.on_event(event);
-  } else {
-    // Ensure resize still updates OrbitCamera projection even during active flight.
-    if (event.get_event_type() == KanVerse::Core::Events::EventType::WindowResize) {
+  } else if (viewport_active) {
+    m_fly_camera.on_event(event);
+    if (!m_fly_camera.is_active()) {
+      if (event.get_event_type() == KanVerse::Core::Events::EventType::MouseScrolled) {
+        m_use_fly_camera = false;
+      }
       m_camera.on_event(event);
     }
   }

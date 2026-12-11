@@ -14,6 +14,7 @@
 		B10000050000000000000001 /* EditorState.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000090000000000000001 /* EditorState.cpp */; };
 		B10000060000000000000001 /* ProjectManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000B0000000000000001 /* ProjectManager.cpp */; };
 		B10000070000000000000001 /* WelcomeScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000D0000000000000001 /* WelcomeScreen.cpp */; };
+		B10000080000000000000001 /* ViewportPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000F0000000000000001 /* ViewportPanel.cpp */; };
 		B25159D930C801AB004F9870 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
@@ -44,6 +45,8 @@
 		B200000C0000000000000001 /* ProjectManager.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ProjectManager.hpp; sourceTree = "<group>"; };
 		B200000D0000000000000001 /* WelcomeScreen.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WelcomeScreen.cpp; sourceTree = "<group>"; };
 		B200000E0000000000000001 /* WelcomeScreen.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = WelcomeScreen.hpp; sourceTree = "<group>"; };
+		B200000F0000000000000001 /* ViewportPanel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ViewportPanel.cpp; sourceTree = "<group>"; };
+		B20000100000000000000001 /* ViewportPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ViewportPanel.hpp; sourceTree = "<group>"; };
 		B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -83,10 +86,20 @@
 				B20000010000000000000001 /* Main.mm */,
 				B20000030000000000000001 /* KreatorLayer.cpp */,
 				B20000040000000000000001 /* KreatorApp.mm */,
+				B40000090000000000000001 /* Panels */,
 				B40000080000000000000001 /* Project */,
 				B40000070000000000000001 /* UI */,
 			);
 			path = Source;
+			sourceTree = "<group>";
+		};
+		B40000090000000000000001 /* Panels */ = {
+			isa = PBXGroup;
+			children = (
+				B20000100000000000000001 /* ViewportPanel.hpp */,
+				B200000F0000000000000001 /* ViewportPanel.cpp */,
+			);
+			path = Panels;
 			sourceTree = "<group>";
 		};
 		B40000030000000000000001 /* Products */ = {
@@ -208,6 +221,7 @@
 				B10000050000000000000001 /* EditorState.cpp in Sources */,
 				B10000060000000000000001 /* ProjectManager.cpp in Sources */,
 				B10000070000000000000001 /* WelcomeScreen.cpp in Sources */,
+				B10000080000000000000001 /* ViewportPanel.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

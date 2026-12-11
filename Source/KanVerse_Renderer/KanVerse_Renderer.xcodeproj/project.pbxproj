@@ -48,6 +48,9 @@
 		C10000270000000000000001 /* Renderer2D.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C20000280000000000000001 /* Renderer2D.hpp */; };
 		C10000280000000000000001 /* Renderer2D.mm in Sources */ = {isa = PBXBuildFile; fileRef = C20000290000000000000001 /* Renderer2D.mm */; };
 		C10000290000000000000001 /* ForwardLighting.metal in Sources */ = {isa = PBXBuildFile; fileRef = C200002A0000000000000001 /* ForwardLighting.metal */; };
+		C100002A0000000000000001 /* MetalFramebuffer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = C200002B0000000000000001 /* MetalFramebuffer.hpp */; };
+		C100002B0000000000000001 /* MetalFramebuffer.mm in Sources */ = {isa = PBXBuildFile; fileRef = C200002C0000000000000001 /* MetalFramebuffer.mm */; };
+		C100002C0000000000000001 /* InfiniteGrid.metal in Sources */ = {isa = PBXBuildFile; fileRef = C200002D0000000000000001 /* InfiniteGrid.metal */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -93,6 +96,9 @@
 		C20000280000000000000001 /* Renderer2D.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Renderer2D.hpp; sourceTree = "<group>"; };
 		C20000290000000000000001 /* Renderer2D.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = Renderer2D.mm; sourceTree = "<group>"; };
 		C200002A0000000000000001 /* ForwardLighting.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = ForwardLighting.metal; sourceTree = "<group>"; };
+		C200002B0000000000000001 /* MetalFramebuffer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = MetalFramebuffer.hpp; sourceTree = "<group>"; };
+		C200002C0000000000000001 /* MetalFramebuffer.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = MetalFramebuffer.mm; sourceTree = "<group>"; };
+		C200002D0000000000000001 /* InfiniteGrid.metal */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.metal; path = InfiniteGrid.metal; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -173,6 +179,7 @@
 				C20000120000000000000001 /* MetalDepthState.hpp */,
 				C200001D0000000000000001 /* MetalTexture.hpp */,
 				C20000260000000000000001 /* ShadowPass.hpp */,
+				C200002B0000000000000001 /* MetalFramebuffer.hpp */,
 			);
 			path = Metal;
 			sourceTree = "<group>";
@@ -228,6 +235,7 @@
 				C20000130000000000000001 /* MetalDepthState.mm */,
 				C200001E0000000000000001 /* MetalTexture.mm */,
 				C20000270000000000000001 /* ShadowPass.mm */,
+				C200002C0000000000000001 /* MetalFramebuffer.mm */,
 				C40000100000000000000001 /* Shaders */,
 			);
 			path = Metal;
@@ -237,6 +245,7 @@
 			isa = PBXGroup;
 			children = (
 				C200002A0000000000000001 /* ForwardLighting.metal */,
+				C200002D0000000000000001 /* InfiniteGrid.metal */,
 			);
 			path = Shaders;
 			sourceTree = "<group>";
@@ -303,6 +312,7 @@
 				C10000220000000000000001 /* MeshLoader.hpp in Headers */,
 				C10000240000000000000001 /* LightData.hpp in Headers */,
 				C10000250000000000000001 /* ShadowPass.hpp in Headers */,
+				C100002A0000000000000001 /* MetalFramebuffer.hpp in Headers */,
 				C10000270000000000000001 /* Renderer2D.hpp in Headers */,
 				C100000C0000000000000001 /* BasicShaderSource.hpp in Headers */,
 			);
@@ -382,6 +392,8 @@
 				C10000260000000000000001 /* ShadowPass.mm in Sources */,
 				C10000280000000000000001 /* Renderer2D.mm in Sources */,
 				C10000290000000000000001 /* ForwardLighting.metal in Sources */,
+				C100002B0000000000000001 /* MetalFramebuffer.mm in Sources */,
+				C100002C0000000000000001 /* InfiniteGrid.metal in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

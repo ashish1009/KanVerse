@@ -27,6 +27,7 @@
 #include <KanVerse/Renderer/Metal/MetalBuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalDepthState.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalFramebuffer.hpp>
 #include <KanVerse/Renderer/Metal/MetalPipeline.hpp>
 #include <KanVerse/Renderer/Metal/MetalRenderer.hpp>
 #include <KanVerse/Renderer/Metal/MetalSwapchain.hpp>
@@ -46,6 +47,8 @@ class ImGuiLayer;
 } // namespace KanVerse::UI
 
 namespace KanVerse::Kreator {
+
+class ViewportPanel;
 
 namespace UI {
 class EditorTitleBar;
@@ -150,6 +153,9 @@ private:
   /// Offscreen 2048x2048 directional shadow map pass.
   KanVerse::Renderer::ShadowPass m_shadow_pass;
 
+  /// Off-screen BGRA8Unorm + Depth32Float viewport framebuffer.
+  KanVerse::Renderer::MetalFramebuffer m_viewport_framebuffer;
+
   /// Procedural cube mesh shared by hierarchy entities.
   std::shared_ptr<KanVerse::Renderer::Mesh::Mesh> m_cube_mesh;
 
@@ -218,6 +224,9 @@ private:
 
   /// Studio Welcome Screen modal shown when no project is loaded.
   std::unique_ptr<UI::WelcomeScreen> m_welcome_screen;
+
+  /// Dockable center 3D Viewport panel hosting the off-screen framebuffer.
+  std::unique_ptr<ViewportPanel> m_viewport_panel;
 
   /// Active project display name shown in EditorTitleBar.
   std::string m_active_project_name{"KanVerse Kreator"};

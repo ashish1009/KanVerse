@@ -1,0 +1,188 @@
+/**
+ * @file ViewportPanel.cpp
+ * @brief Implementation of KanVerse::Kreator::ViewportPanel.
+ *
+ * @author KanVerse Engine Core Team
+ * @date 2026
+ */
+
+#include "ViewportPanel.hpp"
+
+#include <KanVerse/Math/Vec3.hpp>
+
+#include <imgui.h>
+
+#include <algorithm>
+#include <array>
+
+namespace KanVerse::Kreator {
+
+namespace {
+
+[[nodiscard]] float get_locked_aspect_ratio(AspectMode mode) noexcept {
+  switch (mode) {
+    case AspectMode::Aspect16x9:  return 16.0f / 9.0f;
+    case AspectMode::Aspect16x10: return 16.0f / 10.0f;
+    case AspectMode::Aspect21x9:  return 21.0f / 9.0f;
+    case AspectMode::Aspect4x3:   return 4.0f / 3.0f;
+    case AspectMode::Free:        return 0.0f;
+  }
+  return 0.0f;
+}
+
+[[nodiscard]] ImVec2 compute_draw_size(const ImVec2& avail, AspectMode mode) noexcept {
+  const float w = std::max(avail.x, 1.0f);
+  const float h = std::max(avail.y, 1.0f);
+  const float target_aspect = get_locked_aspect_ratio(mode);
+  if (target_aspect <= 0.0f) {
+    return ImVec2(w, h);
+  }
+
+  const float avail_aspect = w / h;
+  if (avail_aspect > target_aspect) {
+    return ImVec2(h * target_aspect, h);
+  }
+  return ImVec2(w, w / target_aspect);
+}
+
+} // namespace
+
+void ViewportPanel::render(void* color_texture_id,
+                           const Math::Mat4x4& camera_view_matrix,
+                           std::uint32_t& in_out_shading_mode) {
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
+  ImGui::Begin("Viewport");
+  ImGui::PopStyleVar();
+
+  m_hovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_RootAndChildWindows);
+  m_focused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
+
+  const ImVec2 avail = ImGui::GetContentRegionAvail();
+  const ImVec2 draw_size = compute_draw_size(avail, m_aspect_mode);
+  m_content_size = Math::Vec2{draw_size.x, draw_size.y};
+
+  const ImVec2 cursor_start = ImGui::GetCursorPos();
+  const float pad_x = std::max(0.0f, (avail.x - draw_size.x) * 0.5f);
+  const float pad_y = std::max(0.0f, (avail.y - draw_size.y) * 0.5f);
+
+  ImGui::SetCursorPos(ImVec2(cursor_start.x + pad_x, cursor_start.y + pad_y));
+  if (color_texture_id != nullptr) {
+    ImGui::Image(reinterpret_cast<ImTextureID>(color_texture_id), draw_size);
+  } else {
+    ImGui::Dummy(draw_size);
+  }
+
+  const ImVec2 win_pos = ImGui::GetWindowPos();
+  const ImVec2 content_min = ImGui::GetWindowContentRegionMin();
+  const ImVec2 content_max = ImGui::GetWindowContentRegionMax();
+
+  draw_overlay_toolbar(
+    Math::Vec2{win_pos.x + content_min.x + 10.0f, win_pos.y + content_min.y + 10.0f},
+    in_out_shading_mode);
+
+  draw_orientation_cube(
+    Math::Vec2{win_pos.x + content_max.x - 14.0f, win_pos.y + content_min.y + 14.0f},
+    camera_view_matrix);
+
+  ImGui::End();
+}
+
+void ViewportPanel::draw_overlay_toolbar(const Math::Vec2& origin,
+                                         std::uint32_t& in_out_shading_mode) {
+  ImGui::SetCursorScreenPos(ImVec2(origin.x, origin.y));
+  ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6.0f);
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 4.0f));
+  ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.10f, 0.10f, 0.12f, 0.85f));
+
+  if (ImGui::BeginChild("##ViewportOverlayBar",
+                        ImVec2(328.0f, 30.0f),
+                        true,
+                        ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
+    auto mode_btn = [&](const char* label, std::uint32_t mode_val) {
+      const bool selected = (in_out_shading_mode == mode_val);
+      if (selected) {
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.227f, 0.510f, 0.965f, 1.0f));
+      }
+      if (ImGui::SmallButton(label)) {
+        in_out_shading_mode = mode_val;
+      }
+      if (selected) {
+        ImGui::PopStyleColor();
+      }
+      ImGui::SameLine();
+    };
+
+    mode_btn("Lit", 0U);
+    mode_btn("Normals", 1U);
+    mode_btn("Unlit", 2U);
+
+    if (m_show_grid) {
+      ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.22f, 0.58f, 0.42f, 1.0f));
+    }
+    if (ImGui::SmallButton("Grid")) {
+      m_show_grid = !m_show_grid;
+    }
+    if (m_show_grid) {
+      ImGui::PopStyleColor();
+    }
+    ImGui::SameLine();
+
+    const char* aspects[] = {"Free", "16:9", "16:10", "21:9", "4:3"};
+    int aspect_idx = static_cast<int>(m_aspect_mode);
+    ImGui::SetNextItemWidth(72.0f);
+    if (ImGui::Combo("##AspectLock", &aspect_idx, aspects, 5)) {
+      m_aspect_mode = static_cast<AspectMode>(aspect_idx);
+    }
+  }
+  ImGui::EndChild();
+
+  ImGui::PopStyleColor();
+  ImGui::PopStyleVar(2);
+}
+
+void ViewportPanel::draw_orientation_cube(const Math::Vec2& top_right,
+                                          const Math::Mat4x4& view_matrix) {
+  constexpr float k_radius = 24.0f;
+  const ImVec2 center{top_right.x - k_radius - 6.0f, top_right.y + k_radius + 6.0f};
+  ImDrawList* draw_list = ImGui::GetWindowDrawList();
+
+  draw_list->AddCircleFilled(center, k_radius + 6.0f, IM_COL32(20, 20, 24, 190), 24);
+  draw_list->AddCircle(center, k_radius + 6.0f, IM_COL32(55, 55, 62, 220), 24, 1.0f);
+
+  struct AxisDesc {
+    Math::Vec3 dir;
+    ImU32 color;
+    const char* label;
+  };
+
+  // Transform world X, Y, Z axes into view space using the upper 3x3 of view_matrix.
+  auto to_view = [&view_matrix](const Math::Vec3& v) -> Math::Vec3 {
+    return Math::Vec3{
+      view_matrix.m[0][0] * v.x + view_matrix.m[1][0] * v.y + view_matrix.m[2][0] * v.z,
+      view_matrix.m[0][1] * v.x + view_matrix.m[1][1] * v.y + view_matrix.m[2][1] * v.z,
+      view_matrix.m[0][2] * v.x + view_matrix.m[1][2] * v.y + view_matrix.m[2][2] * v.z
+    };
+  };
+
+  std::array<AxisDesc, 3> axes{{
+    {to_view(Math::Vec3::right()), IM_COL32(225, 70, 75, 255), "X"},
+    {to_view(Math::Vec3::up()),    IM_COL32(80, 210, 105, 255), "Y"},
+    {to_view(Math::Vec3::back()),  IM_COL32(75, 135, 240, 255), "Z"}
+  }};
+
+  std::sort(axes.begin(), axes.end(), [](const AxisDesc& a, const AxisDesc& b) {
+    return a.dir.z < b.dir.z;
+  });
+
+  for (const AxisDesc& axis : axes) {
+    const ImVec2 tip{
+      center.x + axis.dir.x * (k_radius * 0.8f),
+      center.y - axis.dir.y * (k_radius * 0.8f)
+    };
+    draw_list->AddLine(center, tip, axis.color, 2.0f);
+    draw_list->AddCircleFilled(tip, 6.5f, axis.color, 12);
+    draw_list->AddText(ImVec2(tip.x - 3.5f, tip.y - 6.5f), IM_COL32(245, 245, 245, 255), axis.label);
+  }
+}
+
+} // namespace KanVerse::Kreator
