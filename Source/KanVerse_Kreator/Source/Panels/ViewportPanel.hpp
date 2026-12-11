@@ -21,6 +21,7 @@
 namespace KanVerse::ECS {
 class Entity;
 class Registry;
+class SceneGraph;
 } // namespace KanVerse::ECS
 
 namespace KanVerse::Renderer::Camera {
@@ -29,6 +30,7 @@ class Camera;
 
 namespace KanVerse::Kreator {
 
+class CommandHistory;
 class TransformGizmo;
 
 /**
@@ -62,7 +64,9 @@ public:
               TransformGizmo* gizmo = nullptr,
               ECS::Registry* registry = nullptr,
               const std::vector<ECS::Entity>* selection = nullptr,
-              const Renderer::Camera::Camera* camera = nullptr);
+              const Renderer::Camera::Camera* camera = nullptr,
+              ECS::SceneGraph* scene_graph = nullptr,
+              CommandHistory* command_history = nullptr);
 
   /**
    * @brief Queries whether the mouse cursor is currently hovering the Viewport panel.

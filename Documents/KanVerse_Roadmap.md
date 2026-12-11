@@ -204,7 +204,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 8.1:** Entity Inspector Panel & Component Property Drawers
   - *Target:* `Source/KanVerse_Kreator/Source/Panels/InspectorPanel.hpp/.cpp`
   - *Verification:* Specialized drawers for `Transform`, `MeshRenderer`, `SpriteRenderer`, `Camera`, `RigidBody`, `Collider`, and `Light` update the viewport live; supports Add/Remove Component menus.
-- [ ] **Step 8.2:** Command Pattern Undo/Redo History (`Cmd+Z` / `Cmd+Shift+Z`)
+- [x] **Step 8.2:** Command Pattern Undo/Redo History (`Cmd+Z` / `Cmd+Shift+Z`)
   - *Target:* `Source/KanVerse_Kreator/Source/Editor/UndoStack.hpp/.cpp` (`IEditorCommand`, `CommandHistory` 200-depth ring buffer)
   - *Verification:* Undoing/redoing gizmo drags, inspector property edits, and entity creation/deletion restores exact state with zero leaks.
 - [ ] **Step 8.3:** Editor Telemetry Profiler & Console Panels

@@ -7,6 +7,7 @@
  */
 
 #include "Editor/TransformGizmo.hpp"
+#include "Editor/UndoStack.hpp"
 #include "Editor/ViewportPicker.hpp"
 
 #include <KanVerse/Core/Application.hpp>
@@ -344,6 +345,7 @@ void KreatorLayer::on_attach() {
   m_node_editor_panel = std::make_unique<NodeEditorPanel>();
   m_scene_hierarchy_panel = std::make_unique<SceneHierarchyPanel>();
   m_selection_manager = std::make_unique<SelectionManager>();
+  m_command_history = std::make_unique<CommandHistory>();
   m_transform_gizmo = std::make_unique<TransformGizmo>();
 
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
@@ -837,12 +839,48 @@ void KreatorLayer::on_imgui_render() {
   const double frame_ms = clock.get_delta_time_seconds() * 1000.0;
 
   if (m_title_bar != nullptr) {
-    m_title_bar->render(m_active_project_name, "Untitled.kan", false, fps);
+    m_title_bar->render(
+      m_active_project_name,
+      "Untitled.kan",
+      false,
+      fps,
+      m_command_history.get());
   }
 
   if (m_show_welcome_screen && m_welcome_screen != nullptr) {
     m_welcome_screen->render();
     return;
+  }
+
+  if (m_command_history != nullptr && !ImGui::GetIO().WantTextInput) {
+    using KanVerse::Platform::Input;
+    using KanVerse::Platform::KeyCode;
+
+    const bool hw_cmd =
+      Input::is_key_pressed(KeyCode::LeftCommand) ||
+      Input::is_key_pressed(KeyCode::RightCommand);
+    const bool hw_shift =
+      Input::is_key_pressed(KeyCode::LeftShift) ||
+      Input::is_key_pressed(KeyCode::RightShift);
+    const bool hw_z = Input::is_key_pressed(KeyCode::Z);
+    static bool s_hw_cmd_z_was_down = false;
+    const bool hw_cmd_z = hw_cmd && hw_z;
+    const bool hw_cmd_z_triggered = hw_cmd_z && !s_hw_cmd_z_was_down;
+    s_hw_cmd_z_was_down = hw_cmd_z;
+
+    const bool imgui_undo =
+      ImGui::IsKeyChordPressed(ImGuiMod_Super | ImGuiKey_Z) ||
+      ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Z);
+    const bool imgui_redo =
+      ImGui::IsKeyChordPressed(ImGuiMod_Super | ImGuiMod_Shift | ImGuiKey_Z) ||
+      ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Z) ||
+      ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y);
+
+    if (imgui_redo || (hw_cmd_z_triggered && hw_shift)) {
+      m_command_history->redo();
+    } else if (imgui_undo || (hw_cmd_z_triggered && !hw_shift)) {
+      m_command_history->undo();
+    }
   }
 
   KanVerse::UI::Dockspace::begin(UI::EditorTitleBar::k_title_bar_height);
@@ -866,7 +904,9 @@ void KreatorLayer::on_imgui_render() {
       m_transform_gizmo.get(),
       &m_registry,
       selection_ptr,
-      &active_camera);
+      &active_camera,
+      &m_scene_graph,
+      m_command_history.get());
 
     KanVerse::Math::Vec2 pick_mouse_pos{};
     bool multi_select = false;
@@ -939,7 +979,8 @@ void KreatorLayer::on_imgui_render() {
         m_cylinder_mesh,
         m_white_texture
       },
-      viewport_focused);
+      viewport_focused,
+      m_command_history.get());
   }
 
   if (m_inspector_panel != nullptr && m_selection_manager != nullptr) {
@@ -953,7 +994,8 @@ void KreatorLayer::on_imgui_render() {
         m_torus_mesh,
         m_cylinder_mesh,
         m_white_texture
-      });
+      },
+      m_command_history.get());
   }
 
   ImGui::Begin("Content Browser");

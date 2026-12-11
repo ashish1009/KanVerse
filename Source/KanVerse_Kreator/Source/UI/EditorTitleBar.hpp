@@ -16,6 +16,10 @@
 
 #include <string>
 
+namespace KanVerse::Kreator {
+class CommandHistory;
+} // namespace KanVerse::Kreator
+
 namespace KanVerse::Kreator::UI {
 
 /**
@@ -45,7 +49,8 @@ public:
   void render(const std::string& project_name,
               const std::string& scene_name,
               bool is_dirty,
-              double fps = 60.0);
+              double fps = 60.0,
+              KanVerse::Kreator::CommandHistory* command_history = nullptr);
 
   /**
    * @brief Queries whether simulation Play mode is currently toggled active.

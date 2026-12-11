@@ -56,7 +56,8 @@ void SceneHierarchyPanel::on_imgui_render(
   ECS::SceneGraph& scene_graph,
   SelectionManager& selection,
   const HierarchyCreationMeshes& creation_meshes,
-  bool viewport_focused) {
+  bool viewport_focused,
+  CommandHistory* command_history) {
   ImGui::Begin("Scene Hierarchy");
 
   const bool window_focused = ImGui::IsWindowFocused(ImGuiFocusedFlags_RootAndChildWindows);
@@ -76,14 +77,20 @@ void SceneHierarchyPanel::on_imgui_render(
       (ImGui::IsKeyChordPressed(ImGuiMod_Super | ImGuiKey_D) ||
        ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_D));
     if (imgui_cmd_d || hw_cmd_d_triggered) {
-      duplicate_selected_entities(registry, scene_graph, selection);
+      duplicate_selected_entities(registry, scene_graph, selection, command_history);
     } else if ((window_focused || viewport_focused) &&
                (ImGui::IsKeyPressed(ImGuiKey_Delete, false) ||
                 ImGui::IsKeyPressed(ImGuiKey_Backspace, false))) {
       const std::vector<ECS::Entity> to_delete = selection.get_selected_entities();
       for (const ECS::Entity& entity : to_delete) {
         if (entity.is_valid()) {
-          destroy_subtree(registry, scene_graph, selection, entity.get_id());
+          if (command_history != nullptr) {
+            command_history->push_and_execute(
+              std::make_unique<DeleteEntityCommand>(
+                registry, scene_graph, selection, entity.get_id()));
+          } else {
+            destroy_subtree(registry, scene_graph, selection, entity.get_id());
+          }
         }
       }
       scene_graph.update_transforms();
@@ -154,7 +161,16 @@ void SceneHierarchyPanel::on_imgui_render(
           m_renaming_entity = ECS::k_null_entity;
         } else if (enter_pressed || deactivated || clicked_away) {
           if (m_rename_buffer[0] != '\0' && registry.has<ECS::TagComponent>(row.entity_id)) {
-            registry.get<ECS::TagComponent>(row.entity_id).tag = m_rename_buffer;
+            auto& tag_comp = registry.get<ECS::TagComponent>(row.entity_id);
+            const std::string new_tag{m_rename_buffer};
+            if (tag_comp.tag != new_tag) {
+              if (command_history != nullptr) {
+                command_history->push_and_execute(
+                  std::make_unique<TagCommand>(registry, row.entity_id, tag_comp.tag, new_tag));
+              } else {
+                tag_comp.tag = new_tag;
+              }
+            }
           }
           m_renaming_entity = ECS::k_null_entity;
         }
@@ -297,22 +313,51 @@ void SceneHierarchyPanel::on_imgui_render(
     if (created.is_valid()) {
       selection.select(created, false);
       scene_graph.update_transforms();
+      if (command_history != nullptr) {
+        command_history->push_executed(
+          std::make_unique<CreateEntityCommand>(
+            registry, scene_graph, selection, created.get_id(), ECS::k_null_entity, "Create Entity"));
+      }
     }
     ImGui::EndPopup();
   }
 
   // Apply deferred structural hierarchy edits outside the ImGuiListClipper loop.
-  if (has_pending_reparent) {
-    scene_graph.set_parent(pending_reparent_child, pending_reparent_parent, true);
+  if (has_pending_reparent && registry.is_valid(pending_reparent_child)) {
+    ECS::EntityID old_parent = ECS::k_null_entity;
+    if (registry.has<ECS::RelationshipComponent>(pending_reparent_child)) {
+      old_parent = registry.get<ECS::RelationshipComponent>(pending_reparent_child).parent;
+    }
+    if (old_parent != pending_reparent_parent) {
+      if (command_history != nullptr) {
+        command_history->push_and_execute(
+          std::make_unique<ReparentEntityCommand>(
+            registry, scene_graph, pending_reparent_child, old_parent, pending_reparent_parent));
+      } else {
+        scene_graph.set_parent(pending_reparent_child, pending_reparent_parent, true);
+        scene_graph.update_transforms();
+      }
+    }
     if (pending_reparent_parent != ECS::k_null_entity) {
       m_collapsed_entities.erase(pending_reparent_parent);
     }
-    scene_graph.update_transforms();
   }
 
-  if (pending_unparent != ECS::k_null_entity) {
-    scene_graph.set_parent(pending_unparent, ECS::k_null_entity, true);
-    scene_graph.update_transforms();
+  if (pending_unparent != ECS::k_null_entity && registry.is_valid(pending_unparent)) {
+    ECS::EntityID old_parent = ECS::k_null_entity;
+    if (registry.has<ECS::RelationshipComponent>(pending_unparent)) {
+      old_parent = registry.get<ECS::RelationshipComponent>(pending_unparent).parent;
+    }
+    if (old_parent != ECS::k_null_entity) {
+      if (command_history != nullptr) {
+        command_history->push_and_execute(
+          std::make_unique<ReparentEntityCommand>(
+            registry, scene_graph, pending_unparent, old_parent, ECS::k_null_entity));
+      } else {
+        scene_graph.set_parent(pending_unparent, ECS::k_null_entity, true);
+        scene_graph.update_transforms();
+      }
+    }
   }
 
   if (pending_create_child_for != ECS::k_null_entity &&
@@ -323,15 +368,20 @@ void SceneHierarchyPanel::on_imgui_render(
     m_collapsed_entities.erase(pending_create_child_for);
     selection.select(child, false);
     scene_graph.update_transforms();
+    if (command_history != nullptr) {
+      command_history->push_executed(
+        std::make_unique<CreateEntityCommand>(
+          registry,
+          scene_graph,
+          selection,
+          child.get_id(),
+          pending_create_child_for,
+          "Create Child Entity"));
+    }
   }
 
   if (pending_duplicate != ECS::k_null_entity &&
       registry.is_valid(pending_duplicate)) {
-    const std::string tag = registry.has<ECS::TagComponent>(pending_duplicate)
-    ? registry.get<ECS::TagComponent>(pending_duplicate).tag
-    : std::string("Entity");
-
-    KV_LOG_INFO("Duplicating entity: '{}'", tag);
     ECS::EntityID parent_id = ECS::k_null_entity;
     if (registry.has<ECS::RelationshipComponent>(pending_duplicate)) {
       parent_id = registry.get<ECS::RelationshipComponent>(pending_duplicate).parent;
@@ -341,12 +391,23 @@ void SceneHierarchyPanel::on_imgui_render(
     if (copy_id != ECS::k_null_entity) {
       selection.select(ECS::Entity{copy_id, &registry}, false);
       scene_graph.update_transforms();
+      if (command_history != nullptr) {
+        command_history->push_executed(
+          std::make_unique<CreateEntityCommand>(
+            registry, scene_graph, selection, copy_id, parent_id, "Duplicate Entity"));
+      }
     }
   }
 
   if (pending_destroy != ECS::k_null_entity &&
       registry.is_valid(pending_destroy)) {
-    destroy_subtree(registry, scene_graph, selection, pending_destroy);
+    if (command_history != nullptr) {
+      command_history->push_and_execute(
+        std::make_unique<DeleteEntityCommand>(
+          registry, scene_graph, selection, pending_destroy));
+    } else {
+      destroy_subtree(registry, scene_graph, selection, pending_destroy);
+    }
     scene_graph.update_transforms();
   }
 
@@ -356,7 +417,8 @@ void SceneHierarchyPanel::on_imgui_render(
 void SceneHierarchyPanel::duplicate_selected_entities(
   ECS::Registry& registry,
   ECS::SceneGraph& scene_graph,
-  SelectionManager& selection) {
+  SelectionManager& selection,
+  CommandHistory* command_history) {
   const std::vector<ECS::Entity> sources = selection.get_selected_entities();
   if (sources.empty()) {
     return;
@@ -377,6 +439,11 @@ void SceneHierarchyPanel::duplicate_selected_entities(
       duplicate_subtree(registry, scene_graph, source.get_id(), parent_id, true);
     if (copy_id != ECS::k_null_entity) {
       copies.emplace_back(copy_id, &registry);
+      if (command_history != nullptr) {
+        command_history->push_executed(
+          std::make_unique<CreateEntityCommand>(
+            registry, scene_graph, selection, copy_id, parent_id, "Duplicate Entity"));
+      }
     }
   }
 

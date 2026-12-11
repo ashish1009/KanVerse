@@ -41,7 +41,9 @@ bool draw_vec3_control(const char* label,
                        Math::Vec3& values,
                        float reset_value = 0.0f,
                        float speed = 0.1f,
-                       float column_width = 96.0f) {
+                       float column_width = 96.0f,
+                       bool* out_activated = nullptr,
+                       bool* out_deactivated = nullptr) {
   bool modified = false;
   ImGui::PushID(label);
 
@@ -69,8 +71,14 @@ bool draw_vec3_control(const char* label,
       ImGui::PushStyleColor(ImGuiCol_ButtonHovered, btn_hover);
       ImGui::PushStyleColor(ImGuiCol_ButtonActive, btn_col);
       if (ImGui::Button(btn_label, button_size)) {
+        if (out_activated != nullptr) {
+          *out_activated = true;
+        }
         val = reset_value;
         modified = true;
+        if (out_deactivated != nullptr) {
+          *out_deactivated = true;
+        }
       }
       ImGui::PopStyleColor(3);
 
@@ -78,6 +86,12 @@ bool draw_vec3_control(const char* label,
       ImGui::SetNextItemWidth(drag_w);
       if (ImGui::DragFloat(drag_id, &val, speed, 0.0f, 0.0f, "%.2f")) {
         modified = true;
+      }
+      if (out_activated != nullptr && ImGui::IsItemActivated()) {
+        *out_activated = true;
+      }
+      if (out_deactivated != nullptr && ImGui::IsItemDeactivatedAfterEdit()) {
+        *out_deactivated = true;
       }
     };
 
@@ -157,7 +171,8 @@ void InspectorPanel::on_imgui_render(
   ECS::Registry& registry,
   ECS::SceneGraph& scene_graph,
   const SelectionManager& selection,
-  const HierarchyCreationMeshes& creation_meshes) {
+  const HierarchyCreationMeshes& creation_meshes,
+  CommandHistory* command_history) {
   ImGui::Begin("Inspector");
 
   const ECS::Entity primary = selection.get_primary_selection();
@@ -193,6 +208,17 @@ void InspectorPanel::on_imgui_render(
     if (ImGui::InputText("##EntityTag", tag_buf, sizeof(tag_buf))) {
       tag_comp.tag = tag_buf;
     }
+    if (ImGui::IsItemActivated()) {
+      m_tag_editing_entity = entity_id;
+      m_tag_snapshot = tag_comp.tag;
+    }
+    if (ImGui::IsItemDeactivatedAfterEdit() &&
+        command_history != nullptr &&
+        m_tag_editing_entity == entity_id &&
+        tag_comp.tag != m_tag_snapshot) {
+      command_history->push_executed(
+        std::make_unique<TagCommand>(registry, entity_id, m_tag_snapshot, tag_comp.tag));
+    }
 
     ImGui::SameLine();
     if (ImFont* mono = UI::Theme::get_mono_font(); mono != nullptr) {
@@ -220,9 +246,12 @@ void InspectorPanel::on_imgui_render(
     false,
     [&](ECS::TransformComponent& tr) {
       bool changed = false;
+      bool activated = false;
+      bool deactivated = false;
+      const TransformSnapshot before_frame{tr.translation, tr.rotation, tr.scale};
 
       Math::Vec3 pos = tr.translation;
-      if (draw_vec3_control("Position", pos, 0.0f, 0.05f)) {
+      if (draw_vec3_control("Position", pos, 0.0f, 0.05f, 96.0f, &activated, &deactivated)) {
         tr.set_translation(pos);
         changed = true;
       }
@@ -238,7 +267,7 @@ void InspectorPanel::on_imgui_render(
         };
       }
 
-      if (draw_vec3_control("Rotation", m_cached_euler_deg, 0.0f, 0.5f)) {
+      if (draw_vec3_control("Rotation", m_cached_euler_deg, 0.0f, 0.5f, 96.0f, &activated, &deactivated)) {
         tr.set_rotation_euler(Math::Vec3{
           Math::radians(m_cached_euler_deg.x),
           Math::radians(m_cached_euler_deg.y),
@@ -249,12 +278,39 @@ void InspectorPanel::on_imgui_render(
       }
 
       Math::Vec3 scl = tr.scale;
-      if (draw_vec3_control("Scale", scl, 1.0f, 0.05f)) {
+      if (draw_vec3_control("Scale", scl, 1.0f, 0.05f, 96.0f, &activated, &deactivated)) {
         scl.x = std::max(0.001f, scl.x);
         scl.y = std::max(0.001f, scl.y);
         scl.z = std::max(0.001f, scl.z);
         tr.set_scale(scl);
         changed = true;
+      }
+
+      if (activated) {
+        m_transform_editing_entity = entity_id;
+        m_transform_snapshot = before_frame;
+      }
+
+      if (deactivated &&
+          command_history != nullptr &&
+          m_transform_editing_entity == entity_id) {
+        if (tr.translation != m_transform_snapshot.translation ||
+            tr.rotation != m_transform_snapshot.rotation ||
+            tr.scale != m_transform_snapshot.scale) {
+          std::vector<TransformCommand::Entry> entries;
+          entries.push_back(TransformCommand::Entry{
+            entity_id,
+            m_transform_snapshot,
+            TransformSnapshot{tr.translation, tr.rotation, tr.scale}
+          });
+          command_history->push_executed(
+            std::make_unique<TransformCommand>(
+              registry,
+              scene_graph,
+              std::move(entries),
+              "Edit Transform"));
+        }
+        m_transform_editing_entity = ECS::k_null_entity;
       }
 
       if (changed) {
@@ -267,9 +323,28 @@ void InspectorPanel::on_imgui_render(
     registry,
     entity_id,
     true,
-    [](ECS::MeshRendererComponent& mesh) {
-      ImGui::Checkbox("Visible", &mesh.is_visible);
+    [&](ECS::MeshRendererComponent& mesh) {
+      const ECS::MeshRendererComponent before_frame = mesh;
+      static ECS::EntityID s_mesh_edit_id = ECS::k_null_entity;
+      static ECS::MeshRendererComponent s_mesh_before{};
+
+      if (ImGui::Checkbox("Visible", &mesh.is_visible) && command_history != nullptr) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+            registry, entity_id, before_frame, mesh, "Toggle Visibility"));
+      }
       ImGui::ColorEdit4("Albedo", &mesh.color.x);
+      if (ImGui::IsItemActivated()) {
+        s_mesh_edit_id = entity_id;
+        s_mesh_before = before_frame;
+      }
+      if (ImGui::IsItemDeactivatedAfterEdit() &&
+          command_history != nullptr &&
+          s_mesh_edit_id == entity_id) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+            registry, entity_id, s_mesh_before, mesh, "Edit Albedo"));
+      }
       ImGui::TextDisabled(
         "Indices: %u | Texture: %s",
         mesh.index_count,
@@ -281,9 +356,15 @@ void InspectorPanel::on_imgui_render(
     registry,
     entity_id,
     true,
-    [](ECS::CameraComponent& cam) {
-      ImGui::Checkbox("Primary", &cam.is_primary);
-      ImGui::Checkbox("Fixed Aspect Ratio", &cam.fixed_aspect_ratio);
+    [&](ECS::CameraComponent& cam) {
+      const ECS::CameraComponent before_frame = cam;
+      bool toggled = ImGui::Checkbox("Primary", &cam.is_primary);
+      toggled = ImGui::Checkbox("Fixed Aspect Ratio", &cam.fixed_aspect_ratio) || toggled;
+      if (toggled && command_history != nullptr) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<ECS::CameraComponent>>(
+            registry, entity_id, before_frame, cam, "Edit Camera"));
+      }
       ImGui::TextDisabled(
         "Instance: %s",
         (cam.camera != nullptr) ? "Attached" : "Unbound");
@@ -294,14 +375,35 @@ void InspectorPanel::on_imgui_render(
     registry,
     entity_id,
     true,
-    [](ECS::DirectionalLightComponent& light) {
-      if (draw_vec3_control("Direction", light.direction, -0.5f, 0.02f)) {
+    [&](ECS::DirectionalLightComponent& light) {
+      const ECS::DirectionalLightComponent before_frame = light;
+      static ECS::EntityID s_dir_edit_id = ECS::k_null_entity;
+      static ECS::DirectionalLightComponent s_dir_before{};
+      bool activated = false;
+      bool deactivated = false;
+
+      if (draw_vec3_control("Direction", light.direction, -0.5f, 0.02f, 96.0f, &activated, &deactivated)) {
         if (light.direction.length_squared() > Math::EPSILON) {
           light.direction = light.direction.normalized();
         }
       }
       ImGui::ColorEdit3("Color", &light.color.x);
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
       ImGui::DragFloat("Intensity", &light.intensity, 0.05f, 0.0f, 50.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      if (activated) {
+        s_dir_edit_id = entity_id;
+        s_dir_before = before_frame;
+      }
+      if (deactivated && command_history != nullptr && s_dir_edit_id == entity_id) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<ECS::DirectionalLightComponent>>(
+            registry, entity_id, s_dir_before, light, "Edit Directional Light"));
+      }
     });
 
   draw_component<ECS::PointLightComponent>(
@@ -309,11 +411,38 @@ void InspectorPanel::on_imgui_render(
     registry,
     entity_id,
     true,
-    [](ECS::PointLightComponent& light) {
+    [&](ECS::PointLightComponent& light) {
+      const ECS::PointLightComponent before_frame = light;
+      static ECS::EntityID s_pt_edit_id = ECS::k_null_entity;
+      static ECS::PointLightComponent s_pt_before{};
+      bool activated = false;
+      bool deactivated = false;
+
       ImGui::ColorEdit3("Color", &light.color.x);
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
       ImGui::DragFloat("Intensity", &light.intensity, 0.05f, 0.0f, 100.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
       ImGui::DragFloat("Radius", &light.radius, 0.1f, 0.1f, 200.0f, "%.2f m");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
       ImGui::DragFloat("Falloff", &light.falloff, 0.05f, 0.1f, 10.0f, "%.2f");
+      activated = activated || ImGui::IsItemActivated();
+      deactivated = deactivated || ImGui::IsItemDeactivatedAfterEdit();
+
+      if (activated) {
+        s_pt_edit_id = entity_id;
+        s_pt_before = before_frame;
+      }
+      if (deactivated && command_history != nullptr && s_pt_edit_id == entity_id) {
+        command_history->push_executed(
+          std::make_unique<PropertyCommand<ECS::PointLightComponent>>(
+            registry, entity_id, s_pt_before, light, "Edit Point Light"));
+      }
     });
 
   // Note: SpriteRendererComponent, RigidBodyComponent, and ColliderComponent drawers

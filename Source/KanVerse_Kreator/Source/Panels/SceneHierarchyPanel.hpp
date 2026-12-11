@@ -13,6 +13,7 @@
 
 #pragma once
 
+#include "../Editor/UndoStack.hpp"
 #include "../Editor/ViewportPicker.hpp"
 
 #include <KanVerse/ECS/EntityID.hpp>
@@ -67,7 +68,8 @@ public:
                        ECS::SceneGraph& scene_graph,
                        SelectionManager& selection,
                        const HierarchyCreationMeshes& creation_meshes,
-                       bool viewport_focused = false);
+                       bool viewport_focused = false,
+                       CommandHistory* command_history = nullptr);
 
   /**
    * @brief Duplicates all currently selected entities (and their subtrees) and selects the copies.
@@ -75,10 +77,12 @@ public:
    * @param registry Active ECS Registry.
    * @param scene_graph Active SceneGraph.
    * @param selection Shared SelectionManager updated to the newly duplicated entities.
+   * @param command_history Optional CommandHistory for undo/redo recording.
    */
   void duplicate_selected_entities(ECS::Registry& registry,
                                    ECS::SceneGraph& scene_graph,
-                                   SelectionManager& selection);
+                                   SelectionManager& selection,
+                                   CommandHistory* command_history = nullptr);
 
 private:
   struct FlattenedRow {

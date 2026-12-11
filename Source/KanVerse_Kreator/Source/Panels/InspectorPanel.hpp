@@ -12,6 +12,7 @@
 
 #pragma once
 
+#include "../Editor/UndoStack.hpp"
 #include "../Editor/ViewportPicker.hpp"
 #include "SceneHierarchyPanel.hpp"
 
@@ -40,7 +41,8 @@ public:
   void on_imgui_render(ECS::Registry& registry,
                        ECS::SceneGraph& scene_graph,
                        const SelectionManager& selection,
-                       const HierarchyCreationMeshes& creation_meshes);
+                       const HierarchyCreationMeshes& creation_meshes,
+                       CommandHistory* command_history = nullptr);
 
 private:
   /// EntityID whose Euler angles are currently cached in m_cached_euler_deg.
@@ -51,6 +53,14 @@ private:
 
   /// Cached Euler angles in degrees (pitch, yaw, roll) for smooth Inspector dragging.
   Math::Vec3 m_cached_euler_deg{Math::Vec3::zero()};
+
+  /// Tag edit undo snapshot captured on InputText activation.
+  ECS::EntityID m_tag_editing_entity{ECS::k_null_entity};
+  std::string m_tag_snapshot;
+
+  /// Transform edit undo snapshot captured on slider activation or reset click.
+  ECS::EntityID m_transform_editing_entity{ECS::k_null_entity};
+  TransformSnapshot m_transform_snapshot{};
 };
 
 } // namespace KanVerse::Kreator

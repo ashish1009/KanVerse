@@ -50,6 +50,7 @@ class ImGuiLayer;
 
 namespace KanVerse::Kreator {
 
+class CommandHistory;
 class InspectorPanel;
 class NodeEditorPanel;
 class SceneHierarchyPanel;
@@ -246,6 +247,9 @@ private:
 
   /// Active editor entity selection state shared across Viewport, Hierarchy, and Inspector.
   std::unique_ptr<SelectionManager> m_selection_manager;
+
+  /// Bounded 200-depth Undo/Redo command history.
+  std::unique_ptr<CommandHistory> m_command_history;
 
   /// Interactive 3D Translate/Rotate/Scale gizmo controller.
   std::unique_ptr<TransformGizmo> m_transform_gizmo;

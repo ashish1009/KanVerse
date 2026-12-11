@@ -7,6 +7,7 @@
  */
 
 #include "TransformGizmo.hpp"
+#include "UndoStack.hpp"
 #include "ViewportPicker.hpp"
 
 #include <KanVerse/ECS/Components.hpp>
@@ -139,7 +140,9 @@ void TransformGizmo::render_and_manipulate(ECS::Registry& registry,
                                            const Renderer::Camera::Camera& camera,
                                            const Math::Mat4x4& view_matrix,
                                            const Math::Vec2& viewport_origin,
-                                           const Math::Vec2& viewport_size) {
+                                           const Math::Vec2& viewport_size,
+                                           ECS::SceneGraph* scene_graph,
+                                           CommandHistory* command_history) {
   m_is_hovered = false;
   m_hovered_handle = HandleId::None;
 
@@ -542,6 +545,40 @@ void TransformGizmo::render_and_manipulate(ECS::Registry& registry,
   // Update active drag manipulation.
   if (m_is_using) {
     if (!ImGui::IsMouseDown(ImGuiMouseButton_Left)) {
+      if (command_history != nullptr && scene_graph != nullptr && !m_snapshots.empty()) {
+        std::vector<TransformCommand::Entry> entries;
+        entries.reserve(m_snapshots.size());
+        for (const EntitySnapshot& snap : m_snapshots) {
+          if (!snap.entity.is_valid() || !snap.entity.has<ECS::TransformComponent>()) {
+            continue;
+          }
+          const auto& tr = snap.entity.get<ECS::TransformComponent>();
+          if (tr.translation != snap.initial_translation ||
+              tr.rotation != snap.initial_rotation ||
+              tr.scale != snap.initial_scale) {
+            entries.push_back(TransformCommand::Entry{
+              snap.entity.get_id(),
+              TransformSnapshot{
+                snap.initial_translation,
+                snap.initial_rotation,
+                snap.initial_scale
+              },
+              TransformSnapshot{tr.translation, tr.rotation, tr.scale}
+            });
+          }
+        }
+        if (!entries.empty()) {
+          const char* label =
+            (m_mode == GizmoMode::Translate) ? "Translate" :
+            (m_mode == GizmoMode::Rotate) ? "Rotate" : "Scale";
+          command_history->push_executed(
+            std::make_unique<TransformCommand>(
+              registry,
+              *scene_graph,
+              std::move(entries),
+              label));
+        }
+      }
       m_is_using = false;
       m_active_handle = HandleId::None;
       m_snapshots.clear();

@@ -54,7 +54,9 @@ void ViewportPanel::render(void* color_texture_id,
                            TransformGizmo* gizmo,
                            ECS::Registry* registry,
                            const std::vector<ECS::Entity>* selection,
-                           const Renderer::Camera::Camera* camera) {
+                           const Renderer::Camera::Camera* camera,
+                           ECS::SceneGraph* scene_graph,
+                           CommandHistory* command_history) {
   m_pick_requested = false;
   m_overlay_hovered = false;
 
@@ -114,7 +116,9 @@ void ViewportPanel::render(void* color_texture_id,
         *camera,
         camera_view_matrix,
         m_image_origin,
-        m_content_size);
+        m_content_size,
+        scene_graph,
+        command_history);
     }
   }
 

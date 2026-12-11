@@ -20,6 +20,7 @@
 		B100000B0000000000000001 /* TransformGizmo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000150000000000000001 /* TransformGizmo.cpp */; };
 		B100000C0000000000000001 /* SceneHierarchyPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000170000000000000001 /* SceneHierarchyPanel.cpp */; };
 		B100000D0000000000000001 /* InspectorPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000190000000000000001 /* InspectorPanel.cpp */; };
+		B100000E0000000000000001 /* UndoStack.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200001B0000000000000001 /* UndoStack.cpp */; };
 		B25159D930C801AB004F9870 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
@@ -62,6 +63,8 @@
 		B20000180000000000000001 /* SceneHierarchyPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SceneHierarchyPanel.hpp; sourceTree = "<group>"; };
 		B20000190000000000000001 /* InspectorPanel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = InspectorPanel.cpp; sourceTree = "<group>"; };
 		B200001A0000000000000001 /* InspectorPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = InspectorPanel.hpp; sourceTree = "<group>"; };
+		B200001B0000000000000001 /* UndoStack.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = UndoStack.cpp; sourceTree = "<group>"; };
+		B200001C0000000000000001 /* UndoStack.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = UndoStack.hpp; sourceTree = "<group>"; };
 		B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -116,6 +119,8 @@
 				B20000130000000000000001 /* ViewportPicker.cpp */,
 				B20000160000000000000001 /* TransformGizmo.hpp */,
 				B20000150000000000000001 /* TransformGizmo.cpp */,
+				B200001C0000000000000001 /* UndoStack.hpp */,
+				B200001B0000000000000001 /* UndoStack.cpp */,
 			);
 			path = Editor;
 			sourceTree = "<group>";
@@ -260,6 +265,7 @@
 				B100000B0000000000000001 /* TransformGizmo.cpp in Sources */,
 				B100000C0000000000000001 /* SceneHierarchyPanel.cpp in Sources */,
 				B100000D0000000000000001 /* InspectorPanel.cpp in Sources */,
+				B100000E0000000000000001 /* UndoStack.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

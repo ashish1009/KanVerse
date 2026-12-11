@@ -23,7 +23,13 @@
 #include <cstdint>
 #include <vector>
 
+namespace KanVerse::ECS {
+class SceneGraph;
+} // namespace KanVerse::ECS
+
 namespace KanVerse::Kreator {
+
+class CommandHistory;
 
 /**
  * @enum GizmoMode
@@ -157,7 +163,9 @@ public:
                              const Renderer::Camera::Camera& camera,
                              const Math::Mat4x4& view_matrix,
                              const Math::Vec2& viewport_origin,
-                             const Math::Vec2& viewport_size);
+                             const Math::Vec2& viewport_size,
+                             ECS::SceneGraph* scene_graph = nullptr,
+                             CommandHistory* command_history = nullptr);
 
 private:
   enum class HandleId : std::uint8_t {

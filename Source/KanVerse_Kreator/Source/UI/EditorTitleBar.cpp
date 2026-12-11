@@ -7,6 +7,7 @@
  */
 
 #include "EditorTitleBar.hpp"
+#include "../Editor/UndoStack.hpp"
 
 #include <KanVerse/Core/Application.hpp>
 #include <KanVerse/Core/Logger.hpp>
@@ -28,7 +29,8 @@ void EditorTitleBar::init(KanVerse::Platform::IWindow* window) noexcept {
 void EditorTitleBar::render(const std::string& project_name,
                             const std::string& scene_name,
                             bool is_dirty,
-                            double fps) {
+                            double fps,
+                            KanVerse::Kreator::CommandHistory* command_history) {
   const ImGuiIO& io = ImGui::GetIO();
 
   ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
@@ -86,8 +88,24 @@ void EditorTitleBar::render(const std::string& project_name,
 
     draw_menu_button("Edit", "##MenuEdit");
     if (ImGui::BeginPopup("##MenuEdit")) {
-      ImGui::MenuItem("Undo", "Cmd+Z", false, false);
-      ImGui::MenuItem("Redo", "Cmd+Shift+Z", false, false);
+      const bool can_undo = (command_history != nullptr) && command_history->can_undo();
+      const bool can_redo = (command_history != nullptr) && command_history->can_redo();
+
+      char undo_label[96] = "Undo";
+      if (can_undo && command_history->get_undo_name() != nullptr) {
+        std::snprintf(undo_label, sizeof(undo_label), "Undo %s", command_history->get_undo_name());
+      }
+      if (ImGui::MenuItem(undo_label, "Cmd+Z", false, can_undo) && command_history != nullptr) {
+        command_history->undo();
+      }
+
+      char redo_label[96] = "Redo";
+      if (can_redo && command_history->get_redo_name() != nullptr) {
+        std::snprintf(redo_label, sizeof(redo_label), "Redo %s", command_history->get_redo_name());
+      }
+      if (ImGui::MenuItem(redo_label, "Cmd+Shift+Z", false, can_redo) && command_history != nullptr) {
+        command_history->redo();
+      }
       ImGui::EndPopup();
     }
 
