@@ -354,6 +354,20 @@ MacWindow::MacWindow(std::string_view title,
     [window center];
     [window makeKeyAndOrderFront:nil];
 
+    // Inject runtime brand icon in macOS Dock and Cmd+Tab switcher.
+    [NSApp setActivationPolicy:NSApplicationActivationPolicyRegular];
+    NSString* icon_candidates[] = {
+      @"Assets/Logo/IKan.png",
+      @"Source/KanVerse_Kreator/Assets/Logo/IKan.png"
+    };
+    for (NSString* candidate : icon_candidates) {
+      NSImage* app_icon = [[NSImage alloc] initWithContentsOfFile:candidate];
+      if (app_icon != nil) {
+        [NSApp setApplicationIconImage:app_icon];
+        break;
+      }
+    }
+
     m_impl->state.window = window;
     m_impl->state.delegate = delegate;
 

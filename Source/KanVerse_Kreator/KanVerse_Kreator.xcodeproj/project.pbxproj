@@ -14,6 +14,7 @@
 		B10000050000000000000001 /* EditorState.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000090000000000000001 /* EditorState.cpp */; };
 		B10000060000000000000001 /* ProjectManager.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000B0000000000000001 /* ProjectManager.cpp */; };
 		B10000070000000000000001 /* WelcomeScreen.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000D0000000000000001 /* WelcomeScreen.cpp */; };
+		B25159D930C801AB004F9870 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXCopyFilesBuildPhase section */
@@ -43,6 +44,7 @@
 		B200000C0000000000000001 /* ProjectManager.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ProjectManager.hpp; sourceTree = "<group>"; };
 		B200000D0000000000000001 /* WelcomeScreen.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = WelcomeScreen.cpp; sourceTree = "<group>"; };
 		B200000E0000000000000001 /* WelcomeScreen.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = WelcomeScreen.hpp; sourceTree = "<group>"; };
+		B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -50,19 +52,49 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				B25159D930C801AB004F9870 /* UniformTypeIdentifiers.framework in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		B25159D730C801AA004F9870 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
 		B40000010000000000000001 = {
 			isa = PBXGroup;
 			children = (
 				B40000040000000000000001 /* Include */,
 				B40000020000000000000001 /* Source */,
+				B25159D730C801AA004F9870 /* Frameworks */,
 				B40000030000000000000001 /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		B40000020000000000000001 /* Source */ = {
+			isa = PBXGroup;
+			children = (
+				B20000010000000000000001 /* Main.mm */,
+				B20000030000000000000001 /* KreatorLayer.cpp */,
+				B20000040000000000000001 /* KreatorApp.mm */,
+				B40000080000000000000001 /* Project */,
+				B40000070000000000000001 /* UI */,
+			);
+			path = Source;
+			sourceTree = "<group>";
+		};
+		B40000030000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B20000020000000000000001 /* KanVerse_Kreator */,
+			);
+			name = Products;
 			sourceTree = "<group>";
 		};
 		B40000040000000000000001 /* Include */ = {
@@ -90,27 +122,6 @@
 			path = Kreator;
 			sourceTree = "<group>";
 		};
-		B40000020000000000000001 /* Source */ = {
-			isa = PBXGroup;
-			children = (
-				B20000010000000000000001 /* Main.mm */,
-				B20000030000000000000001 /* KreatorLayer.cpp */,
-				B20000040000000000000001 /* KreatorApp.mm */,
-				B40000080000000000000001 /* Project */,
-				B40000070000000000000001 /* UI */,
-			);
-			path = Source;
-			sourceTree = "<group>";
-		};
-		B40000080000000000000001 /* Project */ = {
-			isa = PBXGroup;
-			children = (
-				B200000C0000000000000001 /* ProjectManager.hpp */,
-				B200000B0000000000000001 /* ProjectManager.cpp */,
-			);
-			path = Project;
-			sourceTree = "<group>";
-		};
 		B40000070000000000000001 /* UI */ = {
 			isa = PBXGroup;
 			children = (
@@ -124,12 +135,13 @@
 			path = UI;
 			sourceTree = "<group>";
 		};
-		B40000030000000000000001 /* Products */ = {
+		B40000080000000000000001 /* Project */ = {
 			isa = PBXGroup;
 			children = (
-				B20000020000000000000001 /* KanVerse_Kreator */,
+				B200000C0000000000000001 /* ProjectManager.hpp */,
+				B200000B0000000000000001 /* ProjectManager.cpp */,
 			);
-			name = Products;
+			path = Project;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -157,9 +169,6 @@
 /* Begin PBXProject section */
 		B90000010000000000000001 /* Project object */ = {
 			isa = PBXProject;
-			indentWidth = 2;
-			tabWidth = 2;
-			usesTabs = 0;
 			attributes = {
 				BuildIndependentTargetsInParallel = 1;
 				LastUpgradeCheck = 1600;
@@ -292,13 +301,13 @@
 					"-lKanVerse_Platform",
 					"-lKanVerse_Core",
 					"-framework",
-					"Cocoa",
+					Cocoa,
 					"-framework",
-					"AppKit",
+					AppKit,
 					"-framework",
-					"Metal",
+					Metal,
 					"-framework",
-					"QuartzCore",
+					QuartzCore,
 				);
 				PRODUCT_NAME = KanVerse_Kreator;
 			};
@@ -329,13 +338,13 @@
 					"-lKanVerse_Platform",
 					"-lKanVerse_Core",
 					"-framework",
-					"Cocoa",
+					Cocoa,
 					"-framework",
-					"AppKit",
+					AppKit,
 					"-framework",
-					"Metal",
+					Metal,
 					"-framework",
-					"QuartzCore",
+					QuartzCore,
 				);
 				PRODUCT_NAME = KanVerse_Kreator;
 			};
@@ -363,7 +372,6 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
-
 	};
 	rootObject = B90000010000000000000001 /* Project object */;
 }

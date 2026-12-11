@@ -28,7 +28,10 @@
 #include <KanVerse/Renderer/Mesh/MeshPrimitives.hpp>
 #include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
 #include <KanVerse/Renderer/VertexLayout.hpp>
+#include <KanVerse/UI/Dockspace.hpp>
+#include <KanVerse/UI/IconAtlas.hpp>
 #include <KanVerse/UI/ImGuiLayer.hpp>
+#include <KanVerse/UI/Theme.hpp>
 
 #include "Project/ProjectManager.hpp"
 #include "UI/EditorTitleBar.hpp"
@@ -316,6 +319,10 @@ void KreatorLayer::on_attach() {
     KanVerse::Renderer::Texture2D::create_checkerboard(m_device, 256U, 256U, 32U);
   KanVerse::Renderer::Renderer2D::init(m_device);
 
+  KanVerse::UI::Theme::load_fonts();
+  KanVerse::UI::Theme::apply_obsidian_theme();
+  KanVerse::UI::IconAtlas::init(m_device);
+
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
   m_title_bar->init(m_window);
 
@@ -480,6 +487,7 @@ void KreatorLayer::on_attach() {
 
 void KreatorLayer::on_detach() {
   KanVerse::ECS::Systems::NativeScriptSystem::on_destroy(m_registry);
+  KanVerse::UI::IconAtlas::shutdown();
   KanVerse::Renderer::Renderer2D::shutdown();
   KV_LOG_INFO("Detached Layer: '{}'", get_name());
 }
@@ -749,7 +757,25 @@ void KreatorLayer::on_imgui_render() {
     return;
   }
 
-  ImGui::Begin("KanVerse Engine Stats");
+  KanVerse::UI::Dockspace::begin(UI::EditorTitleBar::k_title_bar_height);
+
+  ImGui::Begin("Viewport");
+  ImGui::Text("Camera Mode: %s | Render Mode: %u",
+              m_use_fly_camera ? "FlyCamera (6-DOF)" : "OrbitCamera (DCC)",
+              m_render_debug_mode);
+  ImGui::TextColored(ImVec4(0.55f, 0.55f, 0.58f, 1.0f),
+                     "Alt+Drag: Orbit/Pan/Zoom | Right-Click+WASD: Fly | Keys 1-4: Debug View");
+  ImGui::End();
+
+  ImGui::Begin("Scene Hierarchy");
+  m_registry.view<KanVerse::ECS::TagComponent>().each(
+    [](KanVerse::ECS::EntityID id, const KanVerse::ECS::TagComponent& tag) {
+      ImGui::Selectable(tag.tag.c_str());
+      (void)id;
+    });
+  ImGui::End();
+
+  ImGui::Begin("Inspector");
   ImGui::Text("%s v%s",
               KanVerse::Core::get_engine_name().data(),
               KanVerse::Core::get_version_string().data());
@@ -765,6 +791,32 @@ void KreatorLayer::on_imgui_render() {
   ImGui::Separator();
   ImGui::Checkbox("Show ImGui Demo Window", &m_show_demo_window);
   ImGui::End();
+
+  ImGui::Begin("Content Browser");
+  ImGui::TextColored(ImVec4(0.55f, 0.55f, 0.58f, 1.0f),
+                     "Project Root: %s",
+                     m_active_project_name.c_str());
+  ImGui::End();
+
+  ImGui::Begin("Console");
+  if (ImFont* mono = KanVerse::UI::Theme::get_mono_font(); mono != nullptr) {
+    ImGui::PushFont(mono);
+    ImGui::TextUnformatted("[INFO ] KanVerse Studio ready.");
+    ImGui::PopFont();
+  } else {
+    ImGui::TextUnformatted("[INFO ] KanVerse Studio ready.");
+  }
+  ImGui::End();
+
+  KanVerse::UI::Dockspace::end();
+
+  KanVerse::UI::Dockspace::render_status_bar(
+    fps,
+    frame_ms,
+    m_registry.get_alive_count(),
+    0U,
+    0U,
+    m_active_project_name);
 
   if (m_show_demo_window) {
     ImGui::ShowDemoWindow(&m_show_demo_window);

@@ -10,6 +10,9 @@
 
 #include <KanVerse/Core/Application.hpp>
 #include <KanVerse/Core/Logger.hpp>
+#include <KanVerse/UI/Dockspace.hpp>
+#include <KanVerse/UI/IconAtlas.hpp>
+#include <KanVerse/UI/Theme.hpp>
 
 #include <imgui.h>
 
@@ -50,13 +53,17 @@ void EditorTitleBar::render(const std::string& project_name,
   ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.24f, 0.24f, 0.28f, 1.0f));
 
   if (ImGui::Begin("##EditorTitleBar", nullptr, k_flags)) {
-    // 1. Left section: 78px traffic light indent + KV badge + compact menu strip.
+    // 1. Left section: 78px traffic light indent + IKan.png badge + compact menu strip.
     ImGui::Dummy(ImVec2(68.0f, 0.0f));
     ImGui::SameLine();
 
-    ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.22f, 0.45f, 0.85f, 1.0f));
-    ImGui::Button("KV", ImVec2(28.0f, 24.0f));
-    ImGui::PopStyleColor();
+    if (void* logo_id = KanVerse::UI::IconAtlas::get_logo_texture_id(); logo_id != nullptr) {
+      ImGui::Image(reinterpret_cast<ImTextureID>(logo_id), ImVec2(24.0f, 24.0f));
+    } else {
+      ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.227f, 0.510f, 0.965f, 1.0f));
+      ImGui::Button("KV", ImVec2(28.0f, 24.0f));
+      ImGui::PopStyleColor();
+    }
     ImGui::SameLine();
 
     auto draw_menu_button = [](const char* label, const char* popup_id) {
@@ -92,7 +99,9 @@ void EditorTitleBar::render(const std::string& project_name,
 
     draw_menu_button("Window", "##MenuWindow");
     if (ImGui::BeginPopup("##MenuWindow")) {
-      ImGui::MenuItem("Reset Layout");
+      if (ImGui::MenuItem("Reset Layout")) {
+        KanVerse::UI::Dockspace::reset_layout();
+      }
       ImGui::EndPopup();
     }
 
@@ -133,12 +142,17 @@ void EditorTitleBar::render(const std::string& project_name,
     ImGui::AlignTextToFramePadding();
     ImGui::TextColored(ImVec4(0.86f, 0.87f, 0.90f, 1.0f), "%s", title_buf);
 
-    // 3. Right section: Play/Pause/Step + Git badge + Layout preset + FPS.
+    // 3. Right section: IconAtlas Play/Pause/Step + Git badge + Layout preset + FPS.
     ImGui::SameLine();
     ImGui::SetCursorPosX(std::max(drag_start_x + drag_width + 8.0f,
                                   io.DisplaySize.x - right_cluster_width));
 
-    if (ImGui::Button(m_is_playing ? "Stop" : "Play", ImVec2(44.0f, 24.0f))) {
+    if (KanVerse::UI::IconAtlas::icon_button(
+          "##PlayStopBtn",
+          m_is_playing ? KanVerse::UI::IconType::Stop : KanVerse::UI::IconType::Play,
+          14.0f,
+          m_is_playing ? 0xFF55'55F0U : 0xFF55'D870U,
+          m_is_playing ? "Stop Simulation" : "Play Simulation")) {
       m_is_playing = !m_is_playing;
       if (!m_is_playing) {
         m_is_paused = false;
@@ -146,25 +160,56 @@ void EditorTitleBar::render(const std::string& project_name,
     }
     ImGui::SameLine();
 
-    if (ImGui::Button(m_is_paused ? "Resume" : "Pause", ImVec2(52.0f, 24.0f))) {
+    if (KanVerse::UI::IconAtlas::icon_button(
+          "##PauseBtn",
+          KanVerse::UI::IconType::Pause,
+          14.0f,
+          m_is_paused ? 0xFFF6'823AU : 0xFFE5'E5E5U,
+          m_is_paused ? "Resume Simulation" : "Pause Simulation")) {
       if (m_is_playing) {
         m_is_paused = !m_is_paused;
       }
     }
     ImGui::SameLine();
 
-    ImGui::Button("Step", ImVec2(40.0f, 24.0f));
+    KanVerse::UI::IconAtlas::icon_button(
+      "##StepBtn",
+      KanVerse::UI::IconType::Step,
+      14.0f,
+      0xFFE5'E5E5U,
+      "Step Frame");
     ImGui::SameLine();
+
+    if (KanVerse::UI::IconAtlas::icon_button(
+          "##ResetLayoutBtn",
+          KanVerse::UI::IconType::Layout,
+          14.0f,
+          0xFFE5'E5E5U,
+          "Reset Workspace Layout")) {
+      KanVerse::UI::Dockspace::reset_layout();
+    }
+    ImGui::SameLine();
+
+    ImFont* mono = KanVerse::UI::Theme::get_mono_font();
+    if (mono != nullptr) {
+      ImGui::PushFont(mono);
+    }
 
     ImGui::TextColored(ImVec4(0.45f, 0.80f, 0.55f, 1.0f), "main [synced]");
     ImGui::SameLine();
 
     const char* presets[] = {"Default", "DCC Quad", "Compact"};
     ImGui::SetNextItemWidth(86.0f);
-    ImGui::Combo("##LayoutPreset", &m_layout_preset, presets, 3);
+    if (ImGui::Combo("##LayoutPreset", &m_layout_preset, presets, 3)) {
+      KanVerse::UI::Dockspace::reset_layout();
+    }
     ImGui::SameLine();
 
     ImGui::TextColored(ImVec4(0.65f, 0.72f, 0.85f, 1.0f), "%.0f FPS", fps);
+
+    if (mono != nullptr) {
+      ImGui::PopFont();
+    }
   }
   ImGui::End();
 

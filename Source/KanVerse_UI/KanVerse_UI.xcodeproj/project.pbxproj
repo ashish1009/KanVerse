@@ -9,6 +9,12 @@
 /* Begin PBXBuildFile section */
 		F10000010000000000000001 /* ImGuiLayer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F20000010000000000000001 /* ImGuiLayer.hpp */; };
 		F10000020000000000000001 /* ImGuiLayer.mm in Sources */ = {isa = PBXBuildFile; fileRef = F20000020000000000000001 /* ImGuiLayer.mm */; };
+		F100000C0000000000000001 /* Theme.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F200000D0000000000000001 /* Theme.hpp */; };
+		F100000D0000000000000001 /* Theme.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F200000E0000000000000001 /* Theme.cpp */; };
+		F100000E0000000000000001 /* IconAtlas.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F200000F0000000000000001 /* IconAtlas.hpp */; };
+		F100000F0000000000000001 /* IconAtlas.mm in Sources */ = {isa = PBXBuildFile; fileRef = F20000100000000000000001 /* IconAtlas.mm */; };
+		F10000100000000000000001 /* Dockspace.hpp in Headers */ = {isa = PBXBuildFile; fileRef = F20000110000000000000001 /* Dockspace.hpp */; };
+		F10000110000000000000001 /* Dockspace.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000120000000000000001 /* Dockspace.cpp */; };
 		F10000030000000000000001 /* imgui.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000030000000000000001 /* imgui.cpp */; };
 		F10000040000000000000001 /* imgui_draw.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000040000000000000001 /* imgui_draw.cpp */; };
 		F10000050000000000000001 /* imgui_tables.cpp in Sources */ = {isa = PBXBuildFile; fileRef = F20000050000000000000001 /* imgui_tables.cpp */; };
@@ -33,6 +39,12 @@
 		F200000A0000000000000001 /* Metal.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Metal.framework; path = System/Library/Frameworks/Metal.framework; sourceTree = SDKROOT; };
 		F200000B0000000000000001 /* QuartzCore.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = QuartzCore.framework; path = System/Library/Frameworks/QuartzCore.framework; sourceTree = SDKROOT; };
 		F200000C0000000000000001 /* libKanVerse_UI.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_UI.a; sourceTree = BUILT_PRODUCTS_DIR; };
+		F200000D0000000000000001 /* Theme.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Theme.hpp; sourceTree = "<group>"; };
+		F200000E0000000000000001 /* Theme.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Theme.cpp; sourceTree = "<group>"; };
+		F200000F0000000000000001 /* IconAtlas.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = IconAtlas.hpp; sourceTree = "<group>"; };
+		F20000100000000000000001 /* IconAtlas.mm */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.objcpp; path = IconAtlas.mm; sourceTree = "<group>"; };
+		F20000110000000000000001 /* Dockspace.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = Dockspace.hpp; sourceTree = "<group>"; };
+		F20000120000000000000001 /* Dockspace.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = Dockspace.cpp; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -80,6 +92,9 @@
 			isa = PBXGroup;
 			children = (
 				F20000010000000000000001 /* ImGuiLayer.hpp */,
+				F200000D0000000000000001 /* Theme.hpp */,
+				F200000F0000000000000001 /* IconAtlas.hpp */,
+				F20000110000000000000001 /* Dockspace.hpp */,
 			);
 			path = UI;
 			sourceTree = "<group>";
@@ -88,6 +103,9 @@
 			isa = PBXGroup;
 			children = (
 				F20000020000000000000001 /* ImGuiLayer.mm */,
+				F200000E0000000000000001 /* Theme.cpp */,
+				F20000100000000000000001 /* IconAtlas.mm */,
+				F20000120000000000000001 /* Dockspace.cpp */,
 			);
 			path = Source;
 			sourceTree = "<group>";
@@ -139,6 +157,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				F10000010000000000000001 /* ImGuiLayer.hpp in Headers */,
+				F100000C0000000000000001 /* Theme.hpp in Headers */,
+				F100000E0000000000000001 /* IconAtlas.hpp in Headers */,
+				F10000100000000000000001 /* Dockspace.hpp in Headers */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -203,6 +224,9 @@
 			buildActionMask = 2147483647;
 			files = (
 				F10000020000000000000001 /* ImGuiLayer.mm in Sources */,
+				F100000D0000000000000001 /* Theme.cpp in Sources */,
+				F100000F0000000000000001 /* IconAtlas.mm in Sources */,
+				F10000110000000000000001 /* Dockspace.cpp in Sources */,
 				F10000030000000000000001 /* imgui.cpp in Sources */,
 				F10000040000000000000001 /* imgui_draw.cpp in Sources */,
 				F10000050000000000000001 /* imgui_tables.cpp in Sources */,

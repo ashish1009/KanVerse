@@ -173,7 +173,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 6.3:** Studio Welcome Screen, Recent Projects (`projects.ini`) & Project Templates
   - *Target:* `Source/KanVerse_Kreator/Source/UI/WelcomeScreen.hpp/.cpp`
   - *Verification:* Launching without `--project` opens Welcome Screen with recent project search, "Create New Project" folder wizard (`Assets/`, `Scenes/`, `Scripts/`, `Cache/`), and templates (*Empty 3D*, *Physics Playground*).
-- [ ] **Step 6.4:** Master `DockBuilder` Workspace, Menu Bar & Obsidian DCC Theme
+- [x] **Step 6.4:** Master `DockBuilder` Workspace, Menu Bar & Obsidian DCC Theme
   - *Target:* `Source/KanVerse_UI/Include/KanVerse/UI/Dockspace.hpp/.cpp`, `Theme.hpp/.cpp`, `IconAtlas.mm`
   - *Verification:* Boots into Maya/Blender-style 4-quadrant dockspace (`imgui.ini` persistence + Reset Layout), `File/Edit/Scene/Window/Help` menu bar, Obsidian palette (`Inter` + `JetBrains Mono` fonts), `IconAtlas`, and bottom status bar with FPS/entity/error badges.
 - [ ] **Step 6.5:** Off-Screen `MetalFramebuffer`, `EditorViewportPanel` & Procedural Infinite Grid

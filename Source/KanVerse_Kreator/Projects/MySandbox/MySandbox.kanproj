@@ -1,0 +1,5 @@
+[Project]
+Name = MySandbox
+Version = 0.1.0
+StartScene = Scenes/Main.kan
+Template = Empty3D

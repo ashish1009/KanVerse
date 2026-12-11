@@ -10,6 +10,7 @@
 
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Platform/PlatformDialogs.hpp>
+#include <KanVerse/UI/Theme.hpp>
 
 #include <imgui.h>
 
@@ -92,8 +93,8 @@ void WelcomeScreen::render() {
     ImGuiWindowFlags_NoTitleBar;
 
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(24.0f, 22.0f));
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 10.0f);
-  ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.086f, 0.088f, 0.102f, 0.98f));
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 6.0f);
+  ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.102f, 0.102f, 0.102f, 0.99f));
 
   if (ImGui::Begin("##StudioWelcomeScreen", nullptr, k_flags)) {
     // Top Banner: Logo + Title
@@ -105,10 +106,19 @@ void WelcomeScreen::render() {
     }
 
     ImGui::BeginGroup();
-    ImGui::SetWindowFontScale(1.45f);
+    ImFont* header_font = KanVerse::UI::Theme::get_header_font();
+    if (header_font != nullptr) {
+      ImGui::PushFont(header_font);
+    } else {
+      ImGui::SetWindowFontScale(1.45f);
+    }
     ImGui::TextUnformatted("KanVerse Studio");
-    ImGui::SetWindowFontScale(1.0f);
-    ImGui::TextColored(ImVec4(0.60f, 0.63f, 0.70f, 1.0f),
+    if (header_font != nullptr) {
+      ImGui::PopFont();
+    } else {
+      ImGui::SetWindowFontScale(1.0f);
+    }
+    ImGui::TextColored(ImVec4(0.55f, 0.55f, 0.55f, 1.0f),
                        "Professional C++ Engine & DCC Suite");
     ImGui::EndGroup();
 

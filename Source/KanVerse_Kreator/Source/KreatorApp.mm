@@ -174,8 +174,8 @@ KreatorApp::KreatorApp(const KanVerse::Core::ApplicationSpecification& spec)
   kreator_layer->set_imgui_layer(imgui_layer);
   kreator_layer->set_window(m_impl->window);
 
-  push_layer(kreator_layer);
   push_overlay(imgui_layer);
+  push_layer(kreator_layer);
 }
 
 KreatorApp::~KreatorApp() = default;
