@@ -98,6 +98,72 @@ struct MacWindowState {
   [self addTrackingArea:m_tracking_area];
 }
 
+- (BOOL)performKeyEquivalent:(NSEvent*)event {
+  if (_windowState == nullptr) {
+    return [super performKeyEquivalent:event];
+  }
+
+  const NSEventModifierFlags flags = [event modifierFlags];
+  if ((flags & NSEventModifierFlagCommand) != 0) {
+    const unsigned short key_code = [event keyCode];
+    // Preserve standard macOS app shortcuts: Cmd+Q (0x0C), Cmd+H (0x04), Cmd+M (0x2E).
+    if (key_code == 0x0C || key_code == 0x04 || key_code == 0x2E) {
+      return [super performKeyEquivalent:event];
+    }
+
+    const int repeat_count = [event isARepeat] ? 1 : 0;
+    KanVerse::Core::Events::KeyPressedEvent pressed_event(
+      static_cast<int>(key_code),
+      repeat_count);
+    _windowState->dispatch(pressed_event);
+    return YES;
+  }
+
+  return [super performKeyEquivalent:event];
+}
+
+- (void)flagsChanged:(NSEvent*)event {
+  if (_windowState == nullptr) {
+    return;
+  }
+
+  const unsigned short key_code = [event keyCode];
+  const NSEventModifierFlags flags = [event modifierFlags];
+
+  bool is_down = false;
+  switch (key_code) {
+    case 0x37: // Left Command
+    case 0x36: // Right Command
+      is_down = (flags & NSEventModifierFlagCommand) != 0;
+      break;
+    case 0x38: // Left Shift
+    case 0x3C: // Right Shift
+      is_down = (flags & NSEventModifierFlagShift) != 0;
+      break;
+    case 0x3A: // Left Option
+    case 0x3D: // Right Option
+      is_down = (flags & NSEventModifierFlagOption) != 0;
+      break;
+    case 0x3B: // Left Control
+    case 0x3E: // Right Control
+      is_down = (flags & NSEventModifierFlagControl) != 0;
+      break;
+    case 0x39: // Caps Lock
+      is_down = (flags & NSEventModifierFlagCapsLock) != 0;
+      break;
+    default:
+      return;
+  }
+
+  if (is_down) {
+    KanVerse::Core::Events::KeyPressedEvent pressed_event(static_cast<int>(key_code), 0);
+    _windowState->dispatch(pressed_event);
+  } else {
+    KanVerse::Core::Events::KeyReleasedEvent released_event(static_cast<int>(key_code));
+    _windowState->dispatch(released_event);
+  }
+}
+
 - (void)keyDown:(NSEvent*)event {
   if (_windowState == nullptr) {
     return;

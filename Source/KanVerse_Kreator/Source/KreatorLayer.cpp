@@ -37,6 +37,7 @@
 #include <KanVerse/UI/Theme.hpp>
 
 #include "Panels/NodeEditorPanel.hpp"
+#include "Panels/SceneHierarchyPanel.hpp"
 #include "Panels/ViewportPanel.hpp"
 #include "Project/ProjectManager.hpp"
 #include "UI/EditorTitleBar.hpp"
@@ -339,6 +340,7 @@ void KreatorLayer::on_attach() {
   m_viewport_framebuffer.init(m_device, 1280U, 720U);
   m_viewport_panel = std::make_unique<ViewportPanel>();
   m_node_editor_panel = std::make_unique<NodeEditorPanel>();
+  m_scene_hierarchy_panel = std::make_unique<SceneHierarchyPanel>();
   m_selection_manager = std::make_unique<SelectionManager>();
   m_transform_gizmo = std::make_unique<TransformGizmo>();
 
@@ -920,19 +922,23 @@ void KreatorLayer::on_imgui_render() {
     m_node_editor_panel->on_imgui_render();
   }
 
-  ImGui::Begin("Scene Hierarchy");
-  m_registry.view<KanVerse::ECS::TagComponent>().each(
-    [this](KanVerse::ECS::EntityID id, const KanVerse::ECS::TagComponent& tag) {
-      const bool selected =
-        m_selection_manager != nullptr && m_selection_manager->is_selected(id);
-      if (ImGui::Selectable(tag.tag.c_str(), selected) && m_selection_manager != nullptr) {
-        const ImGuiIO& io = ImGui::GetIO();
-        m_selection_manager->select(
-          KanVerse::ECS::Entity{id, &m_registry},
-          io.KeyShift || io.KeySuper);
-      }
-    });
-  ImGui::End();
+  if (m_scene_hierarchy_panel != nullptr && m_selection_manager != nullptr) {
+    const bool viewport_focused =
+      (m_viewport_panel != nullptr) &&
+      (m_viewport_panel->is_focused() || m_viewport_panel->is_hovered());
+    m_scene_hierarchy_panel->on_imgui_render(
+      m_registry,
+      m_scene_graph,
+      *m_selection_manager,
+      HierarchyCreationMeshes{
+        m_cube_mesh,
+        m_sphere_mesh,
+        m_torus_mesh,
+        m_cylinder_mesh,
+        m_white_texture
+      },
+      viewport_focused);
+  }
 
   ImGui::Begin("Inspector");
   if (m_selection_manager != nullptr) {

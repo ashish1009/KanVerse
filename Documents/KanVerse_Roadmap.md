@@ -185,7 +185,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ---
 
-## Phase 7: Ray Picking, Interactive 3D Transform Gizmos & Scene Hierarchy Outliner
+## Phase 7: Ray Picking, Interactive 3D Transform Gizmos & Scene Hierarchy Outliner (Complete)
 
 - [x] **Step 7.1:** Screen-to-Viewport Ray Casting, BVH & Ray-Triangle Entity Picking
   - *Target:* `Source/KanVerse_Kreator/Source/Editor/ViewportPicker.hpp/.cpp`
@@ -193,7 +193,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 7.2:** Interactive 3D Transform Gizmos (Translate, Rotate, Scale + Snapping)
   - *Target:* `Source/KanVerse_Kreator/Source/Editor/TransformGizmo.hpp/.cpp`
   - *Verification:* `W`/`E`/`R`/`Q` hotkeys switch Translate/Rotate/Scale/Select; World vs Local space toggle and `Ctrl` snapping ($1.0\text{ m}$, $15^\circ$, $0.5$) manipulate selected entities smoothly.
-- [ ] **Step 7.3:** Scene Hierarchy / Entity Outliner Panel
+- [x] **Step 7.3:** Scene Hierarchy / Entity Outliner Panel
   - *Target:* `Source/KanVerse_Kreator/Source/Panels/SceneHierarchyPanel.hpp/.cpp`
   - *Verification:* Renders nested `RelationshipComponent` tree (`ImGuiListClipper` for 10k+ entities), supports drag-drop reparenting with cycle guards, right-click entity creation, `Cmd+D` duplication, double-click inline rename, and `Delete`.
 

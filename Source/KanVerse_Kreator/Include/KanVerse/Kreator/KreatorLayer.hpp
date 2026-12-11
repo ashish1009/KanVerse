@@ -51,6 +51,7 @@ class ImGuiLayer;
 namespace KanVerse::Kreator {
 
 class NodeEditorPanel;
+class SceneHierarchyPanel;
 class SelectionManager;
 class TransformGizmo;
 class ViewportPanel;
@@ -235,6 +236,9 @@ private:
 
   /// Dockable visual node graph editor panel.
   std::unique_ptr<NodeEditorPanel> m_node_editor_panel;
+
+  /// Dockable Scene Hierarchy outliner panel.
+  std::unique_ptr<SceneHierarchyPanel> m_scene_hierarchy_panel;
 
   /// Active editor entity selection state shared across Viewport, Hierarchy, and Inspector.
   std::unique_ptr<SelectionManager> m_selection_manager;
