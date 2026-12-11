@@ -221,7 +221,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 9.2:** Narrowphase Collision Detection (`GJK` + `EPA` + Persistent Contact Manifolds)
   - *Target:* `Source/KanVerse_Physics/Source/Narrowphase/GJK.cpp`, `EPA.cpp`, `ContactManifold.hpp`
   - *Verification:* Convex shapes resolve exact contact normals, penetration depths, and 4-point warm-started manifolds for stable box stacking.
-- [ ] **Step 9.3:** `RigidBody3D` Dynamics & Fixed Timestep Accumulator (`1/60s`)
+- [x] **Step 9.3:** `RigidBody3D` Dynamics & Fixed Timestep Accumulator (`1/60s`)
   - *Target:* `Source/KanVerse_Physics/Include/KanVerse/Physics/PhysicsWorld.hpp/.cpp`, `ECS/PhysicsComponents.hpp`
   - *Verification:* Semi-implicit Euler integration (mass, inertia tensor, torque, angular velocity, linear/angular damping, `Dynamic`/`Static`/`Kinematic`) runs on a deterministic $1/60\text{ s}$ accumulator with render interpolation and substepping.
 - [ ] **Step 9.4:** Sequential Impulse Constraint Solver & Joint System
