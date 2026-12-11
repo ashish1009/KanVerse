@@ -6,6 +6,7 @@
  * @date 2026
  */
 
+#include "Editor/TransformGizmo.hpp"
 #include "Editor/ViewportPicker.hpp"
 
 #include <KanVerse/Core/Application.hpp>
@@ -339,6 +340,7 @@ void KreatorLayer::on_attach() {
   m_viewport_panel = std::make_unique<ViewportPanel>();
   m_node_editor_panel = std::make_unique<NodeEditorPanel>();
   m_selection_manager = std::make_unique<SelectionManager>();
+  m_transform_gizmo = std::make_unique<TransformGizmo>();
 
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
   m_title_bar->init(m_window);
@@ -529,7 +531,10 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
     m_viewport_panel != nullptr &&
     (m_viewport_panel->is_hovered() || m_viewport_panel->is_focused());
 
-  if (viewport_active || m_fly_camera.is_active()) {
+  const bool gizmo_using =
+    (m_transform_gizmo != nullptr) && m_transform_gizmo->is_using();
+
+  if (!gizmo_using && (viewport_active || m_fly_camera.is_active())) {
     m_fly_camera.on_update(ts);
 
     const bool alt_pressed =
@@ -565,12 +570,27 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
   }
   m_cube_angle += m_rotation_speed * ts.get_seconds();
 
-  KanVerse::ECS::Systems::NativeScriptSystem::on_update(m_registry, ts);
+  const bool script_entity_selected =
+    (m_selection_manager != nullptr) &&
+    std::any_of(
+      m_selection_manager->get_selected_entities().begin(),
+      m_selection_manager->get_selected_entities().end(),
+      [](const KanVerse::ECS::Entity& entity) {
+        return entity.is_valid() && entity.has<KanVerse::ECS::NativeScriptComponent>();
+      });
+
+  if (!gizmo_using && !script_entity_selected) {
+    KanVerse::ECS::Systems::NativeScriptSystem::on_update(m_registry, ts);
+  }
 
   m_registry.view<KanVerse::ECS::TransformComponent, KanVerse::ECS::TagComponent>().each(
-    [this](KanVerse::ECS::EntityID /*id*/,
-           KanVerse::ECS::TransformComponent& transform,
-           const KanVerse::ECS::TagComponent& tag) {
+    [this, gizmo_using](KanVerse::ECS::EntityID id,
+                        KanVerse::ECS::TransformComponent& transform,
+                        const KanVerse::ECS::TagComponent& tag) {
+      if (gizmo_using ||
+          (m_selection_manager != nullptr && m_selection_manager->is_selected(id))) {
+        return;
+      }
       if (tag.tag == "Earth") {
         transform.set_rotation(
           KanVerse::Math::Quat::from_axis_angle(
@@ -827,17 +847,26 @@ void KreatorLayer::on_imgui_render() {
     const KanVerse::Math::Mat4x4& view_mat = m_use_fly_camera
       ? m_fly_camera.get_view_matrix()
       : m_camera.get_view_matrix();
+    const KanVerse::Renderer::Camera::Camera& active_camera = m_use_fly_camera
+      ? static_cast<const KanVerse::Renderer::Camera::Camera&>(m_fly_camera)
+      : static_cast<const KanVerse::Renderer::Camera::Camera&>(m_camera);
+    const std::vector<KanVerse::ECS::Entity>* selection_ptr =
+      (m_selection_manager != nullptr)
+      ? &m_selection_manager->get_selected_entities()
+      : nullptr;
+
     m_viewport_panel->render(
       m_viewport_framebuffer.get_color_texture(),
       view_mat,
-      m_render_debug_mode);
+      m_render_debug_mode,
+      m_transform_gizmo.get(),
+      &m_registry,
+      selection_ptr,
+      &active_camera);
 
     KanVerse::Math::Vec2 pick_mouse_pos{};
     bool multi_select = false;
     if (m_viewport_panel->consume_pick_request(pick_mouse_pos, multi_select)) {
-      const KanVerse::Renderer::Camera::Camera& active_camera = m_use_fly_camera
-        ? static_cast<const KanVerse::Renderer::Camera::Camera&>(m_fly_camera)
-        : static_cast<const KanVerse::Renderer::Camera::Camera&>(m_camera);
       const Ray pick_ray = ViewportPicker::screen_to_world_ray(
         pick_mouse_pos,
         m_viewport_panel->get_image_origin(),

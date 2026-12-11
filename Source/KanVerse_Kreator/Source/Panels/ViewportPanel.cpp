@@ -7,6 +7,7 @@
  */
 
 #include "ViewportPanel.hpp"
+#include "../Editor/TransformGizmo.hpp"
 
 #include <KanVerse/Math/Vec3.hpp>
 
@@ -49,7 +50,11 @@ namespace {
 
 void ViewportPanel::render(void* color_texture_id,
                            const Math::Mat4x4& camera_view_matrix,
-                           std::uint32_t& in_out_shading_mode) {
+                           std::uint32_t& in_out_shading_mode,
+                           TransformGizmo* gizmo,
+                           ECS::Registry* registry,
+                           const std::vector<ECS::Entity>* selection,
+                           const Renderer::Camera::Camera* camera) {
   m_pick_requested = false;
   m_overlay_hovered = false;
 
@@ -83,15 +88,45 @@ void ViewportPanel::render(void* color_texture_id,
   const ImVec2 content_min = ImGui::GetWindowContentRegionMin();
   const ImVec2 content_max = ImGui::GetWindowContentRegionMax();
 
+  const ImGuiIO& io = ImGui::GetIO();
+  if (gizmo != nullptr) {
+    if ((m_hovered || m_focused) &&
+        !io.WantTextInput &&
+        !ImGui::IsMouseDown(ImGuiMouseButton_Right) &&
+        !io.KeyAlt &&
+        !io.KeyCtrl &&
+        !io.KeySuper) {
+      if (ImGui::IsKeyPressed(ImGuiKey_Q)) {
+        gizmo->set_mode(GizmoMode::None);
+      } else if (ImGui::IsKeyPressed(ImGuiKey_W)) {
+        gizmo->set_mode(GizmoMode::Translate);
+      } else if (ImGui::IsKeyPressed(ImGuiKey_E)) {
+        gizmo->set_mode(GizmoMode::Rotate);
+      } else if (ImGui::IsKeyPressed(ImGuiKey_R)) {
+        gizmo->set_mode(GizmoMode::Scale);
+      }
+    }
+
+    if (registry != nullptr && selection != nullptr && camera != nullptr) {
+      gizmo->render_and_manipulate(
+        *registry,
+        *selection,
+        *camera,
+        camera_view_matrix,
+        m_image_origin,
+        m_content_size);
+    }
+  }
+
   draw_overlay_toolbar(
     Math::Vec2{win_pos.x + content_min.x + 10.0f, win_pos.y + content_min.y + 10.0f},
-    in_out_shading_mode);
+    in_out_shading_mode,
+    gizmo);
 
   draw_orientation_cube(
     Math::Vec2{win_pos.x + content_max.x - 14.0f, win_pos.y + content_min.y + 14.0f},
     camera_view_matrix);
 
-  const ImGuiIO& io = ImGui::GetIO();
   const ImVec2 drag_delta = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left, 0.0f);
   const float drag_sq = (drag_delta.x * drag_delta.x) + (drag_delta.y * drag_delta.y);
   const bool inside_image =
@@ -99,9 +134,12 @@ void ViewportPanel::render(void* color_texture_id,
     io.MousePos.x <= (m_image_origin.x + m_content_size.x) &&
     io.MousePos.y >= m_image_origin.y &&
     io.MousePos.y <= (m_image_origin.y + m_content_size.y);
+  const bool gizmo_blocking =
+    (gizmo != nullptr) && (gizmo->is_using() || gizmo->is_hovered());
 
   if (m_image_hovered &&
       !m_overlay_hovered &&
+      !gizmo_blocking &&
       inside_image &&
       !io.KeyAlt &&
       !ImGui::IsMouseDown(ImGuiMouseButton_Right) &&
@@ -127,17 +165,60 @@ bool ViewportPanel::consume_pick_request(Math::Vec2& out_mouse_pos,
 }
 
 void ViewportPanel::draw_overlay_toolbar(const Math::Vec2& origin,
-                                         std::uint32_t& in_out_shading_mode) {
+                                         std::uint32_t& in_out_shading_mode,
+                                         TransformGizmo* gizmo) {
   ImGui::SetCursorScreenPos(ImVec2(origin.x, origin.y));
   ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 6.0f);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 4.0f));
   ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.10f, 0.10f, 0.12f, 0.85f));
 
+  const float bar_width = (gizmo != nullptr) ? 536.0f : 328.0f;
   if (ImGui::BeginChild("##ViewportOverlayBar",
-                        ImVec2(328.0f, 30.0f),
+                        ImVec2(bar_width, 30.0f),
                         true,
                         ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
     m_overlay_hovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
+    if (gizmo != nullptr) {
+      auto gizmo_btn = [&](const char* label, GizmoMode mode) {
+        const bool selected = (gizmo->get_mode() == mode);
+        if (selected) {
+          ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.227f, 0.510f, 0.965f, 1.0f));
+        }
+        if (ImGui::SmallButton(label)) {
+          gizmo->set_mode(mode);
+        }
+        if (selected) {
+          ImGui::PopStyleColor();
+        }
+        ImGui::SameLine();
+      };
+
+      gizmo_btn("Q", GizmoMode::None);
+      gizmo_btn("W", GizmoMode::Translate);
+      gizmo_btn("E", GizmoMode::Rotate);
+      gizmo_btn("R", GizmoMode::Scale);
+
+      const bool is_local = (gizmo->get_space() == GizmoSpace::Local);
+      if (ImGui::SmallButton(is_local ? "Local" : "World")) {
+        gizmo->set_space(is_local ? GizmoSpace::World : GizmoSpace::Local);
+      }
+      ImGui::SameLine();
+
+      const bool snap_on = gizmo->is_snap_enabled();
+      if (snap_on) {
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.22f, 0.58f, 0.42f, 1.0f));
+      }
+      if (ImGui::SmallButton("Snap")) {
+        gizmo->set_snap_enabled(!snap_on);
+      }
+      if (snap_on) {
+        ImGui::PopStyleColor();
+      }
+      ImGui::SameLine();
+      ImGui::TextDisabled("|");
+      ImGui::SameLine();
+    }
+
     auto mode_btn = [&](const char* label, std::uint32_t mode_val) {
       const bool selected = (in_out_shading_mode == mode_val);
       if (selected) {

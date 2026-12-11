@@ -52,6 +52,7 @@ namespace KanVerse::Kreator {
 
 class NodeEditorPanel;
 class SelectionManager;
+class TransformGizmo;
 class ViewportPanel;
 
 namespace UI {
@@ -237,6 +238,9 @@ private:
 
   /// Active editor entity selection state shared across Viewport, Hierarchy, and Inspector.
   std::unique_ptr<SelectionManager> m_selection_manager;
+
+  /// Interactive 3D Translate/Rotate/Scale gizmo controller.
+  std::unique_ptr<TransformGizmo> m_transform_gizmo;
 
   /// CPU-side MeshData cache keyed by vertex buffer pointer for narrow-phase ray picking.
   std::vector<std::pair<const KanVerse::Renderer::Metal::MetalBuffer*,

@@ -16,8 +16,20 @@
 #include <KanVerse/Math/Vec2.hpp>
 
 #include <cstdint>
+#include <vector>
+
+namespace KanVerse::ECS {
+class Entity;
+class Registry;
+} // namespace KanVerse::ECS
+
+namespace KanVerse::Renderer::Camera {
+class Camera;
+} // namespace KanVerse::Renderer::Camera
 
 namespace KanVerse::Kreator {
+
+class TransformGizmo;
 
 /**
  * @enum AspectMode
@@ -46,7 +58,11 @@ public:
    */
   void render(void* color_texture_id,
               const Math::Mat4x4& camera_view_matrix,
-              std::uint32_t& in_out_shading_mode);
+              std::uint32_t& in_out_shading_mode,
+              TransformGizmo* gizmo = nullptr,
+              ECS::Registry* registry = nullptr,
+              const std::vector<ECS::Entity>* selection = nullptr,
+              const Renderer::Camera::Camera* camera = nullptr);
 
   /**
    * @brief Queries whether the mouse cursor is currently hovering the Viewport panel.
@@ -102,7 +118,8 @@ public:
 
 private:
   void draw_overlay_toolbar(const Math::Vec2& origin,
-                            std::uint32_t& in_out_shading_mode);
+                            std::uint32_t& in_out_shading_mode,
+                            TransformGizmo* gizmo);
 
   void draw_orientation_cube(const Math::Vec2& top_right,
                              const Math::Mat4x4& view_matrix);

@@ -190,7 +190,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 7.1:** Screen-to-Viewport Ray Casting, BVH & Ray-Triangle Entity Picking
   - *Target:* `Source/KanVerse_Kreator/Source/Editor/ViewportPicker.hpp/.cpp`
   - *Verification:* Clicking inside `Viewport` maps screen coordinates to NDC $[-1, 1]$, tests AABB/triangle intersection sorted by distance, selects closest entity (or multi-selects via `Shift`/`Cmd`), and highlights it in Hierarchy & Inspector.
-- [ ] **Step 7.2:** Interactive 3D Transform Gizmos (Translate, Rotate, Scale + Snapping)
+- [x] **Step 7.2:** Interactive 3D Transform Gizmos (Translate, Rotate, Scale + Snapping)
   - *Target:* `Source/KanVerse_Kreator/Source/Editor/TransformGizmo.hpp/.cpp`
   - *Verification:* `W`/`E`/`R`/`Q` hotkeys switch Translate/Rotate/Scale/Select; World vs Local space toggle and `Ctrl` snapping ($1.0\text{ m}$, $15^\circ$, $0.5$) manipulate selected entities smoothly.
 - [ ] **Step 7.3:** Scene Hierarchy / Entity Outliner Panel

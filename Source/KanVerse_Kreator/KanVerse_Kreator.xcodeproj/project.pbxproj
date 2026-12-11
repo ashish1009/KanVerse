@@ -17,6 +17,7 @@
 		B10000080000000000000001 /* ViewportPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200000F0000000000000001 /* ViewportPanel.cpp */; };
 		B10000090000000000000001 /* NodeEditorPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000110000000000000001 /* NodeEditorPanel.cpp */; };
 		B100000A0000000000000001 /* ViewportPicker.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000130000000000000001 /* ViewportPicker.cpp */; };
+		B100000B0000000000000001 /* TransformGizmo.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000150000000000000001 /* TransformGizmo.cpp */; };
 		B25159D930C801AB004F9870 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
@@ -53,6 +54,8 @@
 		B20000120000000000000001 /* NodeEditorPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = NodeEditorPanel.hpp; sourceTree = "<group>"; };
 		B20000130000000000000001 /* ViewportPicker.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ViewportPicker.cpp; sourceTree = "<group>"; };
 		B20000140000000000000001 /* ViewportPicker.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ViewportPicker.hpp; sourceTree = "<group>"; };
+		B20000150000000000000001 /* TransformGizmo.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = TransformGizmo.cpp; sourceTree = "<group>"; };
+		B20000160000000000000001 /* TransformGizmo.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = TransformGizmo.hpp; sourceTree = "<group>"; };
 		B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -105,6 +108,8 @@
 			children = (
 				B20000140000000000000001 /* ViewportPicker.hpp */,
 				B20000130000000000000001 /* ViewportPicker.cpp */,
+				B20000160000000000000001 /* TransformGizmo.hpp */,
+				B20000150000000000000001 /* TransformGizmo.cpp */,
 			);
 			path = Editor;
 			sourceTree = "<group>";
@@ -242,6 +247,7 @@
 				B10000080000000000000001 /* ViewportPanel.cpp in Sources */,
 				B10000090000000000000001 /* NodeEditorPanel.cpp in Sources */,
 				B100000A0000000000000001 /* ViewportPicker.cpp in Sources */,
+				B100000B0000000000000001 /* TransformGizmo.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
