@@ -78,8 +78,29 @@ void PhysicsWorld::clear() noexcept {
   m_broadphase.clear();
   m_candidate_pairs.clear();
   m_manifolds.clear();
+  m_joints.clear();
   m_accumulator = 0.0f;
   m_interpolation_alpha = 0.0f;
+}
+
+void PhysicsWorld::add_joint(const JointConstraint& joint) {
+  for (JointConstraint& existing : m_joints) {
+    if (existing.joint_id == joint.joint_id) {
+      existing = joint;
+      return;
+    }
+  }
+  m_joints.push_back(joint);
+}
+
+void PhysicsWorld::remove_joint(std::uint64_t joint_id) {
+  std::erase_if(m_joints, [joint_id](const JointConstraint& j) {
+    return j.joint_id == joint_id;
+  });
+}
+
+void PhysicsWorld::clear_joints() noexcept {
+  m_joints.clear();
 }
 
 int PhysicsWorld::step(float delta_time) {
@@ -202,7 +223,10 @@ void PhysicsWorld::fixed_step(float dt) {
     }
   }
 
-  // 5. Integrate velocities -> transforms and clear accumulators.
+  // 5. Solve contact & joint constraints via Sequential Impulse.
+  m_solver.solve(m_bodies, m_manifolds, m_joints, dt);
+
+  // 6. Integrate velocities -> transforms and clear accumulators.
   for (auto& [id, body] : m_bodies) {
     if (body.type == BodyType::Static || body.is_sleeping) {
       body.force_accumulator = Math::Vec3::zero();

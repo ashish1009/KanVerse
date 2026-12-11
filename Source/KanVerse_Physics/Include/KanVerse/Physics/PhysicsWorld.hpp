@@ -20,6 +20,8 @@
 #include <KanVerse/Physics/CollisionShapes.hpp>
 #include <KanVerse/Physics/ContactManifold.hpp>
 #include <KanVerse/Physics/ECS/PhysicsComponents.hpp>
+#include <KanVerse/Physics/Joints.hpp>
+#include <KanVerse/Physics/SequentialImpulseSolver.hpp>
 
 #include <cstddef>
 #include <cstdint>
@@ -151,6 +153,32 @@ public:
   void clear() noexcept;
 
   /**
+   * @brief Adds or replaces a mechanical JointConstraint by joint_id.
+   *
+   * @param joint JointConstraint descriptor.
+   */
+  void add_joint(const JointConstraint& joint);
+
+  /**
+   * @brief Removes a JointConstraint by joint_id if present.
+   *
+   * @param joint_id Identifier of the joint to remove.
+   */
+  void remove_joint(std::uint64_t joint_id);
+
+  /**
+   * @brief Clears all registered JointConstraints.
+   */
+  void clear_joints() noexcept;
+
+  /**
+   * @brief Returns mutable access to the SequentialImpulseSolver.
+   */
+  [[nodiscard]] SequentialImpulseSolver& get_solver() noexcept {
+    return m_solver;
+  }
+
+  /**
    * @brief Advances simulation using a fixed 1/60s accumulator with substepping.
    *
    * @param delta_time Variable frame delta time in seconds.
@@ -233,6 +261,8 @@ private:
   Broadphase m_broadphase;
   std::vector<BroadphasePair> m_candidate_pairs;
   std::vector<ContactManifold> m_manifolds;
+  std::vector<JointConstraint> m_joints;
+  SequentialImpulseSolver m_solver;
 };
 
 } // namespace KanVerse::Physics

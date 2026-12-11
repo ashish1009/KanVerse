@@ -224,7 +224,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 9.3:** `RigidBody3D` Dynamics & Fixed Timestep Accumulator (`1/60s`)
   - *Target:* `Source/KanVerse_Physics/Include/KanVerse/Physics/PhysicsWorld.hpp/.cpp`, `ECS/PhysicsComponents.hpp`
   - *Verification:* Semi-implicit Euler integration (mass, inertia tensor, torque, angular velocity, linear/angular damping, `Dynamic`/`Static`/`Kinematic`) runs on a deterministic $1/60\text{ s}$ accumulator with render interpolation and substepping.
-- [ ] **Step 9.4:** Sequential Impulse Constraint Solver & Joint System
+- [x] **Step 9.4:** Sequential Impulse Constraint Solver & Joint System
   - *Target:* `Source/KanVerse_Physics/Source/Solver/SequentialImpulseSolver.cpp`, `Joints.hpp`
   - *Verification:* Baumgarte stabilization + Sequential Impulse solver stacks 10+ crates without jitter; `Distance`, `Revolute` (Hinge), and `Spring-Damper` joints drive seesaws and bounce pads cleanly.
 - [ ] **Step 9.5:** Continuous Collision Detection (CCD) & `TriggerVolume` Events
