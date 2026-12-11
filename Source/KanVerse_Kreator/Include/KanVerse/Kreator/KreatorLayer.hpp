@@ -51,8 +51,10 @@ class ImGuiLayer;
 namespace KanVerse::Kreator {
 
 class CommandHistory;
+class ConsolePanel;
 class InspectorPanel;
 class NodeEditorPanel;
+class ProfilerPanel;
 class SceneHierarchyPanel;
 class SelectionManager;
 class TransformGizmo;
@@ -242,6 +244,12 @@ private:
   /// Dockable visual node graph editor panel.
   std::unique_ptr<NodeEditorPanel> m_node_editor_panel;
 
+  /// Dockable telemetry profiler panel.
+  std::unique_ptr<ProfilerPanel> m_profiler_panel;
+
+  /// Dockable severity-filtered console log panel.
+  std::unique_ptr<ConsolePanel> m_console_panel;
+
   /// Dockable Scene Hierarchy outliner panel.
   std::unique_ptr<SceneHierarchyPanel> m_scene_hierarchy_panel;
 
@@ -266,6 +274,12 @@ private:
 
   /// Toggles Dear ImGui's built-in demo window.
   bool m_show_demo_window{false};
+
+  /// Controls visibility of the dockable Profiler panel.
+  bool m_show_profiler_panel{true};
+
+  /// Controls visibility of the dockable Console panel.
+  bool m_show_console_panel{true};
 };
 
 } // namespace KanVerse::Kreator

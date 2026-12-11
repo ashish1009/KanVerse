@@ -199,7 +199,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ---
 
-## Phase 8: Inspector Panel, Undo/Redo Transaction History & Telemetry Profiler
+## Phase 8: Inspector Panel, Undo/Redo Transaction History & Telemetry Profiler (Complete)
 
 - [x] **Step 8.1:** Entity Inspector Panel & Component Property Drawers
   - *Target:* `Source/KanVerse_Kreator/Source/Panels/InspectorPanel.hpp/.cpp`
@@ -207,7 +207,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 8.2:** Command Pattern Undo/Redo History (`Cmd+Z` / `Cmd+Shift+Z`)
   - *Target:* `Source/KanVerse_Kreator/Source/Editor/UndoStack.hpp/.cpp` (`IEditorCommand`, `CommandHistory` 200-depth ring buffer)
   - *Verification:* Undoing/redoing gizmo drags, inspector property edits, and entity creation/deletion restores exact state with zero leaks.
-- [ ] **Step 8.3:** Editor Telemetry Profiler & Console Panels
+- [x] **Step 8.3:** Editor Telemetry Profiler & Console Panels
   - *Target:* `Source/KanVerse_Kreator/Source/Panels/ProfilerPanel.hpp/.cpp`, `ConsolePanel.hpp/.cpp`
   - *Verification:* Displays live rolling FPS graph, CPU encode vs. GPU execution times, `LinearArena` peak watermarks, draw call counts, and severity-filtered console logs.
 

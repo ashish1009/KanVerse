@@ -21,6 +21,8 @@
 		B100000C0000000000000001 /* SceneHierarchyPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000170000000000000001 /* SceneHierarchyPanel.cpp */; };
 		B100000D0000000000000001 /* InspectorPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B20000190000000000000001 /* InspectorPanel.cpp */; };
 		B100000E0000000000000001 /* UndoStack.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200001B0000000000000001 /* UndoStack.cpp */; };
+		B100000F0000000000000001 /* ProfilerPanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200001D0000000000000001 /* ProfilerPanel.cpp */; };
+		B10000100000000000000001 /* ConsolePanel.cpp in Sources */ = {isa = PBXBuildFile; fileRef = B200001F0000000000000001 /* ConsolePanel.cpp */; };
 		B25159D930C801AB004F9870 /* UniformTypeIdentifiers.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */; };
 /* End PBXBuildFile section */
 
@@ -65,6 +67,10 @@
 		B200001A0000000000000001 /* InspectorPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = InspectorPanel.hpp; sourceTree = "<group>"; };
 		B200001B0000000000000001 /* UndoStack.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = UndoStack.cpp; sourceTree = "<group>"; };
 		B200001C0000000000000001 /* UndoStack.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = UndoStack.hpp; sourceTree = "<group>"; };
+		B200001D0000000000000001 /* ProfilerPanel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ProfilerPanel.cpp; sourceTree = "<group>"; };
+		B200001E0000000000000001 /* ProfilerPanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ProfilerPanel.hpp; sourceTree = "<group>"; };
+		B200001F0000000000000001 /* ConsolePanel.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ConsolePanel.cpp; sourceTree = "<group>"; };
+		B20000200000000000000001 /* ConsolePanel.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ConsolePanel.hpp; sourceTree = "<group>"; };
 		B25159D830C801AB004F9870 /* UniformTypeIdentifiers.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = UniformTypeIdentifiers.framework; path = System/Library/Frameworks/UniformTypeIdentifiers.framework; sourceTree = SDKROOT; };
 /* End PBXFileReference section */
 
@@ -136,6 +142,10 @@
 				B20000170000000000000001 /* SceneHierarchyPanel.cpp */,
 				B200001A0000000000000001 /* InspectorPanel.hpp */,
 				B20000190000000000000001 /* InspectorPanel.cpp */,
+				B200001E0000000000000001 /* ProfilerPanel.hpp */,
+				B200001D0000000000000001 /* ProfilerPanel.cpp */,
+				B20000200000000000000001 /* ConsolePanel.hpp */,
+				B200001F0000000000000001 /* ConsolePanel.cpp */,
 			);
 			path = Panels;
 			sourceTree = "<group>";
@@ -266,6 +276,8 @@
 				B100000C0000000000000001 /* SceneHierarchyPanel.cpp in Sources */,
 				B100000D0000000000000001 /* InspectorPanel.cpp in Sources */,
 				B100000E0000000000000001 /* UndoStack.cpp in Sources */,
+				B100000F0000000000000001 /* ProfilerPanel.cpp in Sources */,
+				B10000100000000000000001 /* ConsolePanel.cpp in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -37,8 +37,10 @@
 #include <KanVerse/UI/ImGuiLayer.hpp>
 #include <KanVerse/UI/Theme.hpp>
 
+#include "Panels/ConsolePanel.hpp"
 #include "Panels/InspectorPanel.hpp"
 #include "Panels/NodeEditorPanel.hpp"
+#include "Panels/ProfilerPanel.hpp"
 #include "Panels/SceneHierarchyPanel.hpp"
 #include "Panels/ViewportPanel.hpp"
 #include "Project/ProjectManager.hpp"
@@ -344,6 +346,8 @@ void KreatorLayer::on_attach() {
   m_inspector_panel = std::make_unique<InspectorPanel>();
   m_node_editor_panel = std::make_unique<NodeEditorPanel>();
   m_scene_hierarchy_panel = std::make_unique<SceneHierarchyPanel>();
+  m_profiler_panel = std::make_unique<ProfilerPanel>();
+  m_console_panel = std::make_unique<ConsolePanel>();
   m_selection_manager = std::make_unique<SelectionManager>();
   m_command_history = std::make_unique<CommandHistory>();
   m_transform_gizmo = std::make_unique<TransformGizmo>();
@@ -507,6 +511,15 @@ void KreatorLayer::on_attach() {
   KV_LOG_INFO("HierarchyTransformSolver: Recomputed {} dirty transforms.",
               m_scene_graph.get_last_recomputed_count());
 
+  if (m_console_panel != nullptr) {
+    m_console_panel->push_log(
+      KanVerse::Core::LogLevel::Info,
+      "KanVerse Studio initialized: Metal forward pipeline, ECS, and ImGui docking ready.");
+    m_console_panel->push_log(
+      KanVerse::Core::LogLevel::Trace,
+      "LinearArena frame allocator & 200-depth CommandHistory active.");
+  }
+
   KV_LOG_INFO("Pushed Layer: '{}'", get_name());
 }
 
@@ -609,6 +622,22 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
     });
 
   m_scene_graph.update_transforms();
+
+  if (m_profiler_panel != nullptr) {
+    m_profiler_panel->push_sample(TelemetrySample{
+      static_cast<float>(clock.get_smoothed_fps()),
+      ts.get_milliseconds(),
+      static_cast<float>(m_renderer.get_last_cpu_encode_time_ms()),
+      static_cast<float>(m_renderer.get_last_gpu_execution_time_ms()),
+      arena.get_allocated_bytes(),
+      arena.get_peak_bytes(),
+      arena.get_capacity(),
+      m_registry.get_alive_count(),
+      m_visible_count,
+      m_culled_count,
+      m_visible_count + 1U
+    });
+  }
 
   m_log_accumulator_seconds += static_cast<double>(ts.get_seconds());
   if (m_log_accumulator_seconds >= 1.0) {
@@ -1004,15 +1033,13 @@ void KreatorLayer::on_imgui_render() {
                      m_active_project_name.c_str());
   ImGui::End();
 
-  ImGui::Begin("Console");
-  if (ImFont* mono = KanVerse::UI::Theme::get_mono_font(); mono != nullptr) {
-    ImGui::PushFont(mono);
-    ImGui::TextUnformatted("[INFO ] KanVerse Studio ready.");
-    ImGui::PopFont();
-  } else {
-    ImGui::TextUnformatted("[INFO ] KanVerse Studio ready.");
+  if (m_show_profiler_panel && m_profiler_panel != nullptr) {
+    m_profiler_panel->on_imgui_render(&m_show_profiler_panel);
   }
-  ImGui::End();
+
+  if (m_show_console_panel && m_console_panel != nullptr) {
+    m_console_panel->on_imgui_render(&m_show_console_panel);
+  }
 
   KanVerse::UI::Dockspace::end();
 
@@ -1020,8 +1047,8 @@ void KreatorLayer::on_imgui_render() {
     fps,
     frame_ms,
     m_registry.get_alive_count(),
-    0U,
-    0U,
+    (m_console_panel != nullptr) ? m_console_panel->get_warning_count() : 0U,
+    (m_console_panel != nullptr) ? m_console_panel->get_error_count() : 0U,
     m_active_project_name);
 
   if (m_show_demo_window) {
