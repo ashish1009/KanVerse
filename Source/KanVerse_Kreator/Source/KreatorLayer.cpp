@@ -6,6 +6,8 @@
  * @date 2026
  */
 
+#include "Editor/ViewportPicker.hpp"
+
 #include <KanVerse/Core/Application.hpp>
 #include <KanVerse/Core/Assert.hpp>
 #include <KanVerse/Core/Concurrency/TaskScheduler.hpp>
@@ -309,6 +311,14 @@ void KreatorLayer::on_attach() {
   m_torus_mesh = Mesh::create_from_data(m_device, torus_data);
   m_cylinder_mesh = Mesh::create_from_data(m_device, cylinder_data);
 
+  m_mesh_data_cache.clear();
+  m_mesh_data_cache.reserve(5U);
+  m_mesh_data_cache.emplace_back(m_cube_mesh->get_vertex_buffer().get(), cube_data);
+  m_mesh_data_cache.emplace_back(m_plane_mesh->get_vertex_buffer().get(), plane_data);
+  m_mesh_data_cache.emplace_back(m_sphere_mesh->get_vertex_buffer().get(), sphere_data);
+  m_mesh_data_cache.emplace_back(m_torus_mesh->get_vertex_buffer().get(), torus_data);
+  m_mesh_data_cache.emplace_back(m_cylinder_mesh->get_vertex_buffer().get(), cylinder_data);
+
   KV_LOG_INFO(
     "Created procedural meshes: Plane ({} tris), Sphere ({} tris), Torus ({} tris), Cylinder ({} tris)",
     plane_data.indices.size() / 3U,
@@ -328,6 +338,7 @@ void KreatorLayer::on_attach() {
   m_viewport_framebuffer.init(m_device, 1280U, 720U);
   m_viewport_panel = std::make_unique<ViewportPanel>();
   m_node_editor_panel = std::make_unique<NodeEditorPanel>();
+  m_selection_manager = std::make_unique<SelectionManager>();
 
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
   m_title_bar->init(m_window);
@@ -820,6 +831,60 @@ void KreatorLayer::on_imgui_render() {
       m_viewport_framebuffer.get_color_texture(),
       view_mat,
       m_render_debug_mode);
+
+    KanVerse::Math::Vec2 pick_mouse_pos{};
+    bool multi_select = false;
+    if (m_viewport_panel->consume_pick_request(pick_mouse_pos, multi_select)) {
+      const KanVerse::Renderer::Camera::Camera& active_camera = m_use_fly_camera
+        ? static_cast<const KanVerse::Renderer::Camera::Camera&>(m_fly_camera)
+        : static_cast<const KanVerse::Renderer::Camera::Camera&>(m_camera);
+      const Ray pick_ray = ViewportPicker::screen_to_world_ray(
+        pick_mouse_pos,
+        m_viewport_panel->get_image_origin(),
+        m_viewport_panel->get_content_size(),
+        active_camera,
+        view_mat);
+
+      const auto mesh_lookup =
+        [this](const KanVerse::ECS::MeshRendererComponent& mesh)
+          -> std::optional<PickableMeshView> {
+        const auto* vb_ptr = mesh.vertex_buffer.get();
+        for (const auto& [cached_vb, cached_data] : m_mesh_data_cache) {
+          if (cached_vb == vb_ptr) {
+            return PickableMeshView{
+              cached_data.aabb,
+              cached_data.vertices,
+              cached_data.indices
+            };
+          }
+        }
+        return std::nullopt;
+      };
+
+      if (const std::optional<RayHit> hit =
+            ViewportPicker::pick_entity(pick_ray, m_registry, mesh_lookup)) {
+        if (m_selection_manager != nullptr) {
+          m_selection_manager->select(hit->entity, multi_select);
+        }
+        const std::string tag = hit->entity.has<KanVerse::ECS::TagComponent>()
+          ? hit->entity.get<KanVerse::ECS::TagComponent>().tag
+          : std::string{"Entity"};
+        const bool is_sel =
+          m_selection_manager != nullptr && m_selection_manager->is_selected(hit->entity);
+        KV_LOG_INFO("ViewportPicker: {} '{}' [ID: 0x{:016X}] at distance {:.2f}m",
+                    is_sel ? "Selected" : "Deselected",
+                    tag,
+                    hit->entity.get_id(),
+                    hit->distance);
+      } else {
+        if (m_selection_manager != nullptr) {
+          m_selection_manager->select(KanVerse::ECS::Entity{}, multi_select);
+        }
+        if (!multi_select) {
+          KV_LOG_INFO("ViewportPicker: Cleared selection (empty space)");
+        }
+      }
+    }
   }
 
   if (m_node_editor_panel != nullptr) {
@@ -828,13 +893,45 @@ void KreatorLayer::on_imgui_render() {
 
   ImGui::Begin("Scene Hierarchy");
   m_registry.view<KanVerse::ECS::TagComponent>().each(
-    [](KanVerse::ECS::EntityID id, const KanVerse::ECS::TagComponent& tag) {
-      ImGui::Selectable(tag.tag.c_str());
-      (void)id;
+    [this](KanVerse::ECS::EntityID id, const KanVerse::ECS::TagComponent& tag) {
+      const bool selected =
+        m_selection_manager != nullptr && m_selection_manager->is_selected(id);
+      if (ImGui::Selectable(tag.tag.c_str(), selected) && m_selection_manager != nullptr) {
+        const ImGuiIO& io = ImGui::GetIO();
+        m_selection_manager->select(
+          KanVerse::ECS::Entity{id, &m_registry},
+          io.KeyShift || io.KeySuper);
+      }
     });
   ImGui::End();
 
   ImGui::Begin("Inspector");
+  if (m_selection_manager != nullptr) {
+    if (const KanVerse::ECS::Entity primary = m_selection_manager->get_primary_selection();
+        primary.is_valid()) {
+      const std::string& tag = primary.has<KanVerse::ECS::TagComponent>()
+        ? primary.get<KanVerse::ECS::TagComponent>().tag
+        : std::string{"Entity"};
+      ImGui::TextColored(ImVec4(0.35f, 0.72f, 1.0f, 1.0f),
+                         "Selected: %s",
+                         tag.c_str());
+      ImGui::Text("Entity ID: 0x%016llX (%zu selected)",
+                  static_cast<unsigned long long>(primary.get_id()),
+                  m_selection_manager->get_selected_entities().size());
+      if (primary.has<KanVerse::ECS::TransformComponent>()) {
+        const auto& tr = primary.get<KanVerse::ECS::TransformComponent>();
+        ImGui::Text("Translation: (%.2f, %.2f, %.2f)",
+                    tr.translation.x,
+                    tr.translation.y,
+                    tr.translation.z);
+        ImGui::Text("Scale:       (%.2f, %.2f, %.2f)",
+                    tr.scale.x,
+                    tr.scale.y,
+                    tr.scale.z);
+      }
+      ImGui::Separator();
+    }
+  }
   ImGui::Text("%s v%s",
               KanVerse::Core::get_engine_name().data(),
               KanVerse::Core::get_version_string().data());

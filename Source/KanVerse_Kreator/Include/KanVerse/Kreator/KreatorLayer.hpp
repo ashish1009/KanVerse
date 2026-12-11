@@ -37,6 +37,8 @@
 
 #include <cstdint>
 #include <memory>
+#include <utility>
+#include <vector>
 
 namespace KanVerse::Platform {
 class IWindow;
@@ -49,6 +51,7 @@ class ImGuiLayer;
 namespace KanVerse::Kreator {
 
 class NodeEditorPanel;
+class SelectionManager;
 class ViewportPanel;
 
 namespace UI {
@@ -231,6 +234,13 @@ private:
 
   /// Dockable visual node graph editor panel.
   std::unique_ptr<NodeEditorPanel> m_node_editor_panel;
+
+  /// Active editor entity selection state shared across Viewport, Hierarchy, and Inspector.
+  std::unique_ptr<SelectionManager> m_selection_manager;
+
+  /// CPU-side MeshData cache keyed by vertex buffer pointer for narrow-phase ray picking.
+  std::vector<std::pair<const KanVerse::Renderer::Metal::MetalBuffer*,
+                        KanVerse::Renderer::Mesh::MeshData>> m_mesh_data_cache;
 
   /// Active project display name shown in EditorTitleBar.
   std::string m_active_project_name{"KanVerse Kreator"};

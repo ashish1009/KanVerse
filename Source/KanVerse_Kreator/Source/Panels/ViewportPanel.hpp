@@ -70,6 +70,23 @@ public:
   }
 
   /**
+   * @brief Returns the top-left screen-space origin of the rendered viewport image.
+   */
+  [[nodiscard]] Math::Vec2 get_image_origin() const noexcept {
+    return m_image_origin;
+  }
+
+  /**
+   * @brief Consumes a pending left-click entity picking request if triggered this frame.
+   *
+   * @param out_mouse_pos Screen-space mouse coordinates at click release.
+   * @param out_multi_select True if Shift or Cmd was held during the click.
+   * @return true if a pick request was pending and consumed.
+   */
+  [[nodiscard]] bool consume_pick_request(Math::Vec2& out_mouse_pos,
+                                          bool& out_multi_select) noexcept;
+
+  /**
    * @brief Queries whether the procedural infinite grid overlay is enabled.
    */
   [[nodiscard]] bool is_grid_enabled() const noexcept {
@@ -91,10 +108,16 @@ private:
                              const Math::Mat4x4& view_matrix);
 
   Math::Vec2 m_content_size{1280.0f, 720.0f};
+  Math::Vec2 m_image_origin{0.0f, 0.0f};
+  Math::Vec2 m_pending_pick_mouse_pos{0.0f, 0.0f};
   AspectMode m_aspect_mode{AspectMode::Free};
   bool m_hovered{false};
   bool m_focused{false};
   bool m_show_grid{true};
+  bool m_image_hovered{false};
+  bool m_overlay_hovered{false};
+  bool m_pick_requested{false};
+  bool m_pick_multi_select{false};
 };
 
 } // namespace KanVerse::Kreator

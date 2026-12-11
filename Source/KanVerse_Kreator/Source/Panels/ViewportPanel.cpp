@@ -50,6 +50,9 @@ namespace {
 void ViewportPanel::render(void* color_texture_id,
                            const Math::Mat4x4& camera_view_matrix,
                            std::uint32_t& in_out_shading_mode) {
+  m_pick_requested = false;
+  m_overlay_hovered = false;
+
   ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(0.0f, 0.0f));
   ImGui::Begin("Viewport");
   ImGui::PopStyleVar();
@@ -72,6 +75,10 @@ void ViewportPanel::render(void* color_texture_id,
     ImGui::Dummy(draw_size);
   }
 
+  const ImVec2 item_min = ImGui::GetItemRectMin();
+  m_image_origin = Math::Vec2{item_min.x, item_min.y};
+  m_image_hovered = ImGui::IsItemHovered();
+
   const ImVec2 win_pos = ImGui::GetWindowPos();
   const ImVec2 content_min = ImGui::GetWindowContentRegionMin();
   const ImVec2 content_max = ImGui::GetWindowContentRegionMax();
@@ -84,7 +91,39 @@ void ViewportPanel::render(void* color_texture_id,
     Math::Vec2{win_pos.x + content_max.x - 14.0f, win_pos.y + content_min.y + 14.0f},
     camera_view_matrix);
 
+  const ImGuiIO& io = ImGui::GetIO();
+  const ImVec2 drag_delta = ImGui::GetMouseDragDelta(ImGuiMouseButton_Left, 0.0f);
+  const float drag_sq = (drag_delta.x * drag_delta.x) + (drag_delta.y * drag_delta.y);
+  const bool inside_image =
+    io.MousePos.x >= m_image_origin.x &&
+    io.MousePos.x <= (m_image_origin.x + m_content_size.x) &&
+    io.MousePos.y >= m_image_origin.y &&
+    io.MousePos.y <= (m_image_origin.y + m_content_size.y);
+
+  if (m_image_hovered &&
+      !m_overlay_hovered &&
+      inside_image &&
+      !io.KeyAlt &&
+      !ImGui::IsMouseDown(ImGuiMouseButton_Right) &&
+      ImGui::IsMouseReleased(ImGuiMouseButton_Left) &&
+      drag_sq < 16.0f) {
+    m_pick_requested = true;
+    m_pending_pick_mouse_pos = Math::Vec2{io.MousePos.x, io.MousePos.y};
+    m_pick_multi_select = io.KeyShift || io.KeySuper;
+  }
+
   ImGui::End();
+}
+
+bool ViewportPanel::consume_pick_request(Math::Vec2& out_mouse_pos,
+                                         bool& out_multi_select) noexcept {
+  if (!m_pick_requested) {
+    return false;
+  }
+  m_pick_requested = false;
+  out_mouse_pos = m_pending_pick_mouse_pos;
+  out_multi_select = m_pick_multi_select;
+  return true;
 }
 
 void ViewportPanel::draw_overlay_toolbar(const Math::Vec2& origin,
@@ -98,6 +137,7 @@ void ViewportPanel::draw_overlay_toolbar(const Math::Vec2& origin,
                         ImVec2(328.0f, 30.0f),
                         true,
                         ImGuiWindowFlags_NoScrollbar | ImGuiWindowFlags_NoScrollWithMouse)) {
+    m_overlay_hovered = ImGui::IsWindowHovered(ImGuiHoveredFlags_AllowWhenBlockedByActiveItem);
     auto mode_btn = [&](const char* label, std::uint32_t mode_val) {
       const bool selected = (in_out_shading_mode == mode_val);
       if (selected) {
