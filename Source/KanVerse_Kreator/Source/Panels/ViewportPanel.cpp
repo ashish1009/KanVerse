@@ -172,12 +172,14 @@ void ViewportPanel::render(void* color_texture_id,
       ImGui::OpenPopup("##ViewportCreateContext");
     }
   }
+  SceneHierarchyPanel::push_context_menu_style();
   if (registry != nullptr && scene_graph != nullptr && creation_meshes != nullptr &&
       ImGui::BeginPopup("##ViewportCreateContext")) {
     SceneHierarchyPanel::draw_entity_creation_menu_items(
       *registry, *scene_graph, selection_manager, *creation_meshes, command_history);
     ImGui::EndPopup();
   }
+  SceneHierarchyPanel::pop_context_menu_style();
 
   ImGui::End();
 }

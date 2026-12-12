@@ -17,6 +17,7 @@
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 #include <KanVerse/Renderer/Metal/MetalTexture.hpp>
 
+#include <functional>
 #include <memory>
 #include <string>
 
@@ -57,7 +58,8 @@ public:
               const std::string& scene_name,
               bool is_dirty,
               double fps = 60.0,
-              KanVerse::Kreator::CommandHistory* command_history = nullptr);
+              KanVerse::Kreator::CommandHistory* command_history = nullptr,
+              const std::function<void()>& draw_scene_create_menu = nullptr);
 
   /**
    * @brief Queries whether simulation Play mode is currently toggled active.

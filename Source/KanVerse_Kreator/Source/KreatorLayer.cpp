@@ -819,12 +819,28 @@ void KreatorLayer::on_imgui_render() {
   }
 
   if (m_title_bar != nullptr) {
+    const HierarchyCreationMeshes menu_creation_meshes{
+      m_cube_mesh,
+      m_sphere_mesh,
+      m_plane_mesh,
+      m_torus_mesh,
+      m_cylinder_mesh,
+      m_white_texture
+    };
     m_title_bar->render(
       m_active_project_name,
       m_active_scene_name,
       m_is_scene_dirty,
       fps,
-      m_command_history.get());
+      m_command_history.get(),
+      [this, &menu_creation_meshes]() {
+        SceneHierarchyPanel::draw_entity_creation_menu_items(
+          m_registry,
+          m_scene_graph,
+          m_selection_manager.get(),
+          menu_creation_meshes,
+          m_command_history.get());
+      });
 
     if (m_title_bar->consume_new_scene_request()) {
       clear_active_scene();

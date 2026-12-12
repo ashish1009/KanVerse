@@ -114,13 +114,23 @@ public:
                                           CommandHistory* command_history = nullptr);
 
   /**
-   * @brief Renders shared Create Empty / 3D Object / Light / Camera ImGui menu items.
+   * @brief Renders shared Create Empty / Create Primitive / Create Light / Create Camera menu items.
    */
   static void draw_entity_creation_menu_items(ECS::Registry& registry,
                                               ECS::SceneGraph& scene_graph,
                                               SelectionManager* selection,
                                               const HierarchyCreationMeshes& creation_meshes,
                                               CommandHistory* command_history = nullptr);
+
+  /**
+   * @brief Pushes the ThemeManager-synced rounded popup style for context menus.
+   */
+  static void push_context_menu_style();
+
+  /**
+   * @brief Pops the context menu popup style pushed by push_context_menu_style().
+   */
+  static void pop_context_menu_style();
 
 private:
   struct FlattenedRow {

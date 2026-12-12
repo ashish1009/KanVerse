@@ -14,12 +14,15 @@
 #include <KanVerse/ECS/RelationshipComponent.hpp>
 #include <KanVerse/Platform/Input.hpp>
 #include <KanVerse/Platform/KeyCodes.hpp>
+#include <KanVerse/UI/Theme.hpp>
 
 #include <imgui.h>
 
 #include <algorithm>
+#include <cmath>
 #include <cstdio>
 #include <cstring>
+#include <format>
 #include <string>
 #include <string_view>
 
@@ -28,6 +31,318 @@ namespace KanVerse::Kreator {
 namespace {
 
 constexpr const char* k_entity_drag_payload = "KV_ENTITY";
+
+void draw_vector_glyph(std::string_view glyph_type, const ImVec2& center, float size) {
+  ImDrawList* draw_list = ImGui::GetForegroundDrawList();
+  const float half = size * 0.5f;
+  const UI::ThemePreset theme = UI::ThemeManager::Get().GetPreset();
+  const bool is_light = (theme == UI::ThemePreset::StudioLight);
+  const bool is_amber = (theme == UI::ThemePreset::ObsidianAmber);
+
+  // 1. Sunburst Directional Light
+  if (glyph_type == "Sun" || glyph_type == "Directional Light") {
+    const ImU32 sun_color = is_amber
+      ? IM_COL32(245, 158, 11, 255)
+      : (is_light ? IM_COL32(217, 119, 6, 255) : IM_COL32(255, 215, 60, 255));
+    draw_list->AddCircleFilled(center, 3.0f, sun_color, 16);
+    constexpr int k_rays = 8;
+    for (int i = 0; i < k_rays; ++i) {
+      const float angle = static_cast<float>(i) * (3.14159265f / 4.0f);
+      const ImVec2 r1(center.x + std::cos(angle) * 4.2f, center.y + std::sin(angle) * 4.2f);
+      const ImVec2 r2(center.x + std::cos(angle) * 6.8f, center.y + std::sin(angle) * 6.8f);
+      draw_list->AddLine(r1, r2, sun_color, 1.2f);
+    }
+    return;
+  }
+
+  // 2. Point Light Bulb
+  if (glyph_type == "Bulb" || glyph_type == "Point Light") {
+    const ImU32 bulb_color = is_amber
+      ? IM_COL32(245, 158, 11, 255)
+      : (is_light ? IM_COL32(217, 119, 6, 255) : IM_COL32(255, 190, 40, 255));
+    const ImVec2 bulb_center(center.x, center.y - 1.2f);
+    draw_list->AddCircleFilled(bulb_center, 3.6f, bulb_color, 16);
+    const ImVec2 base_min(center.x - 1.6f, center.y + 2.0f);
+    const ImVec2 base_max(center.x + 1.6f, center.y + 4.2f);
+    draw_list->AddRectFilled(
+      base_min,
+      base_max,
+      is_light ? IM_COL32(75, 85, 99, 255) : IM_COL32(180, 150, 90, 255),
+      1.0f);
+    return;
+  }
+
+  // 3. Perspective Camera Viewfinder
+  if (glyph_type == "Camera" || glyph_type == "CameraGroup") {
+    const ImU32 cam_color = is_amber
+      ? IM_COL32(255, 184, 0, 255)
+      : (is_light ? IM_COL32(31, 41, 55, 255) : IM_COL32(0, 225, 160, 255));
+    const ImVec2 body_min(center.x - half * 0.75f, center.y - half * 0.55f);
+    const ImVec2 body_max(center.x + half * 0.25f, center.y + half * 0.55f);
+    draw_list->AddRectFilled(body_min, body_max, cam_color, 2.0f);
+
+    const ImVec2 p1(center.x + half * 0.25f, center.y - half * 0.25f);
+    const ImVec2 p2(center.x + half * 0.85f, center.y - half * 0.60f);
+    const ImVec2 p3(center.x + half * 0.85f, center.y + half * 0.60f);
+    const ImVec2 p4(center.x + half * 0.25f, center.y + half * 0.25f);
+    draw_list->AddQuadFilled(p1, p2, p3, p4, cam_color);
+    return;
+  }
+
+  // 4. Sphere
+  if (glyph_type == "Sphere") {
+    const ImU32 sphere_color = is_amber
+      ? IM_COL32(245, 158, 11, 255)
+      : (is_light ? IM_COL32(75, 85, 99, 255) : IM_COL32(255, 140, 50, 255));
+    const float radius = half * 0.75f;
+    draw_list->AddCircleFilled(center, radius, sphere_color, 24);
+
+    const ImVec2 shine_center(center.x - radius * 0.35f, center.y - radius * 0.35f);
+    draw_list->AddCircleFilled(
+      shine_center,
+      radius * 0.32f,
+      is_light ? IM_COL32(156, 163, 175, 220) : IM_COL32(255, 205, 120, 220),
+      16);
+
+    constexpr int k_segments = 12;
+    ImVec2 belt_pts[k_segments + 1];
+    for (int i = 0; i <= k_segments; ++i) {
+      const float theta = (static_cast<float>(i) / static_cast<float>(k_segments)) * 3.14159265f;
+      belt_pts[i] = ImVec2(center.x - std::cos(theta) * radius, center.y + std::sin(theta) * (radius * 0.38f));
+    }
+    draw_list->AddPolyline(
+      belt_pts,
+      k_segments + 1,
+      is_light ? IM_COL32(31, 41, 55, 200) : IM_COL32(210, 95, 20, 200),
+      0,
+      1.0f);
+    return;
+  }
+
+  // 5. Cylinder
+  if (glyph_type == "Cylinder") {
+    const ImU32 cyl_body = is_amber
+      ? IM_COL32(217, 119, 6, 255)
+      : (is_light ? IM_COL32(75, 85, 99, 255) : IM_COL32(245, 150, 35, 255));
+    const ImU32 cyl_top = is_amber
+      ? IM_COL32(255, 184, 0, 255)
+      : (is_light ? IM_COL32(107, 114, 128, 255) : IM_COL32(255, 185, 80, 255));
+    const float rx = half * 0.65f;
+    const float ry = half * 0.28f;
+    const float top_y = center.y - half * 0.55f;
+    const float bot_y = center.y + half * 0.55f;
+
+    draw_list->AddRectFilled(ImVec2(center.x - rx, top_y), ImVec2(center.x + rx, bot_y), cyl_body);
+
+    constexpr int k_seg = 12;
+    ImVec2 bot_curve[k_seg + 1];
+    for (int i = 0; i <= k_seg; ++i) {
+      const float a = (static_cast<float>(i) / static_cast<float>(k_seg)) * 3.14159265f;
+      bot_curve[i] = ImVec2(center.x - std::cos(a) * rx, bot_y + std::sin(a) * ry);
+    }
+    draw_list->AddConvexPolyFilled(bot_curve, k_seg + 1, cyl_body);
+
+    ImVec2 top_ellipse[k_seg * 2];
+    for (int i = 0; i < k_seg * 2; ++i) {
+      const float a = (static_cast<float>(i) / static_cast<float>(k_seg * 2)) * 6.2831853f;
+      top_ellipse[i] = ImVec2(center.x + std::cos(a) * rx, top_y + std::sin(a) * ry);
+    }
+    draw_list->AddConvexPolyFilled(top_ellipse, k_seg * 2, cyl_top);
+    draw_list->AddPolyline(
+      top_ellipse,
+      k_seg * 2,
+      is_light ? IM_COL32(31, 41, 55, 255) : IM_COL32(255, 215, 130, 255),
+      ImDrawFlags_Closed,
+      1.0f);
+    return;
+  }
+
+  // 6. Plane / Quad
+  if (glyph_type == "Plane") {
+    const float w = half * 0.85f;
+    const float h = half * 0.45f;
+    const ImVec2 p0(center.x - w * 0.5f, center.y - h);
+    const ImVec2 p1(center.x + w,        center.y - h * 0.4f);
+    const ImVec2 p2(center.x + w * 0.5f, center.y + h);
+    const ImVec2 p3(center.x - w,        center.y + h * 0.4f);
+
+    draw_list->AddQuadFilled(
+      p0, p1, p2, p3,
+      is_amber ? IM_COL32(180, 105, 15, 230)
+               : (is_light ? IM_COL32(107, 114, 128, 230) : IM_COL32(240, 160, 45, 230)));
+    draw_list->AddQuad(
+      p0, p1, p2, p3,
+      is_amber ? IM_COL32(255, 184, 0, 255)
+               : (is_light ? IM_COL32(31, 41, 55, 255) : IM_COL32(255, 210, 110, 255)),
+      1.2f);
+
+    const ImVec2 mid0((p0.x + p1.x) * 0.5f, (p0.y + p1.y) * 0.5f);
+    const ImVec2 mid2((p3.x + p2.x) * 0.5f, (p3.y + p2.y) * 0.5f);
+    draw_list->AddLine(
+      mid0,
+      mid2,
+      is_light ? IM_COL32(31, 41, 55, 180) : IM_COL32(200, 110, 20, 180),
+      1.0f);
+    return;
+  }
+
+  // 7. Torus
+  if (glyph_type == "Torus") {
+    const ImU32 torus_color = is_amber
+      ? IM_COL32(245, 158, 11, 255)
+      : (is_light ? IM_COL32(75, 85, 99, 255) : IM_COL32(245, 150, 35, 255));
+    draw_list->AddCircle(center, half * 0.68f, torus_color, 18, 2.4f);
+    return;
+  }
+
+  // 8. Cube / Category3D (Isometric Box)
+  if (glyph_type == "Cube" || glyph_type == "Category3D") {
+    const float r = half * 0.85f;
+    const ImVec2 top(center.x, center.y - r);
+    const ImVec2 top_right(center.x + r * 0.866f, center.y - r * 0.5f);
+    const ImVec2 bot_right(center.x + r * 0.866f, center.y + r * 0.5f);
+    const ImVec2 bot(center.x, center.y + r);
+    const ImVec2 bot_left(center.x - r * 0.866f, center.y + r * 0.5f);
+    const ImVec2 top_left(center.x - r * 0.866f, center.y - r * 0.5f);
+    const ImVec2 mid(center.x, center.y);
+
+    if (is_amber) {
+      draw_list->AddQuadFilled(top, top_right, mid, top_left, IM_COL32(255, 184, 0, 255));
+      draw_list->AddQuadFilled(top_left, mid, bot, bot_left, IM_COL32(217, 119, 6, 255));
+      draw_list->AddQuadFilled(mid, top_right, bot_right, bot, IM_COL32(180, 83, 9, 255));
+      const ImU32 wire = IM_COL32(255, 215, 100, 255);
+      draw_list->AddLine(top, top_right, wire, 1.0f);
+      draw_list->AddLine(top_right, bot_right, wire, 1.0f);
+      draw_list->AddLine(bot_right, bot, wire, 1.0f);
+      draw_list->AddLine(bot, bot_left, wire, 1.0f);
+      draw_list->AddLine(bot_left, top_left, wire, 1.0f);
+      draw_list->AddLine(top_left, top, wire, 1.0f);
+      draw_list->AddLine(mid, top, wire, 1.0f);
+      draw_list->AddLine(mid, bot_right, wire, 1.0f);
+      draw_list->AddLine(mid, bot_left, wire, 1.0f);
+    } else if (is_light) {
+      draw_list->AddQuadFilled(top, top_right, mid, top_left, IM_COL32(156, 163, 175, 255));
+      draw_list->AddQuadFilled(top_left, mid, bot, bot_left, IM_COL32(107, 114, 128, 255));
+      draw_list->AddQuadFilled(mid, top_right, bot_right, bot, IM_COL32(75, 85, 99, 255));
+      const ImU32 wire = IM_COL32(31, 41, 55, 230);
+      draw_list->AddLine(top, top_right, wire, 1.0f);
+      draw_list->AddLine(top_right, bot_right, wire, 1.0f);
+      draw_list->AddLine(bot_right, bot, wire, 1.0f);
+      draw_list->AddLine(bot, bot_left, wire, 1.0f);
+      draw_list->AddLine(bot_left, top_left, wire, 1.0f);
+      draw_list->AddLine(top_left, top, wire, 1.0f);
+      draw_list->AddLine(mid, top, wire, 1.0f);
+      draw_list->AddLine(mid, bot_right, wire, 1.0f);
+      draw_list->AddLine(mid, bot_left, wire, 1.0f);
+    } else {
+      draw_list->AddQuadFilled(top, top_right, mid, top_left, IM_COL32(255, 185, 80, 255));
+      draw_list->AddQuadFilled(top_left, mid, bot, bot_left, IM_COL32(220, 130, 25, 255));
+      draw_list->AddQuadFilled(mid, top_right, bot_right, bot, IM_COL32(185, 105, 15, 255));
+    }
+    return;
+  }
+
+  // 9. Light Group Category Icon
+  if (glyph_type == "LightGroup") {
+    const ImU32 light_color = is_amber
+      ? IM_COL32(245, 158, 11, 255)
+      : (is_light ? IM_COL32(217, 119, 6, 255) : IM_COL32(255, 200, 50, 255));
+    draw_list->AddCircleFilled(center, 3.4f, light_color, 16);
+    constexpr int k_rays = 6;
+    for (int i = 0; i < k_rays; ++i) {
+      const float angle = static_cast<float>(i) * (3.14159265f / 3.0f);
+      const ImVec2 r1(center.x + std::cos(angle) * 4.4f, center.y + std::sin(angle) * 4.4f);
+      const ImVec2 r2(center.x + std::cos(angle) * 6.6f, center.y + std::sin(angle) * 6.6f);
+      draw_list->AddLine(r1, r2, light_color, 1.2f);
+    }
+    return;
+  }
+
+  // 10. Delete / Trash Icon
+  if (glyph_type == "Trash") {
+    const ImU32 trash_color = IM_COL32(235, 75, 75, 240);
+    const ImVec2 body_min(center.x - half * 0.45f, center.y - half * 0.20f);
+    const ImVec2 body_max(center.x + half * 0.45f, center.y + half * 0.65f);
+    draw_list->AddRectFilled(body_min, body_max, trash_color, 1.0f);
+    draw_list->AddLine(ImVec2(center.x - half * 0.65f, center.y - half * 0.35f),
+                       ImVec2(center.x + half * 0.65f, center.y - half * 0.35f), trash_color, 1.4f);
+    draw_list->AddLine(ImVec2(center.x - half * 0.20f, center.y - half * 0.55f),
+                       ImVec2(center.x + half * 0.20f, center.y - half * 0.55f), trash_color, 1.2f);
+    return;
+  }
+
+  // 11. Duplicate / Rename / Child / Empty Node (Diamond)
+  if (glyph_type == "Duplicate" || glyph_type == "Rename") {
+    const ImU32 col = is_light ? IM_COL32(55, 65, 81, 255) : IM_COL32(180, 190, 205, 240);
+    const float s = half * 0.60f;
+    if (glyph_type == "Duplicate") {
+      draw_list->AddRect(ImVec2(center.x - s, center.y - s),
+                         ImVec2(center.x + s * 0.35f, center.y + s * 0.35f), col, 1.0f, 0, 1.2f);
+      draw_list->AddRect(ImVec2(center.x - s * 0.35f, center.y - s * 0.35f),
+                         ImVec2(center.x + s, center.y + s), col, 1.0f, 0, 1.2f);
+    } else {
+      draw_list->AddLine(ImVec2(center.x - s, center.y + s),
+                         ImVec2(center.x + s, center.y - s), col, 1.5f);
+    }
+    return;
+  }
+
+  const float r = half * 0.65f;
+  const ImVec2 p_top(center.x, center.y - r);
+  const ImVec2 p_right(center.x + r, center.y);
+  const ImVec2 p_bottom(center.x, center.y + r);
+  const ImVec2 p_left(center.x - r, center.y);
+
+  if (is_amber) {
+    draw_list->AddQuadFilled(p_top, p_right, p_bottom, p_left, IM_COL32(90, 56, 8, 180));
+    draw_list->AddQuad(p_top, p_right, p_bottom, p_left, IM_COL32(245, 158, 11, 240), 1.2f);
+  } else if (is_light) {
+    draw_list->AddQuadFilled(p_top, p_right, p_bottom, p_left, IM_COL32(107, 114, 128, 140));
+    draw_list->AddQuad(p_top, p_right, p_bottom, p_left, IM_COL32(31, 41, 55, 220), 1.0f);
+  } else {
+    draw_list->AddQuadFilled(p_top, p_right, p_bottom, p_left, IM_COL32(0, 195, 255, 70));
+    draw_list->AddQuad(p_top, p_right, p_bottom, p_left, IM_COL32(0, 195, 255, 230), 1.2f);
+  }
+}
+
+[[nodiscard]] bool draw_icon_menu_item(const char* label,
+                                       std::string_view glyph_type,
+                                       const char* shortcut = nullptr,
+                                       bool enabled = true) {
+  const ImVec2 start_pos = ImGui::GetCursorScreenPos();
+  constexpr float k_icon_size = 13.0f;
+
+  const std::string padded_label = std::format("        {}", label);
+  const bool clicked = ImGui::MenuItem(padded_label.c_str(), shortcut, false, enabled);
+
+  const ImVec2 icon_center(
+    start_pos.x + 11.0f,
+    start_pos.y + ImGui::GetTextLineHeightWithSpacing() * 0.45f);
+  draw_vector_glyph(glyph_type, icon_center, k_icon_size);
+
+  return clicked;
+}
+
+template <typename Fn>
+void draw_icon_submenu(const char* label,
+                       std::string_view glyph_type,
+                       Fn&& body) {
+  const ImVec2 start_pos = ImGui::GetCursorScreenPos();
+  constexpr float k_icon_size = 13.0f;
+
+  const std::string padded_label = std::format("        {}", label);
+  const bool opened = ImGui::BeginMenu(padded_label.c_str());
+
+  const ImVec2 icon_center(
+    start_pos.x + 11.0f,
+    start_pos.y + ImGui::GetTextLineHeightWithSpacing() * 0.45f);
+  draw_vector_glyph(glyph_type, icon_center, k_icon_size);
+
+  if (opened) {
+    body();
+    ImGui::EndMenu();
+  }
+}
 
 [[nodiscard]] ECS::Entity create_mesh_entity(
   ECS::Registry& registry,
@@ -209,28 +524,31 @@ void SceneHierarchyPanel::on_imgui_render(
           ImGui::EndDragDropTarget();
         }
 
+        push_context_menu_style();
         if (ImGui::BeginPopupContextItem("##EntityRowContext")) {
-          if (ImGui::MenuItem("Create Child Entity")) {
+          if (draw_icon_menu_item("Create Child Empty", "Empty")) {
             pending_create_child_for = row.entity_id;
           }
-          if (ImGui::MenuItem("Duplicate", "Cmd+D")) {
+          ImGui::Separator();
+          if (draw_icon_menu_item("Duplicate", "Duplicate", "Cmd+D")) {
             pending_duplicate = row.entity_id;
           }
-          if (ImGui::MenuItem("Rename")) {
+          if (draw_icon_menu_item("Rename", "Rename")) {
             begin_rename(registry, row.entity_id);
           }
           const bool has_parent =
             registry.has<ECS::RelationshipComponent>(row.entity_id) &&
             registry.get<ECS::RelationshipComponent>(row.entity_id).has_parent();
-          if (ImGui::MenuItem("Unparent", nullptr, false, has_parent)) {
+          if (draw_icon_menu_item("Unparent", "Empty", nullptr, has_parent)) {
             pending_unparent = row.entity_id;
           }
           ImGui::Separator();
-          if (ImGui::MenuItem("Delete", "Del")) {
+          if (draw_icon_menu_item("Delete", "Trash", "Del")) {
             pending_destroy = row.entity_id;
           }
           ImGui::EndPopup();
         }
+        pop_context_menu_style();
       }
 
       if (indent_px > 0.0f) {
@@ -260,14 +578,23 @@ void SceneHierarchyPanel::on_imgui_render(
     ImGui::EndDragDropTarget();
   }
 
+  if (ImGui::IsItemHovered() && ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+    ImGui::OpenPopup("SceneHierarchyContext");
+  }
+  if (ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) &&
+      !ImGui::IsAnyItemHovered() &&
+      ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+    ImGui::OpenPopup("SceneHierarchyContext");
+  }
+
   // Right-click on empty space creates new entities or lights at scene root.
-  if (ImGui::BeginPopupContextWindow(
-        "SceneHierarchyContext",
-        ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems)) {
+  push_context_menu_style();
+  if (ImGui::BeginPopup("SceneHierarchyContext")) {
     draw_entity_creation_menu_items(
       registry, scene_graph, &selection, creation_meshes, command_history);
     ImGui::EndPopup();
   }
+  pop_context_menu_style();
 
   // Apply deferred structural hierarchy edits outside the ImGuiListClipper loop.
   if (has_pending_reparent && registry.is_valid(pending_reparent_child)) {
@@ -640,57 +967,78 @@ ECS::Entity SceneHierarchyPanel::spawn_scene_entity(
   return created;
 }
 
+void SceneHierarchyPanel::push_context_menu_style() {
+  const auto& palette = UI::ThemeManager::Get().GetPalette();
+  ImGui::PushStyleVar(ImGuiStyleVar_PopupRounding, 6.0f);
+  ImGui::PushStyleVar(ImGuiStyleVar_PopupBorderSize, 1.0f);
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(8.0f, 7.0f));
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 5.0f));
+  ImGui::PushStyleColor(ImGuiCol_PopupBg, palette.bgElevated);
+  ImGui::PushStyleColor(ImGuiCol_Border, palette.borderAccent);
+  ImGui::PushStyleColor(ImGuiCol_Header, palette.bgHover);
+  ImGui::PushStyleColor(ImGuiCol_HeaderHovered, palette.bgHover);
+  ImGui::PushStyleColor(ImGuiCol_Text, palette.textPrimary);
+  ImGui::PushStyleColor(ImGuiCol_Separator, palette.divider);
+}
+
+void SceneHierarchyPanel::pop_context_menu_style() {
+  ImGui::PopStyleColor(6);
+  ImGui::PopStyleVar(4);
+}
+
 void SceneHierarchyPanel::draw_entity_creation_menu_items(
   ECS::Registry& registry,
   ECS::SceneGraph& scene_graph,
   SelectionManager* selection,
   const HierarchyCreationMeshes& creation_meshes,
   CommandHistory* command_history) {
-  if (ImGui::MenuItem("Create Empty Entity")) {
+  if (draw_icon_menu_item("Create Empty Node", "Empty")) {
     spawn_scene_entity(
       SceneEntityKind::Empty, registry, scene_graph, selection, creation_meshes, command_history);
   }
 
-  if (ImGui::BeginMenu("3D Object")) {
-    if (ImGui::MenuItem("Cube")) {
+  ImGui::Separator();
+
+  draw_icon_submenu("3D Objects", "Category3D", [&]() {
+    if (draw_icon_menu_item("Cube", "Cube")) {
       spawn_scene_entity(
         SceneEntityKind::Cube, registry, scene_graph, selection, creation_meshes, command_history);
     }
-    if (ImGui::MenuItem("Sphere")) {
+    if (draw_icon_menu_item("Sphere", "Sphere")) {
       spawn_scene_entity(
         SceneEntityKind::Sphere, registry, scene_graph, selection, creation_meshes, command_history);
     }
-    if (ImGui::MenuItem("Plane")) {
+    if (draw_icon_menu_item("Plane", "Plane")) {
       spawn_scene_entity(
         SceneEntityKind::Plane, registry, scene_graph, selection, creation_meshes, command_history);
     }
-    if (ImGui::MenuItem("Cylinder")) {
+    if (draw_icon_menu_item("Cylinder", "Cylinder")) {
       spawn_scene_entity(
         SceneEntityKind::Cylinder, registry, scene_graph, selection, creation_meshes, command_history);
     }
-    if (ImGui::MenuItem("Torus")) {
+    if (draw_icon_menu_item("Torus", "Torus")) {
       spawn_scene_entity(
         SceneEntityKind::Torus, registry, scene_graph, selection, creation_meshes, command_history);
     }
-    ImGui::EndMenu();
-  }
+  });
 
-  if (ImGui::BeginMenu("Light")) {
-    if (ImGui::MenuItem("Directional Light")) {
+  draw_icon_submenu("Camera", "CameraGroup", [&]() {
+    if (draw_icon_menu_item("Perspective Camera", "Camera")) {
+      spawn_scene_entity(
+        SceneEntityKind::Camera, registry, scene_graph, selection, creation_meshes, command_history);
+    }
+  });
+
+  draw_icon_submenu("Light", "LightGroup", [&]() {
+    if (draw_icon_menu_item("Directional Light", "Sun")) {
       spawn_scene_entity(
         SceneEntityKind::DirectionalLight, registry, scene_graph, selection, creation_meshes, command_history);
     }
-    if (ImGui::MenuItem("Point Light")) {
+    if (draw_icon_menu_item("Point Light", "Bulb")) {
       spawn_scene_entity(
         SceneEntityKind::PointLight, registry, scene_graph, selection, creation_meshes, command_history);
     }
-    ImGui::EndMenu();
-  }
-
-  if (ImGui::MenuItem("Camera")) {
-    spawn_scene_entity(
-      SceneEntityKind::Camera, registry, scene_graph, selection, creation_meshes, command_history);
-  }
+  });
 }
 
 } // namespace KanVerse::Kreator
