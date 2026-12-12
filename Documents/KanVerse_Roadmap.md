@@ -241,10 +241,10 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 10.1:** `KanVerse_Serialization` (`.kan` JSON/YAML, `.kanbin` Binary, `.kanprefab`, `.kanproj`)
   - *Target:* `Source/KanVerse_Serialization/KanVerse_Serialization.xcodeproj`, `SceneSerializer.hpp/.cpp`, `ProjectSerializer.cpp`, `PrefabSerializer.cpp`
   - *Verification:* `Cmd+S` / `Cmd+Shift+S` / `Cmd+O` roundtrip multi-entity scenes, hierarchies, prefabs, and `.kanproj` configs (`assets://` relative paths, NaN/Inf sanitization) with zero data loss.
-- [ ] **Step 10.2:** `KanVerse_Asset` Registry, Async Worker Loading & Caching
+- [x] **Step 10.2:** `KanVerse_Asset` Registry, Async Worker Loading & Caching
   - *Target:* `Source/KanVerse_Asset/KanVerse_Asset.xcodeproj`, `AssetRegistry.hpp/.cpp`, `TextureLoader.mm`, `AudioClipBank.cpp`
   - *Verification:* Tracks 64-bit UUID `AssetHandle`s in `assets.kanmeta`, streams textures/meshes/audio via `TaskScheduler` with checkerboard fallbacks, generates mipmaps, and manages an LRU cache + `.kancache` baked blobs.
-- [ ] **Step 10.3:** Content Browser Panel & Native macOS File Dialogs
+- [x] **Step 10.3:** Content Browser Panel & Native macOS File Dialogs
   - *Target:* `Source/KanVerse_Kreator/Source/Panels/ContentBrowserPanel.hpp/.cpp`
   - *Verification:* Browses project `Assets/` & `Scenes/` with memory/VRAM badges; double-clicking `.kan` or dragging `.obj`/`.png` loads directly into the viewport.
 - [ ] **Step 10.4:** Live `.metal` Shader Hot-Reloading & File Watcher
