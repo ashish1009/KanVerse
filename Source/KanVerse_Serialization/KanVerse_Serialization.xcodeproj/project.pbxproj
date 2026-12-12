@@ -1,0 +1,322 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		CC1000010000000000000001 /* SerializationCommon.hpp in Headers */ = {isa = PBXBuildFile; fileRef = CC2000010000000000000001 /* SerializationCommon.hpp */; };
+		CC1000020000000000000001 /* ProjectSerializer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = CC2000020000000000000001 /* ProjectSerializer.hpp */; };
+		CC1000030000000000000001 /* SceneSerializer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = CC2000030000000000000001 /* SceneSerializer.hpp */; };
+		CC1000040000000000000001 /* PrefabSerializer.hpp in Headers */ = {isa = PBXBuildFile; fileRef = CC2000040000000000000001 /* PrefabSerializer.hpp */; };
+		CC1000050000000000000001 /* ProjectSerializer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CC2000050000000000000001 /* ProjectSerializer.cpp */; };
+		CC1000060000000000000001 /* SceneSerializer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CC2000060000000000000001 /* SceneSerializer.cpp */; };
+		CC1000070000000000000001 /* PrefabSerializer.cpp in Sources */ = {isa = PBXBuildFile; fileRef = CC2000070000000000000001 /* PrefabSerializer.cpp */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		CC2000010000000000000001 /* SerializationCommon.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SerializationCommon.hpp; sourceTree = "<group>"; };
+		CC2000020000000000000001 /* ProjectSerializer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = ProjectSerializer.hpp; sourceTree = "<group>"; };
+		CC2000030000000000000001 /* SceneSerializer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = SceneSerializer.hpp; sourceTree = "<group>"; };
+		CC2000040000000000000001 /* PrefabSerializer.hpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.h; path = PrefabSerializer.hpp; sourceTree = "<group>"; };
+		CC2000050000000000000001 /* ProjectSerializer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = ProjectSerializer.cpp; sourceTree = "<group>"; };
+		CC2000060000000000000001 /* SceneSerializer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = SceneSerializer.cpp; sourceTree = "<group>"; };
+		CC2000070000000000000001 /* PrefabSerializer.cpp */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.cpp.cpp; path = PrefabSerializer.cpp; sourceTree = "<group>"; };
+		CC2000080000000000000001 /* libKanVerse_Serialization.a */ = {isa = PBXFileReference; explicitFileType = archive.ar; includeInIndex = 0; path = libKanVerse_Serialization.a; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		CC3000010000000000000001 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		CC4000010000000000000001 = {
+			isa = PBXGroup;
+			children = (
+				CC4000020000000000000001 /* Include */,
+				CC4000050000000000000001 /* Source */,
+				CC4000060000000000000001 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		CC4000020000000000000001 /* Include */ = {
+			isa = PBXGroup;
+			children = (
+				CC4000030000000000000001 /* KanVerse */,
+			);
+			path = Include;
+			sourceTree = "<group>";
+		};
+		CC4000030000000000000001 /* KanVerse */ = {
+			isa = PBXGroup;
+			children = (
+				CC4000040000000000000001 /* Serialization */,
+			);
+			path = KanVerse;
+			sourceTree = "<group>";
+		};
+		CC4000040000000000000001 /* Serialization */ = {
+			isa = PBXGroup;
+			children = (
+				CC2000010000000000000001 /* SerializationCommon.hpp */,
+				CC2000020000000000000001 /* ProjectSerializer.hpp */,
+				CC2000030000000000000001 /* SceneSerializer.hpp */,
+				CC2000040000000000000001 /* PrefabSerializer.hpp */,
+			);
+			path = Serialization;
+			sourceTree = "<group>";
+		};
+		CC4000050000000000000001 /* Source */ = {
+			isa = PBXGroup;
+			children = (
+				CC2000050000000000000001 /* ProjectSerializer.cpp */,
+				CC2000060000000000000001 /* SceneSerializer.cpp */,
+				CC2000070000000000000001 /* PrefabSerializer.cpp */,
+			);
+			path = Source;
+			sourceTree = "<group>";
+		};
+		CC4000060000000000000001 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				CC2000080000000000000001 /* libKanVerse_Serialization.a */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXHeadersBuildPhase section */
+		CC5000010000000000000001 /* Headers */ = {
+			isa = PBXHeadersBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CC1000010000000000000001 /* SerializationCommon.hpp in Headers */,
+				CC1000020000000000000001 /* ProjectSerializer.hpp in Headers */,
+				CC1000030000000000000001 /* SceneSerializer.hpp in Headers */,
+				CC1000040000000000000001 /* PrefabSerializer.hpp in Headers */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXHeadersBuildPhase section */
+
+/* Begin PBXNativeTarget section */
+		CC6000010000000000000001 /* KanVerse_Serialization */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = CC8000020000000000000001 /* Build configuration list for PBXNativeTarget "KanVerse_Serialization" */;
+			buildPhases = (
+				CC5000010000000000000001 /* Headers */,
+				CC7000010000000000000001 /* Sources */,
+				CC3000010000000000000001 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = KanVerse_Serialization;
+			productName = KanVerse_Serialization;
+			productReference = CC2000080000000000000001 /* libKanVerse_Serialization.a */;
+			productType = "com.apple.product-type.library.static";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		CC9000010000000000000001 /* Project object */ = {
+			isa = PBXProject;
+			indentWidth = 2;
+			tabWidth = 2;
+			usesTabs = 0;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					CC6000010000000000000001 = {
+						CreatedOnToolsVersion = 16.0;
+					};
+				};
+			};
+			buildConfigurationList = CC8000010000000000000001 /* Build configuration list for PBXProject "KanVerse_Serialization" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = CC4000010000000000000001;
+			productRefGroup = CC4000060000000000000001 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				CC6000010000000000000001 /* KanVerse_Serialization */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXSourcesBuildPhase section */
+		CC7000010000000000000001 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CC1000050000000000000001 /* ProjectSerializer.cpp in Sources */,
+				CC1000060000000000000001 /* SceneSerializer.cpp in Sources */,
+				CC1000070000000000000001 /* PrefabSerializer.cpp in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		CCA000010000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = NO;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		CCA000020000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = NO;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_NO_COMMON_BLOCKS = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		CCA000030000000000000001 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = NO;
+				DEAD_CODE_STRIPPING = YES;
+				EXECUTABLE_PREFIX = lib;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
+					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Renderer/Include",
+					"$(SRCROOT)/../KanVerse_ECS/Include",
+					"$(SRCROOT)/../KanVerse_Physics/Include",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				WARNING_CFLAGS = (
+					"-Wall",
+					"-Wextra",
+				);
+			};
+			name = Debug;
+		};
+		CCA000040000000000000001 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CLANG_CXX_LANGUAGE_STANDARD = "c++23";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_OBJC_ARC = NO;
+				DEAD_CODE_STRIPPING = YES;
+				EXECUTABLE_PREFIX = lib;
+				HEADER_SEARCH_PATHS = (
+					"$(SRCROOT)/Include",
+					"$(SRCROOT)/../KanVerse_Core/Include",
+					"$(SRCROOT)/../KanVerse_Renderer/Include",
+					"$(SRCROOT)/../KanVerse_ECS/Include",
+					"$(SRCROOT)/../KanVerse_Physics/Include",
+				);
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				WARNING_CFLAGS = (
+					"-Wall",
+					"-Wextra",
+				);
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		CC8000010000000000000001 /* Build configuration list for PBXProject "KanVerse_Serialization" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CCA000010000000000000001 /* Debug */,
+				CCA000020000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		CC8000020000000000000001 /* Build configuration list for PBXNativeTarget "KanVerse_Serialization" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CCA000030000000000000001 /* Debug */,
+				CCA000040000000000000001 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = CC9000010000000000000001 /* Project object */;
+}

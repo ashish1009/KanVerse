@@ -24,6 +24,9 @@
       location = "group:Source/KanVerse_Physics/KanVerse_Physics.xcodeproj">
    </FileRef>
    <FileRef
+      location = "group:Source/KanVerse_Serialization/KanVerse_Serialization.xcodeproj">
+   </FileRef>
+   <FileRef
       location = "group:Source/KanVerse_UI/KanVerse_UI.xcodeproj">
    </FileRef>
    <FileRef

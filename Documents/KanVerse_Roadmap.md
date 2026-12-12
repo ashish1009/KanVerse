@@ -238,7 +238,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 
 ## Phase 10: Scene Serialization (`.kan`), Project Manager, Asset Pipeline & Shader Hot-Reload
 
-- [ ] **Step 10.1:** `KanVerse_Serialization` (`.kan` JSON/YAML, `.kanbin` Binary, `.kanprefab`, `.kanproj`)
+- [x] **Step 10.1:** `KanVerse_Serialization` (`.kan` JSON/YAML, `.kanbin` Binary, `.kanprefab`, `.kanproj`)
   - *Target:* `Source/KanVerse_Serialization/KanVerse_Serialization.xcodeproj`, `SceneSerializer.hpp/.cpp`, `ProjectSerializer.cpp`, `PrefabSerializer.cpp`
   - *Verification:* `Cmd+S` / `Cmd+Shift+S` / `Cmd+O` roundtrip multi-entity scenes, hierarchies, prefabs, and `.kanproj` configs (`assets://` relative paths, NaN/Inf sanitization) with zero data loss.
 - [ ] **Step 10.2:** `KanVerse_Asset` Registry, Async Worker Loading & Caching
