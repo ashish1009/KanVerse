@@ -8,6 +8,7 @@
 
 #include "WelcomeScreen.hpp"
 
+#include <KanVerse/Core/Application.hpp>
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Platform/PlatformDialogs.hpp>
 #include <KanVerse/UI/Theme.hpp>
@@ -296,6 +297,14 @@ void WelcomeScreen::render() {
     ImDrawList* win_dl = ImGui::GetWindowDrawList();
     win_dl->Flags |= (ImDrawListFlags_AntiAliasedFill | ImDrawListFlags_AntiAliasedLines);
 
+    // Drag the native OS window when clicking empty card background space.
+    if (m_window != nullptr &&
+        ImGui::IsWindowHovered(ImGuiHoveredFlags_ChildWindows) &&
+        !ImGui::IsAnyItemHovered() &&
+        ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+      m_window->begin_native_drag();
+    }
+
     // Smoothly rounded left/right card halves + 1px divider + 1px outer border.
     win_dl->AddRectFilled(
       card_pos,
@@ -465,6 +474,23 @@ void WelcomeScreen::render() {
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(28.0f, 26.0f));
     if (ImGui::BeginChild("##WelcomeRightCol", ImVec2(right_width, k_height), false)) {
+      // Subtle top-right close button since native traffic lights are hidden.
+      {
+        const ImVec2 win_p = ImGui::GetWindowPos();
+        const float close_x = win_p.x + right_width - 30.0f;
+        const float close_y = win_p.y + 10.0f;
+        const ImVec2 saved_cursor = ImGui::GetCursorScreenPos();
+        ImGui::SetCursorScreenPos(ImVec2(close_x, close_y));
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, palette.bgHover);
+        ImGui::PushStyleColor(ImGuiCol_ButtonActive, palette.bgActive);
+        ImGui::PushStyleColor(ImGuiCol_Text, palette.textMuted);
+        if (ImGui::SmallButton("x##CloseWelcome")) {
+          KanVerse::Core::Application::get().close();
+        }
+        ImGui::PopStyleColor(4);
+        ImGui::SetCursorScreenPos(saved_cursor);
+      }
       if (!m_show_new_project_wizard) {
         draw_centered_text(
           "Recent Projects",

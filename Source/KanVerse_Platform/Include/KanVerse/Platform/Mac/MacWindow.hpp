@@ -121,6 +121,8 @@ public:
   void begin_native_drag() noexcept override;
   [[nodiscard]] bool is_maximized() const noexcept override;
   void set_maximized(bool maximized) override;
+  void set_transparent_mode(bool enabled) override;
+  void set_size_and_center(std::uint32_t width, std::uint32_t height) override;
 
 private:
   /// Forward-declared Objective-C++ implementation state.

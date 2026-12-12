@@ -149,6 +149,25 @@ public:
    */
   virtual void set_maximized(bool maximized) = 0;
 
+  /**
+   * @brief Enables or disables transparent frameless window mode (e.g. Welcome Screen).
+   *
+   * @param enabled true for transparent clear background and hidden traffic lights.
+   */
+  virtual void set_transparent_mode(bool enabled) {
+    (void)enabled;
+  }
+
+  /**
+   * @brief Resizes the window content area and centers it on the active screen.
+   *
+   * @param width Content width in points.
+   * @param height Content height in points.
+   */
+  virtual void set_size_and_center(std::uint32_t width, std::uint32_t height) {
+    set_size(width, height);
+  }
+
 protected:
   /**
    * @brief Protected default constructor to prevent direct instantiation.

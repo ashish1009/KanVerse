@@ -364,6 +364,7 @@ void KreatorLayer::on_attach() {
   m_title_bar->init(m_window);
 
   m_welcome_screen = std::make_unique<UI::WelcomeScreen>();
+  m_welcome_screen->set_window(m_window);
   m_welcome_screen->init(
     m_device,
     [this](const ProjectMetadata& project) {
@@ -417,6 +418,11 @@ void KreatorLayer::on_attach() {
     });
 
   clear_active_scene();
+
+  if (m_show_welcome_screen && m_window != nullptr) {
+    m_window->set_transparent_mode(true);
+    m_window->set_size_and_center(860U, 530U);
+  }
 
   if (m_console_panel != nullptr) {
     m_console_panel->push_log(
@@ -598,7 +604,7 @@ void KreatorLayer::on_render() {
   const double t = clock.get_elapsed_seconds();
 
   if (m_show_welcome_screen) {
-    m_renderer.begin_frame(0.071, 0.071, 0.071, 1.0);
+    m_renderer.begin_frame(0.0, 0.0, 0.0, 0.0);
     if (m_imgui_layer != nullptr) {
       const float dt = static_cast<float>(clock.get_delta_time_seconds());
       m_imgui_layer->begin(dt, m_renderer.get_current_render_pass_descriptor());
@@ -782,7 +788,8 @@ void KreatorLayer::on_render() {
   }
 
   // Pass 3: Main Swapchain ImGui Pass
-  m_renderer.begin_frame(0.071, 0.071, 0.071, 1.0);
+  const auto& bg_win = KanVerse::UI::ThemeManager::Get().GetPalette().bgWindow;
+  m_renderer.begin_frame(bg_win.x, bg_win.y, bg_win.z, 1.0);
   if (m_imgui_layer != nullptr) {
     const float dt = static_cast<float>(clock.get_delta_time_seconds());
     m_imgui_layer->begin(dt, m_renderer.get_current_render_pass_descriptor());
@@ -802,6 +809,11 @@ void KreatorLayer::on_imgui_render() {
   const auto& clock = KanVerse::Core::Application::get().get_engine_context().get_clock();
   const double fps = clock.get_smoothed_fps();
   const double frame_ms = clock.get_delta_time_seconds() * 1000.0;
+
+  if (m_show_welcome_screen && m_welcome_screen != nullptr) {
+    m_welcome_screen->render();
+    return;
+  }
 
   if (m_title_bar != nullptr) {
     m_title_bar->render(
@@ -825,11 +837,6 @@ void KreatorLayer::on_imgui_render() {
     if (m_title_bar->consume_save_scene_as_request()) {
       save_scene_as();
     }
-  }
-
-  if (m_show_welcome_screen && m_welcome_screen != nullptr) {
-    m_welcome_screen->render();
-    return;
   }
 
   if (!ImGui::GetIO().WantTextInput) {
@@ -1487,6 +1494,11 @@ void KreatorLayer::open_project(const ProjectMetadata& project) {
   m_active_project_name = project.name;
   m_active_project_root = std::filesystem::path(project.path).parent_path();
   m_show_welcome_screen = false;
+
+  if (m_window != nullptr) {
+    m_window->set_transparent_mode(false);
+    m_window->set_size_and_center(1280U, 720U);
+  }
 
   if (!m_active_project_root.empty()) {
     std::error_code ec;

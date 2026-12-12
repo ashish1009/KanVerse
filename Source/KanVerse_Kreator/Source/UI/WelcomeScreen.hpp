@@ -15,6 +15,7 @@
 
 #include "../Project/ProjectManager.hpp"
 
+#include <KanVerse/Platform/Window.hpp>
 #include <KanVerse/Renderer/Metal/MetalDevice.hpp>
 #include <KanVerse/Renderer/Metal/MetalTexture.hpp>
 
@@ -59,6 +60,15 @@ public:
   }
 
   /**
+   * @brief Binds the host OS window for native dragging from empty card background.
+   *
+   * @param window Non-owning pointer to the active IWindow.
+   */
+  void set_window(KanVerse::Platform::IWindow* window) noexcept {
+    m_window = window;
+  }
+
+  /**
    * @brief Renders the centered 820x490 two-column Studio Welcome Screen modal.
    */
   void render();
@@ -78,6 +88,7 @@ private:
   std::vector<ProjectMetadata> m_recent_projects;
   ProjectSelectedCallback m_on_project_selected;
   RevealInFinderCallback m_on_reveal_in_finder;
+  KanVerse::Platform::IWindow* m_window{nullptr};
 
   char m_search_buffer[128]{};
   char m_new_project_name[128]{"MySandbox"};

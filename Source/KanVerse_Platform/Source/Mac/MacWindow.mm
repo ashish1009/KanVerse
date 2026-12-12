@@ -662,4 +662,45 @@ void MacWindow::set_maximized(bool maximized) {
   }
 }
 
+void MacWindow::set_transparent_mode(bool enabled) {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
+  }
+
+  @autoreleasepool {
+    NSWindow* window = m_impl->state.window;
+    [window setOpaque:(enabled ? NO : YES)];
+    [window setBackgroundColor:(enabled ? [NSColor clearColor] : [NSColor windowBackgroundColor])];
+    [window setHasShadow:YES];
+
+    NSView* content_view = [window contentView];
+    if (content_view != nil && [content_view layer] != nil) {
+      [content_view layer].opaque = (enabled ? NO : YES);
+    }
+
+    const NSWindowButton buttons[3]{
+      NSWindowCloseButton,
+      NSWindowMiniaturizeButton,
+      NSWindowZoomButton
+    };
+    for (NSWindowButton btn : buttons) {
+      if (NSButton* b = [window standardWindowButton:btn]) {
+        [b setHidden:(enabled ? YES : NO)];
+      }
+    }
+    [window invalidateShadow];
+  }
+}
+
+void MacWindow::set_size_and_center(std::uint32_t width, std::uint32_t height) {
+  if (!m_impl || m_impl->state.window == nil || width == 0U || height == 0U) {
+    return;
+  }
+
+  set_size(width, height);
+  @autoreleasepool {
+    [m_impl->state.window center];
+  }
+}
+
 } // namespace KanVerse::Platform
