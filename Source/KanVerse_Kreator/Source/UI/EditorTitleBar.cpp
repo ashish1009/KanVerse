@@ -262,6 +262,26 @@ void EditorTitleBar::render(const std::string& project_name,
     draw_menu_button("Scene", "##MenuScene");
     if (ImGui::BeginPopup("##MenuScene")) {
       ImGui::MenuItem("Reset Camera", "F");
+      ImGui::Separator();
+      if (ImGui::MenuItem("Create Empty Entity")) {
+        m_create_entity_kind = 0;
+      }
+      if (ImGui::BeginMenu("3D Object")) {
+        if (ImGui::MenuItem("Cube")) { m_create_entity_kind = 1; }
+        if (ImGui::MenuItem("Sphere")) { m_create_entity_kind = 2; }
+        if (ImGui::MenuItem("Plane")) { m_create_entity_kind = 3; }
+        if (ImGui::MenuItem("Cylinder")) { m_create_entity_kind = 4; }
+        if (ImGui::MenuItem("Torus")) { m_create_entity_kind = 5; }
+        ImGui::EndMenu();
+      }
+      if (ImGui::BeginMenu("Light")) {
+        if (ImGui::MenuItem("Directional Light")) { m_create_entity_kind = 6; }
+        if (ImGui::MenuItem("Point Light")) { m_create_entity_kind = 7; }
+        ImGui::EndMenu();
+      }
+      if (ImGui::MenuItem("Camera")) {
+        m_create_entity_kind = 8;
+      }
       ImGui::EndPopup();
     }
 

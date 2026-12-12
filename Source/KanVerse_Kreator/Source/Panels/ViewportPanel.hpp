@@ -31,6 +31,8 @@ class Camera;
 namespace KanVerse::Kreator {
 
 class CommandHistory;
+struct HierarchyCreationMeshes;
+class SelectionManager;
 class TransformGizmo;
 
 /**
@@ -66,7 +68,9 @@ public:
               const std::vector<ECS::Entity>* selection = nullptr,
               const Renderer::Camera::Camera* camera = nullptr,
               ECS::SceneGraph* scene_graph = nullptr,
-              CommandHistory* command_history = nullptr);
+              CommandHistory* command_history = nullptr,
+              SelectionManager* selection_manager = nullptr,
+              const HierarchyCreationMeshes* creation_meshes = nullptr);
 
   /**
    * @brief Queries whether the mouse cursor is currently hovering the Viewport panel.
@@ -131,6 +135,7 @@ private:
   Math::Vec2 m_content_size{1280.0f, 720.0f};
   Math::Vec2 m_image_origin{0.0f, 0.0f};
   Math::Vec2 m_pending_pick_mouse_pos{0.0f, 0.0f};
+  Math::Vec2 m_right_press_pos{0.0f, 0.0f};
   AspectMode m_aspect_mode{AspectMode::Free};
   bool m_hovered{false};
   bool m_focused{false};
@@ -139,6 +144,7 @@ private:
   bool m_overlay_hovered{false};
   bool m_pick_requested{false};
   bool m_pick_multi_select{false};
+  bool m_right_pressed_in_viewport{false};
 };
 
 } // namespace KanVerse::Kreator

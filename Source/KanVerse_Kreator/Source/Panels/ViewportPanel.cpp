@@ -7,6 +7,7 @@
  */
 
 #include "ViewportPanel.hpp"
+#include "SceneHierarchyPanel.hpp"
 #include "../Editor/TransformGizmo.hpp"
 
 #include <KanVerse/Math/Vec3.hpp>
@@ -56,7 +57,9 @@ void ViewportPanel::render(void* color_texture_id,
                            const std::vector<ECS::Entity>* selection,
                            const Renderer::Camera::Camera* camera,
                            ECS::SceneGraph* scene_graph,
-                           CommandHistory* command_history) {
+                           CommandHistory* command_history,
+                           SelectionManager* selection_manager,
+                           const HierarchyCreationMeshes* creation_meshes) {
   m_pick_requested = false;
   m_overlay_hovered = false;
 
@@ -152,6 +155,28 @@ void ViewportPanel::render(void* color_texture_id,
     m_pick_requested = true;
     m_pending_pick_mouse_pos = Math::Vec2{io.MousePos.x, io.MousePos.y};
     m_pick_multi_select = io.KeyShift || io.KeySuper;
+  }
+
+  // Open creation context menu only on a quick right-click (not right-drag fly/orbit).
+  if (m_image_hovered && !m_overlay_hovered && inside_image &&
+      ImGui::IsMouseClicked(ImGuiMouseButton_Right)) {
+    m_right_pressed_in_viewport = true;
+    m_right_press_pos = Math::Vec2{io.MousePos.x, io.MousePos.y};
+  }
+  if (m_right_pressed_in_viewport && ImGui::IsMouseReleased(ImGuiMouseButton_Right)) {
+    m_right_pressed_in_viewport = false;
+    const float rdx = io.MousePos.x - m_right_press_pos.x;
+    const float rdy = io.MousePos.y - m_right_press_pos.y;
+    if (m_image_hovered && !m_overlay_hovered && inside_image &&
+        ((rdx * rdx) + (rdy * rdy)) < 16.0f) {
+      ImGui::OpenPopup("##ViewportCreateContext");
+    }
+  }
+  if (registry != nullptr && scene_graph != nullptr && creation_meshes != nullptr &&
+      ImGui::BeginPopup("##ViewportCreateContext")) {
+    SceneHierarchyPanel::draw_entity_creation_menu_items(
+      *registry, *scene_graph, selection_manager, *creation_meshes, command_history);
+    ImGui::EndPopup();
   }
 
   ImGui::End();

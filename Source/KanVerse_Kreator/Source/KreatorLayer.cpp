@@ -840,6 +840,23 @@ void KreatorLayer::on_imgui_render() {
     if (m_title_bar->consume_save_scene_as_request()) {
       save_scene_as();
     }
+    if (const int create_kind = m_title_bar->consume_create_entity_kind(); create_kind >= 0) {
+      const HierarchyCreationMeshes creation_meshes{
+        m_cube_mesh,
+        m_sphere_mesh,
+        m_plane_mesh,
+        m_torus_mesh,
+        m_cylinder_mesh,
+        m_white_texture
+      };
+      SceneHierarchyPanel::spawn_scene_entity(
+        static_cast<SceneEntityKind>(create_kind),
+        m_registry,
+        m_scene_graph,
+        m_selection_manager.get(),
+        creation_meshes,
+        m_command_history.get());
+    }
   }
 
   if (!ImGui::GetIO().WantTextInput) {
@@ -973,6 +990,15 @@ void KreatorLayer::on_imgui_render() {
       ? &m_selection_manager->get_selected_entities()
       : nullptr;
 
+    const HierarchyCreationMeshes viewport_creation_meshes{
+      m_cube_mesh,
+      m_sphere_mesh,
+      m_plane_mesh,
+      m_torus_mesh,
+      m_cylinder_mesh,
+      m_white_texture
+    };
+
     m_viewport_panel->render(
       m_viewport_framebuffer.get_color_texture(),
       view_mat,
@@ -982,7 +1008,9 @@ void KreatorLayer::on_imgui_render() {
       selection_ptr,
       &active_camera,
       &m_scene_graph,
-      m_command_history.get());
+      m_command_history.get(),
+      m_selection_manager.get(),
+      &viewport_creation_meshes);
 
     KanVerse::Math::Vec2 pick_mouse_pos{};
     bool multi_select = false;
@@ -1052,6 +1080,7 @@ void KreatorLayer::on_imgui_render() {
         HierarchyCreationMeshes{
           m_cube_mesh,
           m_sphere_mesh,
+          m_plane_mesh,
           m_torus_mesh,
           m_cylinder_mesh,
           m_white_texture
@@ -1068,6 +1097,7 @@ void KreatorLayer::on_imgui_render() {
         HierarchyCreationMeshes{
           m_cube_mesh,
           m_sphere_mesh,
+          m_plane_mesh,
           m_torus_mesh,
           m_cylinder_mesh,
           m_white_texture

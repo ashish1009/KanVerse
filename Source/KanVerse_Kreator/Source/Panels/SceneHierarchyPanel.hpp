@@ -40,6 +40,9 @@ struct HierarchyCreationMeshes {
   /// Procedural UV sphere mesh.
   std::shared_ptr<Renderer::Mesh::Mesh> sphere;
 
+  /// Procedural ground plane mesh.
+  std::shared_ptr<Renderer::Mesh::Mesh> plane;
+
   /// Procedural torus mesh.
   std::shared_ptr<Renderer::Mesh::Mesh> torus;
 
@@ -48,6 +51,22 @@ struct HierarchyCreationMeshes {
 
   /// Fallback 1x1 white albedo texture.
   std::shared_ptr<Renderer::Texture2D> white_texture;
+};
+
+/**
+ * @enum SceneEntityKind
+ * @brief Built-in entity presets spawnable from Hierarchy, Viewport, and Scene menu.
+ */
+enum class SceneEntityKind : std::uint8_t {
+  Empty = 0,
+  Cube,
+  Sphere,
+  Plane,
+  Cylinder,
+  Torus,
+  DirectionalLight,
+  PointLight,
+  Camera
 };
 
 /**
@@ -83,6 +102,25 @@ public:
                                    ECS::SceneGraph& scene_graph,
                                    SelectionManager& selection,
                                    CommandHistory* command_history = nullptr);
+
+  /**
+   * @brief Spawns a preset entity, selects it, records undo history, and logs via KV_LOG_INFO.
+   */
+  static ECS::Entity spawn_scene_entity(SceneEntityKind kind,
+                                          ECS::Registry& registry,
+                                          ECS::SceneGraph& scene_graph,
+                                          SelectionManager* selection,
+                                          const HierarchyCreationMeshes& creation_meshes,
+                                          CommandHistory* command_history = nullptr);
+
+  /**
+   * @brief Renders shared Create Empty / 3D Object / Light / Camera ImGui menu items.
+   */
+  static void draw_entity_creation_menu_items(ECS::Registry& registry,
+                                              ECS::SceneGraph& scene_graph,
+                                              SelectionManager* selection,
+                                              const HierarchyCreationMeshes& creation_meshes,
+                                              CommandHistory* command_history = nullptr);
 
 private:
   struct FlattenedRow {

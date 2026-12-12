@@ -262,63 +262,10 @@ void SceneHierarchyPanel::on_imgui_render(
 
   // Right-click on empty space creates new entities or lights at scene root.
   if (ImGui::BeginPopupContextWindow(
-        "##HierarchyEmptyContext",
+        "SceneHierarchyContext",
         ImGuiPopupFlags_MouseButtonRight | ImGuiPopupFlags_NoOpenOverItems)) {
-    ECS::Entity created{};
-    if (ImGui::MenuItem("Create Empty Entity")) {
-      created = registry.create_entity("Empty Entity");
-      created.add<ECS::TransformComponent>(Math::Vec3::zero());
-    }
-    ImGui::Separator();
-    if (ImGui::MenuItem("Cube")) {
-      created = create_mesh_entity(
-        registry,
-        "Cube",
-        creation_meshes.cube,
-        creation_meshes.white_texture);
-    }
-    if (ImGui::MenuItem("Sphere")) {
-      created = create_mesh_entity(
-        registry,
-        "Sphere",
-        creation_meshes.sphere,
-        creation_meshes.white_texture);
-    }
-    if (ImGui::MenuItem("Torus")) {
-      created = create_mesh_entity(
-        registry,
-        "Torus",
-        creation_meshes.torus,
-        creation_meshes.white_texture);
-    }
-    if (ImGui::MenuItem("Cylinder")) {
-      created = create_mesh_entity(
-        registry,
-        "Cylinder",
-        creation_meshes.cylinder,
-        creation_meshes.white_texture);
-    }
-    ImGui::Separator();
-    if (ImGui::MenuItem("Directional Light")) {
-      created = registry.create_entity("Directional Light");
-      created.add<ECS::TransformComponent>(Math::Vec3{0.0f, 5.0f, 0.0f});
-      created.add<ECS::DirectionalLightComponent>();
-    }
-    if (ImGui::MenuItem("Point Light")) {
-      created = registry.create_entity("Point Light");
-      created.add<ECS::TransformComponent>(Math::Vec3{0.0f, 2.0f, 0.0f});
-      created.add<ECS::PointLightComponent>();
-    }
-
-    if (created.is_valid()) {
-      selection.select(created, false);
-      scene_graph.update_transforms();
-      if (command_history != nullptr) {
-        command_history->push_executed(
-          std::make_unique<CreateEntityCommand>(
-            registry, scene_graph, selection, created.get_id(), ECS::k_null_entity, "Create Entity"));
-      }
-    }
+    draw_entity_creation_menu_items(
+      registry, scene_graph, &selection, creation_meshes, command_history);
     ImGui::EndPopup();
   }
 
@@ -609,6 +556,141 @@ void SceneHierarchyPanel::destroy_subtree(ECS::Registry& registry,
   }
   m_collapsed_entities.erase(entity_id);
   registry.destroy(entity_id);
+}
+
+ECS::Entity SceneHierarchyPanel::spawn_scene_entity(
+  SceneEntityKind kind,
+  ECS::Registry& registry,
+  ECS::SceneGraph& scene_graph,
+  SelectionManager* selection,
+  const HierarchyCreationMeshes& creation_meshes,
+  CommandHistory* command_history) {
+  ECS::Entity created{};
+  const char* label = "Entity";
+
+  switch (kind) {
+    case SceneEntityKind::Empty:
+      label = "Empty Entity";
+      created = registry.create_entity(label);
+      created.add<ECS::TransformComponent>(Math::Vec3::zero());
+      break;
+    case SceneEntityKind::Cube:
+      label = "Cube";
+      created = create_mesh_entity(
+        registry, label, creation_meshes.cube, creation_meshes.white_texture);
+      break;
+    case SceneEntityKind::Sphere:
+      label = "Sphere";
+      created = create_mesh_entity(
+        registry, label, creation_meshes.sphere, creation_meshes.white_texture);
+      break;
+    case SceneEntityKind::Plane:
+      label = "Plane";
+      created = create_mesh_entity(
+        registry, label, creation_meshes.plane, creation_meshes.white_texture);
+      break;
+    case SceneEntityKind::Cylinder:
+      label = "Cylinder";
+      created = create_mesh_entity(
+        registry, label, creation_meshes.cylinder, creation_meshes.white_texture);
+      break;
+    case SceneEntityKind::Torus:
+      label = "Torus";
+      created = create_mesh_entity(
+        registry, label, creation_meshes.torus, creation_meshes.white_texture);
+      break;
+    case SceneEntityKind::DirectionalLight:
+      label = "Directional Light";
+      created = registry.create_entity(label);
+      created.add<ECS::TransformComponent>(Math::Vec3{0.0f, 5.0f, 0.0f});
+      created.add<ECS::DirectionalLightComponent>();
+      break;
+    case SceneEntityKind::PointLight:
+      label = "Point Light";
+      created = registry.create_entity(label);
+      created.add<ECS::TransformComponent>(Math::Vec3{0.0f, 2.0f, 0.0f});
+      created.add<ECS::PointLightComponent>();
+      break;
+    case SceneEntityKind::Camera:
+      label = "Camera";
+      created = registry.create_entity(label);
+      created.add<ECS::TransformComponent>(Math::Vec3{0.0f, 1.5f, 5.0f});
+      created.add<ECS::CameraComponent>();
+      break;
+  }
+
+  if (created.is_valid()) {
+    if (selection != nullptr) {
+      selection->select(created, false);
+    }
+    scene_graph.update_transforms();
+    if (command_history != nullptr && selection != nullptr) {
+      command_history->push_executed(
+        std::make_unique<CreateEntityCommand>(
+          registry,
+          scene_graph,
+          *selection,
+          created.get_id(),
+          ECS::k_null_entity,
+          "Create Entity"));
+    }
+    KV_LOG_INFO("Created entity '{}' [ID: 0x{:016X}]", label, created.get_id());
+  }
+
+  return created;
+}
+
+void SceneHierarchyPanel::draw_entity_creation_menu_items(
+  ECS::Registry& registry,
+  ECS::SceneGraph& scene_graph,
+  SelectionManager* selection,
+  const HierarchyCreationMeshes& creation_meshes,
+  CommandHistory* command_history) {
+  if (ImGui::MenuItem("Create Empty Entity")) {
+    spawn_scene_entity(
+      SceneEntityKind::Empty, registry, scene_graph, selection, creation_meshes, command_history);
+  }
+
+  if (ImGui::BeginMenu("3D Object")) {
+    if (ImGui::MenuItem("Cube")) {
+      spawn_scene_entity(
+        SceneEntityKind::Cube, registry, scene_graph, selection, creation_meshes, command_history);
+    }
+    if (ImGui::MenuItem("Sphere")) {
+      spawn_scene_entity(
+        SceneEntityKind::Sphere, registry, scene_graph, selection, creation_meshes, command_history);
+    }
+    if (ImGui::MenuItem("Plane")) {
+      spawn_scene_entity(
+        SceneEntityKind::Plane, registry, scene_graph, selection, creation_meshes, command_history);
+    }
+    if (ImGui::MenuItem("Cylinder")) {
+      spawn_scene_entity(
+        SceneEntityKind::Cylinder, registry, scene_graph, selection, creation_meshes, command_history);
+    }
+    if (ImGui::MenuItem("Torus")) {
+      spawn_scene_entity(
+        SceneEntityKind::Torus, registry, scene_graph, selection, creation_meshes, command_history);
+    }
+    ImGui::EndMenu();
+  }
+
+  if (ImGui::BeginMenu("Light")) {
+    if (ImGui::MenuItem("Directional Light")) {
+      spawn_scene_entity(
+        SceneEntityKind::DirectionalLight, registry, scene_graph, selection, creation_meshes, command_history);
+    }
+    if (ImGui::MenuItem("Point Light")) {
+      spawn_scene_entity(
+        SceneEntityKind::PointLight, registry, scene_graph, selection, creation_meshes, command_history);
+    }
+    ImGui::EndMenu();
+  }
+
+  if (ImGui::MenuItem("Camera")) {
+    spawn_scene_entity(
+      SceneEntityKind::Camera, registry, scene_graph, selection, creation_meshes, command_history);
+  }
 }
 
 } // namespace KanVerse::Kreator

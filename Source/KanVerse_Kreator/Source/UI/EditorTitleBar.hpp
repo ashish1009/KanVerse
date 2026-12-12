@@ -97,6 +97,12 @@ public:
     return r;
   }
 
+  [[nodiscard]] int consume_create_entity_kind() noexcept {
+    const int k = m_create_entity_kind;
+    m_create_entity_kind = -1;
+    return k;
+  }
+
 private:
   /// Non-owning pointer to the host OS window for native dragging & window controls.
   KanVerse::Platform::IWindow* m_window{nullptr};
@@ -113,6 +119,7 @@ private:
   bool m_open_scene_requested{false};
   bool m_save_scene_requested{false};
   bool m_save_scene_as_requested{false};
+  int m_create_entity_kind{-1};
 };
 
 } // namespace KanVerse::Kreator::UI
