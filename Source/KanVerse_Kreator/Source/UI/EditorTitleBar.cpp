@@ -17,12 +17,97 @@
 
 #include <imgui.h>
 
+#include <algorithm>
+#include <cmath>
 #include <cstdio>
+#include <filesystem>
 
 namespace KanVerse::Kreator::UI {
 
-void EditorTitleBar::init(KanVerse::Platform::IWindow* window) noexcept {
+namespace {
+
+[[nodiscard]] ImU32 to_u32(const ImVec4& col, float alpha_scale = 1.0f) noexcept {
+  ImVec4 c = col;
+  c.w = std::clamp(c.w * alpha_scale, 0.0f, 1.0f);
+  return ImGui::ColorConvertFloat4ToU32(c);
+}
+
+void draw_glowing_title_icon(ImDrawList* dl,
+                             const ImVec2& center,
+                             float size,
+                             void* tex_ptr,
+                             const KanVerse::UI::ThemePalette& palette) {
+  const float time = static_cast<float>(ImGui::GetTime());
+
+  if (palette.enableSciFiEffects) {
+    const float pulse = 0.88f + 0.12f * std::sin(time * 2.4f);
+    for (int i = 2; i >= 0; --i) {
+      const float r = (size * 0.42f) + (static_cast<float>(i) * 4.0f * pulse);
+      const float a = 0.06f + 0.04f * static_cast<float>(2 - i) * pulse;
+      dl->AddCircleFilled(center, r, to_u32(palette.accentGlow, a), 24);
+    }
+  } else if (palette.glowIntensity > 0.05f) {
+    dl->AddCircleFilled(center, size * 0.56f, to_u32(palette.accentGlow, 0.10f), 24);
+  }
+
+  if (tex_ptr != nullptr) {
+    const ImTextureID tex_id = reinterpret_cast<ImTextureID>(tex_ptr);
+    if (palette.enableSciFiEffects) {
+      const float halo_half = size * 0.5f * 1.16f;
+      dl->AddImage(
+        tex_id,
+        ImVec2(center.x - halo_half, center.y - halo_half),
+        ImVec2(center.x + halo_half, center.y + halo_half),
+        ImVec2(0.0f, 0.0f),
+        ImVec2(1.0f, 1.0f),
+        to_u32(palette.accentGlow, 0.18f));
+    } else if (palette.glowIntensity > 0.05f) {
+      const float halo_half = size * 0.5f * 1.10f;
+      dl->AddImage(
+        tex_id,
+        ImVec2(center.x - halo_half, center.y - halo_half),
+        ImVec2(center.x + halo_half, center.y + halo_half),
+        ImVec2(0.0f, 0.0f),
+        ImVec2(1.0f, 1.0f),
+        to_u32(palette.accentGlow, 0.10f));
+    }
+
+    const float half = size * 0.5f;
+    dl->AddImage(
+      tex_id,
+      ImVec2(center.x - half, center.y - half),
+      ImVec2(center.x + half, center.y + half),
+      ImVec2(0.0f, 0.0f),
+      ImVec2(1.0f, 1.0f),
+      to_u32(palette.textPrimary));
+  }
+}
+
+} // namespace
+
+void EditorTitleBar::init(KanVerse::Platform::IWindow* window,
+                          KanVerse::Renderer::Metal::MetalDevice* device) noexcept {
   m_window = window;
+  if (m_window != nullptr) {
+    m_window->set_traffic_lights_visible(false);
+  }
+
+  if (device != nullptr && KanVerse::UI::IconAtlas::get_logo_texture_id() == nullptr) {
+    namespace fs = std::filesystem;
+    const fs::path candidates[] = {
+      fs::path("Assets/Logo/IKan.png"),
+      fs::path("Source/KanVerse_Kreator/Assets/Logo/IKan.png"),
+      fs::path("/Users/ashish./IKanStorage/Code/Project/KanVerse_Game_BKP/"
+               "KanVerse_App/KanVerse_Kreator/assets/logo/IKan.png")
+    };
+    for (const fs::path& p : candidates) {
+      if (fs::exists(p)) {
+        m_logo_texture = KanVerse::Renderer::Texture2D::load_from_file(*device, p.string());
+        break;
+      }
+    }
+  }
+
   KV_LOG_INFO("EditorTitleBar initialized (height: {}px)", static_cast<int>(k_title_bar_height));
 }
 
@@ -31,6 +116,9 @@ void EditorTitleBar::render(const std::string& project_name,
                             bool is_dirty,
                             double fps,
                             KanVerse::Kreator::CommandHistory* command_history) {
+  (void)fps;
+  auto& theme_mgr = KanVerse::UI::ThemeManager::Get();
+  const auto& palette = theme_mgr.GetPalette();
   const ImGuiIO& io = ImGui::GetIO();
 
   ImGui::SetNextWindowPos(ImVec2(0.0f, 0.0f));
@@ -46,33 +134,85 @@ void EditorTitleBar::render(const std::string& project_name,
     ImGuiWindowFlags_NoDocking |
     ImGuiWindowFlags_NoBringToFrontOnFocus;
 
-  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(10.0f, 6.0f));
+  ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(12.0f, 7.0f));
   ImGui::PushStyleVar(ImGuiStyleVar_WindowRounding, 0.0f);
   ImGui::PushStyleVar(ImGuiStyleVar_WindowBorderSize, 0.0f);
-  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(8.0f, 4.0f));
-  ImGui::PushStyleColor(ImGuiCol_WindowBg, ImVec4(0.102f, 0.102f, 0.110f, 1.0f));
-  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.16f, 0.16f, 0.18f, 1.0f));
-  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.24f, 0.24f, 0.28f, 1.0f));
+  ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(6.0f, 4.0f));
+  ImGui::PushStyleColor(ImGuiCol_WindowBg, palette.bgElevated);
+  ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, palette.bgHover);
+  ImGui::PushStyleColor(ImGuiCol_ButtonActive, palette.bgActive);
+  ImGui::PushStyleColor(ImGuiCol_Text, palette.textPrimary);
 
   if (ImGui::Begin("##EditorTitleBar", nullptr, k_flags)) {
-    // 1. Left section: 78px traffic light indent + IKan.png badge + compact menu strip.
-    ImGui::Dummy(ImVec2(68.0f, 0.0f));
-    ImGui::SameLine();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    dl->Flags |= (ImDrawListFlags_AntiAliasedFill | ImDrawListFlags_AntiAliasedLines);
 
-    if (void* logo_id = KanVerse::UI::IconAtlas::get_logo_texture_id(); logo_id != nullptr) {
-      ImGui::Image(reinterpret_cast<ImTextureID>(logo_id), ImVec2(24.0f, 24.0f));
-    } else {
-      ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.227f, 0.510f, 0.965f, 1.0f));
-      ImGui::Button("KV", ImVec2(28.0f, 24.0f));
-      ImGui::PopStyleColor();
+    // Bottom 1px hairline + faint SciFiNeon accent glow line.
+    const float bar_w = io.DisplaySize.x;
+    dl->AddLine(
+      ImVec2(0.0f, k_title_bar_height - 1.0f),
+      ImVec2(bar_w, k_title_bar_height - 1.0f),
+      to_u32(palette.borderSubtle),
+      1.0f);
+    if (palette.enableSciFiEffects) {
+      dl->AddLine(
+        ImVec2(0.0f, k_title_bar_height - 1.0f),
+        ImVec2(bar_w, k_title_bar_height - 1.0f),
+        to_u32(palette.accentGlow, 0.35f),
+        1.0f);
     }
-    ImGui::SameLine();
+
+    // 1. Left Section: Glowing theme-synced IKan.png icon + Menu Bar.
+    void* logo_ptr = KanVerse::UI::IconAtlas::get_logo_texture_id();
+    if (logo_ptr == nullptr && m_logo_texture != nullptr) {
+      logo_ptr = m_logo_texture->get_native_texture();
+    }
+
+    constexpr float k_icon_box = 26.0f;
+    const ImVec2 icon_pos = ImGui::GetCursorScreenPos();
+    if (ImGui::InvisibleButton("##TitleIconBtn", ImVec2(k_icon_box, k_icon_box))) {
+      ImGui::OpenPopup("##AboutThemePopup");
+    }
+    draw_glowing_title_icon(
+      dl,
+      ImVec2(icon_pos.x + (k_icon_box * 0.5f), icon_pos.y + (k_icon_box * 0.5f)),
+      22.0f,
+      logo_ptr,
+      palette);
+
+    if (ImGui::BeginPopup("##AboutThemePopup")) {
+      ImGui::TextColored(palette.textPrimary, "KanVerse Kreator");
+      ImGui::TextColored(palette.textMuted, "Apple Metal C++23 Studio");
+      ImGui::Separator();
+      ImGui::TextColored(palette.textSecondary, "Theme");
+      constexpr KanVerse::UI::ThemePreset k_presets[]{
+        KanVerse::UI::ThemePreset::SciFiNeon,
+        KanVerse::UI::ThemePreset::ObsidianAmber,
+        KanVerse::UI::ThemePreset::StudioLight
+      };
+      for (const auto preset : k_presets) {
+        const bool selected = (theme_mgr.GetPreset() == preset);
+        const auto name = KanVerse::UI::ThemeManager::GetPresetDisplayName(preset);
+        if (ImGui::MenuItem(name.data(), nullptr, selected)) {
+          theme_mgr.SetPreset(preset);
+        }
+      }
+      ImGui::EndPopup();
+    }
+
+    ImGui::SameLine(0.0f, 8.0f);
+
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 0.0f);
+    ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(6.0f, 4.0f));
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 4.0f);
+    ImGui::SetWindowFontScale(0.88f);
 
     auto draw_menu_button = [](const char* label, const char* popup_id) {
       if (ImGui::Button(label, ImVec2(0.0f, 24.0f))) {
         ImGui::OpenPopup(popup_id);
       }
-      ImGui::SameLine();
+      ImGui::SameLine(0.0f, 2.0f);
     };
 
     draw_menu_button("File", "##MenuFile");
@@ -135,113 +275,155 @@ void EditorTitleBar::render(const std::string& project_name,
 
     draw_menu_button("Help", "##MenuHelp");
     if (ImGui::BeginPopup("##MenuHelp")) {
-      ImGui::TextUnformatted("KanVerse Engine Studio");
+      ImGui::TextColored(palette.textPrimary, "KanVerse Engine Studio");
       ImGui::EndPopup();
     }
 
-    // 2. Center section: Project/Scene title + dirty indicator + native drag area.
-    const float right_cluster_width = 390.0f;
-    const float drag_start_x = ImGui::GetCursorPosX();
-    const float drag_width = std::max(80.0f, io.DisplaySize.x - drag_start_x - right_cluster_width);
+    ImGui::SetWindowFontScale(1.0f);
+    ImGui::PopStyleVar(3);
 
-    char title_buf[256]{};
-    std::snprintf(title_buf,
-                  sizeof(title_buf),
-                  "%s — %s%s",
-                  project_name.c_str(),
-                  scene_name.c_str(),
-                  is_dirty ? " *" : "");
+    const float left_end_x = ImGui::GetCursorScreenPos().x + 8.0f;
 
-    const ImVec2 title_size = ImGui::CalcTextSize(title_buf);
-    const float center_x = drag_start_x + std::max(0.0f, (drag_width - title_size.x) * 0.5f);
+    // 2. Right Section: Custom [- [] x] window controls aligned to the far right edge.
+    constexpr float k_win_btn_w = 34.0f;
+    constexpr float k_win_btn_h = 26.0f;
+    const float right_cluster_w = (k_win_btn_w * 3.0f) + 8.0f;
+    const float right_start_x = std::max(left_end_x + 12.0f, bar_w - right_cluster_w);
 
-    ImGui::SetCursorPosX(drag_start_x);
-    ImGui::InvisibleButton("##TitleBarDragZone", ImVec2(drag_width, 24.0f));
-    if (ImGui::IsItemActivated() && m_window != nullptr) {
-      m_window->begin_native_drag();
+    // 3. Center Section: Glowing Project & Scene Pill.
+    const std::string proj_part = project_name + ".kanproj";
+    const std::string scene_part =
+      std::string{"["} + scene_name + (is_dirty ? " *" : "") + "]";
+    const char* brand_part = "KanVerse Kreator";
+    const char* sep_part = "  |  ";
+
+    const float brand_w = ImGui::CalcTextSize(brand_part).x;
+    const float sep_w = ImGui::CalcTextSize(sep_part).x;
+    const float proj_w = ImGui::CalcTextSize(proj_part.c_str()).x;
+    const float scene_w = ImGui::CalcTextSize(scene_part.c_str()).x;
+    const float pill_text_w = brand_w + sep_w + proj_w + 8.0f + scene_w;
+    const float pill_w = pill_text_w + 28.0f;
+    constexpr float k_center_pill_h = 26.0f;
+    const float pill_y = (k_title_bar_height - k_center_pill_h) * 0.5f;
+
+    const float available_center = right_start_x - left_end_x;
+    if (available_center >= pill_w + 16.0f) {
+      const float ideal_x = (bar_w - pill_w) * 0.5f;
+      const float pill_x = std::clamp(ideal_x, left_end_x + 8.0f, right_start_x - pill_w - 8.0f);
+      const ImVec2 pmin(pill_x, pill_y);
+      const ImVec2 pmax(pill_x + pill_w, pill_y + k_center_pill_h);
+
+      if (palette.enableSciFiEffects) {
+        dl->AddRect(
+          ImVec2(pmin.x - 3.0f, pmin.y - 3.0f),
+          ImVec2(pmax.x + 3.0f, pmax.y + 3.0f),
+          to_u32(palette.accentGlow, 0.10f),
+          8.5f,
+          0,
+          2.0f);
+        dl->AddRect(
+          ImVec2(pmin.x - 1.5f, pmin.y - 1.5f),
+          ImVec2(pmax.x + 1.5f, pmax.y + 1.5f),
+          to_u32(palette.accentGlow, 0.22f),
+          7.0f,
+          0,
+          1.2f);
+      }
+
+      dl->AddRectFilled(pmin, pmax, to_u32(palette.bgInput), 6.0f);
+      dl->AddRect(pmin, pmax, to_u32(palette.borderAccent), 6.0f, 0, 1.0f);
+
+      const float text_y = pill_y + (k_center_pill_h - ImGui::GetFontSize()) * 0.5f;
+      float tx = pill_x + 14.0f;
+      dl->AddText(ImVec2(tx, text_y), to_u32(palette.textMuted), brand_part);
+      tx += brand_w;
+      dl->AddText(ImVec2(tx, text_y), to_u32(palette.divider), sep_part);
+      tx += sep_w;
+      dl->AddText(
+        ImVec2(tx, text_y),
+        to_u32(palette.enableSciFiEffects ? palette.accentPrimaryHover : palette.accentPrimary),
+        proj_part.c_str());
+      tx += proj_w + 8.0f;
+      dl->AddText(
+        ImVec2(tx, text_y),
+        to_u32(is_dirty ? palette.warning : palette.textPrimary),
+        scene_part.c_str());
     }
-    if (ImGui::IsItemHovered() && ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left) &&
-        m_window != nullptr) {
+
+    // Draw Custom Window Controls on the far right
+    float rx = right_start_x;
+
+    // Custom Vector Window Controls: Minimize (—), Maximize/Restore (□), Close (×)
+    const float btn_top = (k_title_bar_height - k_win_btn_h) * 0.5f;
+    auto draw_win_btn = [&](const char* id, int kind) {
+      ImGui::SetCursorScreenPos(ImVec2(rx, btn_top));
+      const bool clicked = ImGui::InvisibleButton(id, ImVec2(k_win_btn_w, k_win_btn_h));
+      const bool hovered = ImGui::IsItemHovered();
+      const ImVec2 bmin = ImGui::GetItemRectMin();
+      const ImVec2 bmax = ImGui::GetItemRectMax();
+      const ImVec2 c((bmin.x + bmax.x) * 0.5f, (bmin.y + bmax.y) * 0.5f);
+
+      if (hovered) {
+        const ImU32 hover_bg = to_u32(kind == 2 ? palette.danger : palette.bgHover);
+        dl->AddRectFilled(bmin, bmax, hover_bg, 5.0f);
+      }
+
+      const ImU32 glyph_col = to_u32(
+        (hovered && kind == 2) ? palette.textOnAccent : palette.textSecondary);
+      if (kind == 0) {
+        // Minimize (—)
+        dl->AddLine(ImVec2(c.x - 5.0f, c.y), ImVec2(c.x + 5.0f, c.y), glyph_col, 1.4f);
+      } else if (kind == 1) {
+        // Maximize / Restore (□)
+        dl->AddRect(
+          ImVec2(c.x - 4.5f, c.y - 4.5f),
+          ImVec2(c.x + 4.5f, c.y + 4.5f),
+          glyph_col,
+          1.0f,
+          0,
+          1.3f);
+      } else {
+        // Close (×)
+        dl->AddLine(
+          ImVec2(c.x - 4.5f, c.y - 4.5f),
+          ImVec2(c.x + 4.5f, c.y + 4.5f),
+          glyph_col,
+          1.4f);
+        dl->AddLine(
+          ImVec2(c.x - 4.5f, c.y + 4.5f),
+          ImVec2(c.x + 4.5f, c.y - 4.5f),
+          glyph_col,
+          1.4f);
+      }
+
+      rx += k_win_btn_w;
+      return clicked;
+    };
+
+    if (draw_win_btn("##WinMinBtn", 0) && m_window != nullptr) {
+      m_window->minimize();
+    }
+    if (draw_win_btn("##WinMaxBtn", 1) && m_window != nullptr) {
       m_window->set_maximized(!m_window->is_maximized());
     }
+    if (draw_win_btn("##WinCloseBtn", 2)) {
+      KanVerse::Core::Application::get().close();
+    }
 
-    ImGui::SameLine();
-    ImGui::SetCursorPosX(center_x);
-    ImGui::AlignTextToFramePadding();
-    ImGui::TextColored(ImVec4(0.86f, 0.87f, 0.90f, 1.0f), "%s", title_buf);
-
-    // 3. Right section: IconAtlas Play/Pause/Step + Git badge + Layout preset + FPS.
-    ImGui::SameLine();
-    ImGui::SetCursorPosX(std::max(drag_start_x + drag_width + 8.0f,
-                                  io.DisplaySize.x - right_cluster_width));
-
-    if (KanVerse::UI::IconAtlas::icon_button(
-          "##PlayStopBtn",
-          m_is_playing ? KanVerse::UI::IconType::Stop : KanVerse::UI::IconType::Play,
-          14.0f,
-          m_is_playing ? 0xFF55'55F0U : 0xFF55'D870U,
-          m_is_playing ? "Stop Simulation" : "Play Simulation")) {
-      m_is_playing = !m_is_playing;
-      if (!m_is_playing) {
-        m_is_paused = false;
+    // Native window drag & double-click maximize on empty title bar space.
+    if (m_window != nullptr &&
+        ImGui::IsWindowHovered() &&
+        !ImGui::IsAnyItemHovered()) {
+      if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left)) {
+        m_window->set_maximized(!m_window->is_maximized());
+      } else if (ImGui::IsMouseClicked(ImGuiMouseButton_Left)) {
+        m_window->begin_native_drag();
       }
-    }
-    ImGui::SameLine();
-
-    if (KanVerse::UI::IconAtlas::icon_button(
-          "##PauseBtn",
-          KanVerse::UI::IconType::Pause,
-          14.0f,
-          m_is_paused ? 0xFFF6'823AU : 0xFFE5'E5E5U,
-          m_is_paused ? "Resume Simulation" : "Pause Simulation")) {
-      if (m_is_playing) {
-        m_is_paused = !m_is_paused;
-      }
-    }
-    ImGui::SameLine();
-
-    KanVerse::UI::IconAtlas::icon_button(
-      "##StepBtn",
-      KanVerse::UI::IconType::Step,
-      14.0f,
-      0xFFE5'E5E5U,
-      "Step Frame");
-    ImGui::SameLine();
-
-    if (KanVerse::UI::IconAtlas::icon_button(
-          "##ResetLayoutBtn",
-          KanVerse::UI::IconType::Layout,
-          14.0f,
-          0xFFE5'E5E5U,
-          "Reset Workspace Layout")) {
-      KanVerse::UI::Dockspace::reset_layout();
-    }
-    ImGui::SameLine();
-
-    ImFont* mono = KanVerse::UI::Theme::get_mono_font();
-    if (mono != nullptr) {
-      ImGui::PushFont(mono);
-    }
-
-    ImGui::TextColored(ImVec4(0.45f, 0.80f, 0.55f, 1.0f), "main [synced]");
-    ImGui::SameLine();
-
-    const char* presets[] = {"Default", "DCC Quad", "Compact"};
-    ImGui::SetNextItemWidth(86.0f);
-    if (ImGui::Combo("##LayoutPreset", &m_layout_preset, presets, 3)) {
-      KanVerse::UI::Dockspace::reset_layout();
-    }
-    ImGui::SameLine();
-
-    ImGui::TextColored(ImVec4(0.65f, 0.72f, 0.85f, 1.0f), "%.0f FPS", fps);
-
-    if (mono != nullptr) {
-      ImGui::PopFont();
     }
   }
   ImGui::End();
 
-  ImGui::PopStyleColor(3);
+  ImGui::PopStyleColor(5);
   ImGui::PopStyleVar(4);
 }
 

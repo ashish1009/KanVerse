@@ -662,6 +662,51 @@ void MacWindow::set_maximized(bool maximized) {
   }
 }
 
+void MacWindow::maximize() {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
+  }
+
+  @autoreleasepool {
+    NSWindow* window = m_impl->state.window;
+    NSScreen* screen = [window screen] != nil ? [window screen] : [NSScreen mainScreen];
+    if (screen != nil) {
+      const NSRect visible = [screen visibleFrame];
+      [window setFrame:visible display:YES animate:YES];
+    }
+  }
+}
+
+void MacWindow::minimize() {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
+  }
+
+  @autoreleasepool {
+    [m_impl->state.window miniaturize:nil];
+  }
+}
+
+void MacWindow::set_traffic_lights_visible(bool visible) {
+  if (!m_impl || m_impl->state.window == nil) {
+    return;
+  }
+
+  @autoreleasepool {
+    NSWindow* window = m_impl->state.window;
+    const NSWindowButton buttons[3]{
+      NSWindowCloseButton,
+      NSWindowMiniaturizeButton,
+      NSWindowZoomButton
+    };
+    for (NSWindowButton btn : buttons) {
+      if (NSButton* b = [window standardWindowButton:btn]) {
+        [b setHidden:(visible ? NO : YES)];
+      }
+    }
+  }
+}
+
 void MacWindow::set_transparent_mode(bool enabled) {
   if (!m_impl || m_impl->state.window == nil) {
     return;

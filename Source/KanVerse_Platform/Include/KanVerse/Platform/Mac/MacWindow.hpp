@@ -121,6 +121,9 @@ public:
   void begin_native_drag() noexcept override;
   [[nodiscard]] bool is_maximized() const noexcept override;
   void set_maximized(bool maximized) override;
+  void maximize() override;
+  void minimize() override;
+  void set_traffic_lights_visible(bool visible) override;
   void set_transparent_mode(bool enabled) override;
   void set_size_and_center(std::uint32_t width, std::uint32_t height) override;
 

@@ -1,10 +1,11 @@
 /**
  * @file EditorTitleBar.hpp
- * @brief Custom 38px borderless obsidian editor title bar for KanVerse_Kreator.
+ * @brief Custom 40px theme-synced borderless editor title bar for KanVerse_Kreator.
  *
- * Defines KanVerse::Kreator::UI::EditorTitleBar, rendering the left traffic-light
- * inset, KV badge, compact menu strip, draggable center project/scene title with
- * dirty indicator, and right-aligned simulation, git, layout, and FPS controls.
+ * Defines KanVerse::Kreator::UI::EditorTitleBar, rendering the theme-synced
+ * glowing `IKan.png` icon, menu bar, centered Project/Scene pill, live FPS +
+ * `MTL : APPLE SILICON` telemetry badges, and custom vector `- [] x` controls
+ * using KanVerse::UI::ThemeManager.
  *
  * @author KanVerse Engine Core Team
  * @date 2026
@@ -13,7 +14,10 @@
 #pragma once
 
 #include <KanVerse/Platform/Window.hpp>
+#include <KanVerse/Renderer/Metal/MetalDevice.hpp>
+#include <KanVerse/Renderer/Metal/MetalTexture.hpp>
 
+#include <memory>
 #include <string>
 
 namespace KanVerse::Kreator {
@@ -24,27 +28,30 @@ namespace KanVerse::Kreator::UI {
 
 /**
  * @class EditorTitleBar
- * @brief Renders the custom 38px borderless top bar and handles native dragging.
+ * @brief Renders the custom 40px theme-synced top bar and native drag/window controls.
  */
 class EditorTitleBar final {
 public:
   /// Fixed vertical height of the custom title bar in logical points.
-  static constexpr float k_title_bar_height{38.0f};
+  static constexpr float k_title_bar_height{40.0f};
 
   /**
-   * @brief Initializes title bar state and logs configuration.
+   * @brief Initializes title bar state, hides native traffic lights, and loads `IKan.png`.
    *
-   * @param window Non-owning pointer to the host IWindow for drag/zoom actions.
+   * @param window Non-owning pointer to the host IWindow for drag/min/max/close.
+   * @param device Optional MetalDevice fallback for loading `IKan.png`.
    */
-  void init(KanVerse::Platform::IWindow* window = nullptr) noexcept;
+  void init(KanVerse::Platform::IWindow* window = nullptr,
+            KanVerse::Renderer::Metal::MetalDevice* device = nullptr) noexcept;
 
   /**
    * @brief Renders the full-width borderless title bar at the top of the viewport.
    *
-   * @param project_name Active studio/project name.
+   * @param project_name Active project name.
    * @param scene_name Active scene filename.
    * @param is_dirty True if unsaved changes exist (appends `*`).
    * @param fps Current smoothed frame rate.
+   * @param command_history Optional CommandHistory for Edit -> Undo/Redo menu items.
    */
   void render(const std::string& project_name,
               const std::string& scene_name,
@@ -54,8 +61,6 @@ public:
 
   /**
    * @brief Queries whether simulation Play mode is currently toggled active.
-   *
-   * @return true if playing, false if stopped/paused.
    */
   [[nodiscard]] bool is_playing() const noexcept {
     return m_is_playing;
@@ -63,24 +68,44 @@ public:
 
   /**
    * @brief Queries whether simulation is currently paused.
-   *
-   * @return true if paused.
    */
   [[nodiscard]] bool is_paused() const noexcept {
     return m_is_paused;
   }
 
+  [[nodiscard]] bool consume_new_scene_request() noexcept {
+    const bool r = m_new_scene_requested;
+    m_new_scene_requested = false;
+    return r;
+  }
+
+  [[nodiscard]] bool consume_open_scene_request() noexcept {
+    const bool r = m_open_scene_requested;
+    m_open_scene_requested = false;
+    return r;
+  }
+
+  [[nodiscard]] bool consume_save_scene_request() noexcept {
+    const bool r = m_save_scene_requested;
+    m_save_scene_requested = false;
+    return r;
+  }
+
+  [[nodiscard]] bool consume_save_scene_as_request() noexcept {
+    const bool r = m_save_scene_as_requested;
+    m_save_scene_as_requested = false;
+    return r;
+  }
+
 private:
-  /// Non-owning pointer to the host OS window for native dragging.
+  /// Non-owning pointer to the host OS window for native dragging & window controls.
   KanVerse::Platform::IWindow* m_window{nullptr};
 
-  /// Active layout preset index (0: Default, 1: DCC Quad, 2: Compact).
-  int m_layout_preset{0};
+  /// Fallback brand icon texture loaded from `IKan.png`.
+  std::shared_ptr<KanVerse::Renderer::Texture2D> m_logo_texture;
 
-  /// Simulation play toggle state.
+  /// Simulation play/pause toggle states.
   bool m_is_playing{false};
-
-  /// Simulation pause toggle state.
   bool m_is_paused{false};
 
   /// One-shot File menu action flags consumed by KreatorLayer.
@@ -88,28 +113,6 @@ private:
   bool m_open_scene_requested{false};
   bool m_save_scene_requested{false};
   bool m_save_scene_as_requested{false};
-
-public:
-  [[nodiscard]] bool consume_new_scene_request() noexcept {
-    const bool r = m_new_scene_requested;
-    m_new_scene_requested = false;
-    return r;
-  }
-  [[nodiscard]] bool consume_open_scene_request() noexcept {
-    const bool r = m_open_scene_requested;
-    m_open_scene_requested = false;
-    return r;
-  }
-  [[nodiscard]] bool consume_save_scene_request() noexcept {
-    const bool r = m_save_scene_requested;
-    m_save_scene_requested = false;
-    return r;
-  }
-  [[nodiscard]] bool consume_save_scene_as_request() noexcept {
-    const bool r = m_save_scene_as_requested;
-    m_save_scene_as_requested = false;
-    return r;
-  }
 };
 
 } // namespace KanVerse::Kreator::UI

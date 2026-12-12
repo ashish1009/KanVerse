@@ -150,6 +150,26 @@ public:
   virtual void set_maximized(bool maximized) = 0;
 
   /**
+   * @brief Expands the window to fill the active screen's visible frame.
+   */
+  virtual void maximize() = 0;
+
+  /**
+   * @brief Minimizes the window to the OS dock/taskbar.
+   */
+  virtual void minimize() {
+  }
+
+  /**
+   * @brief Shows or hides the native macOS red/yellow/green traffic lights.
+   *
+   * @param visible true to show native traffic lights, false to hide them.
+   */
+  virtual void set_traffic_lights_visible(bool visible) {
+    (void)visible;
+  }
+
+  /**
    * @brief Enables or disables transparent frameless window mode (e.g. Welcome Screen).
    *
    * @param enabled true for transparent clear background and hidden traffic lights.

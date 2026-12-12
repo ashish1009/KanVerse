@@ -361,7 +361,7 @@ void KreatorLayer::on_attach() {
   m_transform_gizmo = std::make_unique<TransformGizmo>();
 
   m_title_bar = std::make_unique<UI::EditorTitleBar>();
-  m_title_bar->init(m_window);
+  m_title_bar->init(m_window, &m_device);
 
   m_welcome_screen = std::make_unique<UI::WelcomeScreen>();
   m_welcome_screen->set_window(m_window);
@@ -1497,7 +1497,8 @@ void KreatorLayer::open_project(const ProjectMetadata& project) {
 
   if (m_window != nullptr) {
     m_window->set_transparent_mode(false);
-    m_window->set_size_and_center(1280U, 720U);
+    m_window->set_traffic_lights_visible(false);
+    m_window->maximize();
   }
 
   if (!m_active_project_root.empty()) {
