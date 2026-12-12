@@ -16,7 +16,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Phase 7:** Ray Picking, Interactive 3D Transform Gizmos & Scene Hierarchy Outliner
 - [x] **Phase 8:** Inspector Panel, Undo/Redo Transaction History & Telemetry Profiler
 - [x] **Phase 9:** Full 3D Physics Engine (`KanVerse_Physics`) & Multi-Mode Simulation
-- [ ] **Phase 10:** Scene Serialization (`.kan`), Project Manager, Asset Pipeline & Shader Hot-Reload
+- [x] **Phase 10:** Scene Serialization (`.kan`), Project Manager, Asset Pipeline & Shader Hot-Reload
 - [ ] **Phase 11:** `KanVerse_Battle` Core: FPS/TPS Controller, Guardhouse Compound, Puzzles & Combat
 - [ ] **Phase 12:** Environment Lighting, Procedural Skybox, Fog, HDR Bloom & Particle VFX
 - [ ] **Phase 13:** Spatial Audio (`KanVerse_Audio`), Hazards, Behavior Tree AI & Levels 2–3
@@ -250,7 +250,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 10.4:** Live `.metal` Shader Hot-Reloading & File Watcher
   - *Target:* `Source/KanVerse_Asset/Include/KanVerse/Asset/ShaderWatcher.hpp/.cpp`, `MetalPipeline.mm`
   - *Verification:* Editing and saving a `.metal` file on disk recompiles the PSO live without restarting `KanVerse_Kreator` (retaining the previous valid PSO on syntax error).
-- [ ] **Step 10.5:** Visual Material Graph & Metal Shading Language Transpiler
+- [x] **Step 10.5:** Visual Material Graph & Metal Shading Language Transpiler
   - *Target:* `Source/KanVerse_Asset/Source/Graph/MaterialCompiler.cpp`, `Source/KanVerse_Renderer/Shaders/Generated/`
   - *Verification:* Author PBR surface shaders using `Constant`, `UV`, `TextureSample`, `Math`, `Fresnel`, and `PBRMasterNode`; graph AST performs topological sort and transpiles live `.metal` shader source injected into `ShaderWatcher` for instant viewport PSO updates.
 

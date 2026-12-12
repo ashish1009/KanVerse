@@ -1,5 +1,8 @@
-[Project]
-Name = MySandbox
-Version = 0.1.0
-StartScene = Scenes/Main.kan
-Template = Empty3D
+{
+  "assets_directory": "Assets",
+  "cache_directory": "Cache",
+  "engine_version": "0.1.0-dev",
+  "name": "MySandbox",
+  "scenes_directory": "Scenes",
+  "startup_scene": "Scenes/MainScene.kan"
+}

@@ -372,6 +372,7 @@
 				LIBRARY_SEARCH_PATHS = "$(BUILT_PRODUCTS_DIR)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lKanVerse_Serialization",
 					"-lKanVerse_Renderer",
 					"-lKanVerse_UI",
 					"-lKanVerse_Physics",
@@ -411,6 +412,7 @@
 				LIBRARY_SEARCH_PATHS = "$(BUILT_PRODUCTS_DIR)";
 				OTHER_LDFLAGS = (
 					"$(inherited)",
+					"-lKanVerse_Serialization",
 					"-lKanVerse_Renderer",
 					"-lKanVerse_UI",
 					"-lKanVerse_Physics",

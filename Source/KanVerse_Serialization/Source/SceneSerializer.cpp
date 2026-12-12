@@ -35,7 +35,8 @@ enum ComponentMaskBits : std::uint32_t {
   CompBit_RigidBody3D      = 1U << 2,
   CompBit_Collider         = 1U << 3,
   CompBit_DirectionalLight = 1U << 4,
-  CompBit_PointLight       = 1U << 5
+  CompBit_PointLight       = 1U << 5,
+  CompBit_MeshRenderer     = 1U << 6
 };
 
 [[nodiscard]] JsonValue vec3_to_json(const Math::Vec3& v,
@@ -242,6 +243,20 @@ void write_quat(std::ofstream& out, const Math::Quat& q) {
         ent.emplace("point_light", JsonValue{std::move(pl_obj)});
       }
 
+      if (registry.has<ECS::MeshRendererComponent>(id)) {
+        const auto& mr = registry.get<ECS::MeshRendererComponent>(id);
+        JsonValue::Object mr_obj;
+        JsonValue::Array col_arr;
+        col_arr.emplace_back(sanitize_float(mr.color.x, 1.0f));
+        col_arr.emplace_back(sanitize_float(mr.color.y, 1.0f));
+        col_arr.emplace_back(sanitize_float(mr.color.z, 1.0f));
+        col_arr.emplace_back(sanitize_float(mr.color.w, 1.0f));
+        mr_obj.emplace("color", JsonValue{std::move(col_arr)});
+        mr_obj.emplace("is_visible", JsonValue{mr.is_visible});
+        mr_obj.emplace("index_count", JsonValue{mr.index_count});
+        ent.emplace("mesh_renderer", JsonValue{std::move(mr_obj)});
+      }
+
       entities_arr.emplace_back(std::move(ent));
     });
 
@@ -292,6 +307,7 @@ void write_quat(std::ofstream& out, const Math::Quat& q) {
     if (registry.has<Physics::ColliderComponent>(id)) { mask |= CompBit_Collider; }
     if (registry.has<ECS::DirectionalLightComponent>(id)) { mask |= CompBit_DirectionalLight; }
     if (registry.has<ECS::PointLightComponent>(id)) { mask |= CompBit_PointLight; }
+    if (registry.has<ECS::MeshRendererComponent>(id)) { mask |= CompBit_MeshRenderer; }
     write_pod(file, mask);
 
     if (mask & CompBit_Transform) {
@@ -347,6 +363,17 @@ void write_quat(std::ofstream& out, const Math::Quat& q) {
       write_pod(file, sanitize_float(pl.intensity, 1.0f));
       write_pod(file, sanitize_float(pl.radius, 10.0f));
       write_pod(file, sanitize_float(pl.falloff, 1.0f));
+    }
+
+    if (mask & CompBit_MeshRenderer) {
+      const auto& mr = registry.get<ECS::MeshRendererComponent>(id);
+      write_pod(file, sanitize_float(mr.color.x, 1.0f));
+      write_pod(file, sanitize_float(mr.color.y, 1.0f));
+      write_pod(file, sanitize_float(mr.color.z, 1.0f));
+      write_pod(file, sanitize_float(mr.color.w, 1.0f));
+      const std::uint8_t vis = mr.is_visible ? 1U : 0U;
+      write_pod(file, vis);
+      write_pod(file, mr.index_count);
     }
   }
 
@@ -466,6 +493,26 @@ void write_quat(std::ofstream& out, const Math::Quat& q) {
       }
       if (const JsonValue* v = col_val->find("is_trigger")) {
         col.is_trigger = v->as_bool(false);
+      }
+    }
+
+    if (const JsonValue* mr_val = ent_val.find("mesh_renderer")) {
+      auto& mr = entity.add<ECS::MeshRendererComponent>();
+      if (const JsonValue* col_val = mr_val->find("color")) {
+        if (const auto* arr = col_val->as_array(); arr != nullptr && arr->size() >= 4U) {
+          mr.color = Math::Vec4{
+            (*arr)[0].as_float(1.0f),
+            (*arr)[1].as_float(1.0f),
+            (*arr)[2].as_float(1.0f),
+            (*arr)[3].as_float(1.0f)
+          };
+        }
+      }
+      if (const JsonValue* v = mr_val->find("is_visible")) {
+        mr.is_visible = v->as_bool(true);
+      }
+      if (const JsonValue* v = mr_val->find("index_count")) {
+        mr.index_count = static_cast<std::uint32_t>(v->as_uint64(0ULL));
       }
     }
 
@@ -639,6 +686,24 @@ void write_quat(std::ofstream& out, const Math::Quat& q) {
         sanitize_float(intensity, 1.0f),
         sanitize_float(radius, 10.0f),
         sanitize_float(falloff, 1.0f));
+    }
+
+    if (mask & CompBit_MeshRenderer) {
+      auto& mr = entity.add<ECS::MeshRendererComponent>();
+      std::uint8_t vis = 1U;
+      if (!read_pod(file, mr.color.x) ||
+          !read_pod(file, mr.color.y) ||
+          !read_pod(file, mr.color.z) ||
+          !read_pod(file, mr.color.w) ||
+          !read_pod(file, vis) ||
+          !read_pod(file, mr.index_count)) {
+        return SerializationResult::fail("Corrupt mesh_renderer in .kanbin.");
+      }
+      mr.color.x = sanitize_float(mr.color.x, 1.0f);
+      mr.color.y = sanitize_float(mr.color.y, 1.0f);
+      mr.color.z = sanitize_float(mr.color.z, 1.0f);
+      mr.color.w = sanitize_float(mr.color.w, 1.0f);
+      mr.is_visible = (vis != 0U);
     }
   }
 

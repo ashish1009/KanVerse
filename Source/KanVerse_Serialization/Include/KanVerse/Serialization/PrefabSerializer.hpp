@@ -13,7 +13,7 @@
 
 #include <KanVerse/ECS/EntityID.hpp>
 #include <KanVerse/ECS/Registry.hpp>
-#include <KanVerse/Serialization/SerializationCommon.hpp>
+#include "SerializationCommon.hpp"
 
 #include <filesystem>
 

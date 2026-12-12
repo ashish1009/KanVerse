@@ -381,7 +381,7 @@ EPAResult epa_penetration(
     const bool duplicate_vertex = std::any_of(
       vertices.begin(),
       vertices.end(),
-      [&support, k_dup_vertex_eps_sq](const SimplexPoint& existing) {
+      [&support](const SimplexPoint& existing) {
         return (existing.point - support.point).length_squared() < k_dup_vertex_eps_sq;
       });
 

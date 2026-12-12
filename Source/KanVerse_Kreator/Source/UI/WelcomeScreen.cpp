@@ -146,12 +146,18 @@ void WelcomeScreen::render() {
 
       ImGui::PushID(static_cast<int>(i));
       const float row_width = ImGui::GetContentRegionAvail().x;
+      bool refresh_after_loop = false;
       if (ImGui::Button("##OpenRecent", ImVec2(row_width - 30.0f, 48.0f))) {
         if (auto opened = ProjectManager::open_project(proj.path)) {
           if (m_on_project_selected) {
             m_on_project_selected(*opened);
           }
+        } else {
+          refresh_after_loop = true;
         }
+      }
+      if (refresh_after_loop) {
+        remove_path = proj.path;
       }
       const ImVec2 btn_min = ImGui::GetItemRectMin();
       ImGui::GetWindowDrawList()->AddText(

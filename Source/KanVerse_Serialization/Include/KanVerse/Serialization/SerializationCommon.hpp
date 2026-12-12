@@ -16,11 +16,12 @@
 #include <KanVerse/Math/Quat.hpp>
 #include <KanVerse/Math/Vec3.hpp>
 
-#include <charconv>
-#include <cmath>
 #include <cctype>
+#include <cerrno>
+#include <cmath>
 #include <cstddef>
 #include <cstdint>
+#include <cstdlib>
 #include <filesystem>
 #include <iomanip>
 #include <map>
@@ -259,10 +260,13 @@ struct JsonValue {
 
   [[nodiscard]] std::uint64_t as_uint64(std::uint64_t fallback = 0ULL) const noexcept {
     if (const auto* s = std::get_if<std::string>(&data)) {
-      std::uint64_t parsed = fallback;
-      const auto [ptr, ec] = std::from_chars(s->data(), s->data() + s->size(), parsed);
-      if (ec == std::errc{} && ptr == s->data() + s->size()) {
-        return parsed;
+      if (!s->empty() && std::isdigit(static_cast<unsigned char>(s->front())) != 0) {
+        errno = 0;
+        char* end_ptr = nullptr;
+        const unsigned long long parsed = std::strtoull(s->c_str(), &end_ptr, 10);
+        if (errno != ERANGE && end_ptr == s->c_str() + s->size()) {
+          return static_cast<std::uint64_t>(parsed);
+        }
       }
     }
     if (const auto* d = std::get_if<double>(&data)) {
@@ -497,10 +501,15 @@ private:
       }
     }
 
-    double num = 0.0;
     const std::string token{m_src.substr(start, m_pos - start)};
-    const auto [ptr, ec] = std::from_chars(token.data(), token.data() + token.size(), num);
-    if (ec != std::errc{} || ptr != token.data() + token.size()) {
+    if (token.empty()) {
+      out_error = "Invalid empty JSON number.";
+      return false;
+    }
+    errno = 0;
+    char* end_ptr = nullptr;
+    const double num = std::strtod(token.c_str(), &end_ptr);
+    if (errno == ERANGE || end_ptr != token.c_str() + token.size()) {
       out_error = "Invalid JSON number: " + token;
       return false;
     }

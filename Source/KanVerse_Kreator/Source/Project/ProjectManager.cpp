@@ -10,6 +10,9 @@
 
 #include <KanVerse/Core/Logger.hpp>
 #include <KanVerse/Core/Version.hpp>
+#include <KanVerse/ECS/Registry.hpp>
+#include "../../../KanVerse_Serialization/Include/KanVerse/Serialization/ProjectSerializer.hpp"
+#include "../../../KanVerse_Serialization/Include/KanVerse/Serialization/SceneSerializer.hpp"
 
 #include <algorithm>
 #include <chrono>
@@ -170,7 +173,7 @@ std::optional<ProjectMetadata> ProjectManager::create_project(
   std::filesystem::create_directories(project_root / "Assets", ec);
   std::filesystem::create_directories(project_root / "Scenes", ec);
   std::filesystem::create_directories(project_root / "Scripts", ec);
-  std::filesystem::create_directories(project_root / "Config", ec);
+  std::filesystem::create_directories(project_root / "Cache", ec);
   if (ec) {
     KV_LOG_ERROR("ProjectManager: Failed to scaffold '{}': {}",
                  project_root.string(),
@@ -179,47 +182,48 @@ std::optional<ProjectMetadata> ProjectManager::create_project(
   }
 
   const std::filesystem::path kanproj_path = project_root / (name + ".kanproj");
-  {
-    std::ofstream proj_file(kanproj_path, std::ios::trunc);
-    if (!proj_file.is_open()) {
-      return std::nullopt;
-    }
-    proj_file << "[Project]\n";
-    proj_file << "Name = " << name << "\n";
-    proj_file << "Version = 0.1.0\n";
-    proj_file << "StartScene = Scenes/Main.kan\n";
-    proj_file << "Template = "
-              << (template_type == ProjectTemplate::PhysicsPlayground
-                  ? "PhysicsPlayground"
-                  : "Empty3D")
-              << "\n";
+  const std::filesystem::path main_scene = project_root / "Scenes" / "MainScene.kan";
+
+  Serialization::ProjectConfig config{};
+  config.name = name;
+  config.engine_version = std::string{KanVerse::Core::get_version_string()};
+  config.startup_scene = "Scenes/MainScene.kan";
+  config.assets_directory = "Assets";
+  config.scenes_directory = "Scenes";
+  config.cache_directory = "Cache";
+
+  if (const auto proj_res = Serialization::save_project(config, kanproj_path);
+      !proj_res.success) {
+    KV_LOG_ERROR("ProjectManager: Failed to write '{}': {}",
+                 kanproj_path.string(),
+                 proj_res.error_message);
+    return std::nullopt;
   }
 
-  const std::filesystem::path main_scene = project_root / "Scenes/Main.kan";
-  {
-    std::ofstream scene_file(main_scene, std::ios::trunc);
-    if (scene_file.is_open()) {
-      scene_file << "# KanVerse Scene Descriptor\n";
-      scene_file << "Scene: Main\n";
-      scene_file << "Template: "
-                 << (template_type == ProjectTemplate::PhysicsPlayground
-                     ? "PhysicsPlayground"
-                     : "Empty3D")
-                 << "\n";
-    }
+  ECS::Registry empty_registry;
+  if (const auto scene_res = Serialization::save_scene(empty_registry, main_scene, project_root);
+      !scene_res.success) {
+    KV_LOG_ERROR("ProjectManager: Failed to write starter scene '{}': {}",
+                 main_scene.string(),
+                 scene_res.error_message);
+    return std::nullopt;
   }
 
   ProjectMetadata meta{
     name,
     kanproj_path.string(),
     current_date_string(),
-    std::string{KanVerse::Core::get_version_string()}
+    config.engine_version,
+    config.startup_scene,
+    template_type,
+    true
   };
   save_recent_project(meta);
 
-  KV_LOG_INFO("ProjectManager: Created project '{}' at '{}'",
+  KV_LOG_INFO("ProjectManager: Created project '{}' at '{}' (starter scene '{}', 0 entities)",
               name,
-              project_root.string());
+              project_root.string(),
+              main_scene.string());
   return meta;
 }
 
@@ -227,22 +231,42 @@ std::optional<ProjectMetadata> ProjectManager::open_project(
   const std::filesystem::path& kanproj_path) {
   std::error_code ec;
   if (!std::filesystem::exists(kanproj_path, ec)) {
-    KV_LOG_WARN("ProjectManager: Project file '{}' not found.", kanproj_path.string());
+    KV_LOG_ERROR("ProjectManager: Project file '{}' not found; removing stale recent entry.",
+                 kanproj_path.string());
+    remove_recent_project(kanproj_path.string());
     return std::nullopt;
   }
 
   std::string name = kanproj_path.stem().string();
-  std::ifstream file(kanproj_path);
-  std::string line;
-  while (std::getline(file, line)) {
-    const std::string trimmed = trim_whitespace(line);
-    const std::size_t eq = trimmed.find('=');
-    if (eq != std::string::npos) {
-      const std::string key = trim_whitespace(std::string_view{trimmed}.substr(0, eq));
-      const std::string val = trim_whitespace(std::string_view{trimmed}.substr(eq + 1U));
-      if (key == "Name" && !val.empty()) {
-        name = val;
-        break;
+  std::string engine_version{KanVerse::Core::get_version_string()};
+  std::string startup_scene{"Scenes/MainScene.kan"};
+
+  Serialization::ProjectConfig config{};
+  if (const auto res = Serialization::load_project(kanproj_path, config); res.success) {
+    if (!config.name.empty()) {
+      name = config.name;
+    }
+    if (!config.engine_version.empty()) {
+      engine_version = config.engine_version;
+    }
+    if (!config.startup_scene.empty()) {
+      startup_scene = config.startup_scene;
+    }
+  } else {
+    // Legacy INI fallback for older `.kanproj` files.
+    std::ifstream file(kanproj_path);
+    std::string line;
+    while (std::getline(file, line)) {
+      const std::string trimmed = trim_whitespace(line);
+      const std::size_t eq = trimmed.find('=');
+      if (eq != std::string::npos) {
+        const std::string key = trim_whitespace(std::string_view{trimmed}.substr(0, eq));
+        const std::string val = trim_whitespace(std::string_view{trimmed}.substr(eq + 1U));
+        if (key == "Name" && !val.empty()) {
+          name = val;
+        } else if (key == "StartScene" && !val.empty()) {
+          startup_scene = val;
+        }
       }
     }
   }
@@ -251,7 +275,10 @@ std::optional<ProjectMetadata> ProjectManager::open_project(
     name,
     kanproj_path.string(),
     current_date_string(),
-    std::string{KanVerse::Core::get_version_string()}
+    engine_version,
+    startup_scene,
+    ProjectTemplate::Empty3D,
+    false
   };
   save_recent_project(meta);
   return meta;

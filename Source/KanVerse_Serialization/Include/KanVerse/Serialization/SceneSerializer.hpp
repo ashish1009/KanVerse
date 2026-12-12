@@ -12,8 +12,8 @@
 
 #pragma once
 
+#include "SerializationCommon.hpp"
 #include <KanVerse/ECS/Registry.hpp>
-#include <KanVerse/Serialization/SerializationCommon.hpp>
 
 #include <filesystem>
 

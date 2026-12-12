@@ -11,7 +11,7 @@
 
 #pragma once
 
-#include <KanVerse/Serialization/SerializationCommon.hpp>
+#include "SerializationCommon.hpp"
 
 #include <filesystem>
 #include <string>

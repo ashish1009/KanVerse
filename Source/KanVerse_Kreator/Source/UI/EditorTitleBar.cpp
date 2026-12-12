@@ -77,8 +77,18 @@ void EditorTitleBar::render(const std::string& project_name,
 
     draw_menu_button("File", "##MenuFile");
     if (ImGui::BeginPopup("##MenuFile")) {
-      if (ImGui::MenuItem("New Scene", "Cmd+N")) {}
-      if (ImGui::MenuItem("Save Scene", "Cmd+S")) {}
+      if (ImGui::MenuItem("New Scene", "Cmd+N")) {
+        m_new_scene_requested = true;
+      }
+      if (ImGui::MenuItem("Open Scene...", "Cmd+O")) {
+        m_open_scene_requested = true;
+      }
+      if (ImGui::MenuItem("Save Scene", "Cmd+S")) {
+        m_save_scene_requested = true;
+      }
+      if (ImGui::MenuItem("Save Scene As...", "Cmd+Shift+S")) {
+        m_save_scene_as_requested = true;
+      }
       ImGui::Separator();
       if (ImGui::MenuItem("Quit", "Cmd+Q")) {
         KanVerse::Core::Application::get().close();

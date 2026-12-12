@@ -32,10 +32,12 @@
 #include <KanVerse/Math/Math.hpp>
 #include <KanVerse/Platform/Clipboard.hpp>
 #include <KanVerse/Platform/Input.hpp>
+#include <KanVerse/Platform/PlatformDialogs.hpp>
 #include <KanVerse/Renderer/Mesh/MeshLoader.hpp>
 #include <KanVerse/Renderer/Mesh/MeshPrimitives.hpp>
 #include <KanVerse/Renderer/Shaders/BasicShaderSource.hpp>
 #include <KanVerse/Renderer/VertexLayout.hpp>
+#include "../../KanVerse_Serialization/Include/KanVerse/Serialization/SceneSerializer.hpp"
 #include <KanVerse/UI/Dockspace.hpp>
 #include <KanVerse/UI/IconAtlas.hpp>
 #include <KanVerse/UI/ImGuiLayer.hpp>
@@ -365,15 +367,7 @@ void KreatorLayer::on_attach() {
   m_welcome_screen->init(
     m_device,
     [this](const ProjectMetadata& project) {
-      m_active_project_name = project.name;
-      m_show_welcome_screen = false;
-      const std::filesystem::path project_root =
-        std::filesystem::path(project.path).parent_path();
-      if (!project_root.empty()) {
-        std::error_code ec;
-        std::filesystem::current_path(project_root, ec);
-      }
-      KV_LOG_INFO("Loaded project '{}' from '{}'", project.name, project.path);
+      open_project(project);
     });
 
   const auto& args = KanVerse::Core::Application::get().get_specification().command_line_args;
@@ -391,15 +385,29 @@ void KreatorLayer::on_attach() {
     }
     if (!proj_path.empty()) {
       if (auto opened = ProjectManager::open_project(std::filesystem::path{proj_path})) {
-        m_active_project_name = opened->name;
-        m_show_welcome_screen = false;
+        open_project(*opened);
       }
       break;
     }
   }
 
+  m_registry.on_component_added<TagComponent>(
+    [this](EntityID /*id*/, TagComponent& /*tag*/) {
+      if (!m_suppress_dirty_tracking) {
+        m_is_scene_dirty = true;
+      }
+    });
+  m_registry.on_component_removed<TagComponent>(
+    [this](EntityID /*id*/, TagComponent& /*tag*/) {
+      if (!m_suppress_dirty_tracking) {
+        m_is_scene_dirty = true;
+      }
+    });
   m_registry.on_component_added<MeshRendererComponent>(
     [this](EntityID id, MeshRendererComponent& /*mesh*/) {
+      if (!m_suppress_dirty_tracking) {
+        m_is_scene_dirty = true;
+      }
       const std::string& tag = m_registry.has<TagComponent>(id)
         ? m_registry.get<TagComponent>(id).tag
         : "Entity";
@@ -408,135 +416,7 @@ void KreatorLayer::on_attach() {
                   id);
     });
 
-  Entity sun = m_registry.create_entity("Sun");
-  sun.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, 0.0f, 0.0f});
-  sun.add<MeshRendererComponent>(
-    m_cube_mesh->get_vertex_buffer(),
-    m_cube_mesh->get_index_buffer(),
-    m_cube_mesh->get_index_count(),
-    KanVerse::Math::Vec4{1.0f, 0.85f, 0.2f, 1.0f},
-    true,
-    m_checkerboard_texture);
-
-  Entity earth = m_registry.create_entity("Earth");
-  earth.add<TransformComponent>(
-    KanVerse::Math::Vec3{3.0f, 0.0f, 0.0f},
-    KanVerse::Math::Vec3{0.5f, 0.5f, 0.5f});
-  earth.add<MeshRendererComponent>(
-    m_cube_mesh->get_vertex_buffer(),
-    m_cube_mesh->get_index_buffer(),
-    m_cube_mesh->get_index_count(),
-    KanVerse::Math::Vec4{0.2f, 0.6f, 1.0f, 1.0f},
-    true,
-    m_white_texture);
-
-  Entity moon = m_registry.create_entity("Moon");
-  moon.add<TransformComponent>(
-    KanVerse::Math::Vec3{1.2f, 0.0f, 0.0f},
-    KanVerse::Math::Vec3{0.3f, 0.3f, 0.3f});
-  moon.add<MeshRendererComponent>(
-    m_cube_mesh->get_vertex_buffer(),
-    m_cube_mesh->get_index_buffer(),
-    m_cube_mesh->get_index_count(),
-    KanVerse::Math::Vec4{0.8f, 0.8f, 0.85f, 1.0f},
-    true,
-    m_white_texture);
-
-  m_scene_graph.set_parent(earth, sun);
-  m_scene_graph.set_parent(moon, earth);
-  KV_LOG_INFO("Created hierarchy: 'Sun' (Root) -> 'Earth' (Child) -> 'Moon' (Grandchild)");
-
-  sun.add<NativeScriptComponent>().bind<RotatorScript>();
-  KV_LOG_INFO("NativeScriptSystem: Bound script 'RotatorScript' to entity 'Sun'");
-
-  Entity ground = m_registry.create_entity("Ground Plane");
-  ground.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, -1.5f, 0.0f});
-  ground.add<MeshRendererComponent>(
-    m_plane_mesh->get_vertex_buffer(),
-    m_plane_mesh->get_index_buffer(),
-    m_plane_mesh->get_index_count(),
-    KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 1.0f},
-    true,
-    m_checkerboard_texture);
-  {
-    auto& ground_rb = ground.add<KanVerse::Physics::RigidBody3DComponent>();
-    ground_rb.type = KanVerse::Physics::BodyType::Static;
-    ground_rb.set_mass(0.0f);
-    ground_rb.use_gravity = false;
-    ground_rb.restitution = 0.3f;
-    auto& ground_col = ground.add<KanVerse::Physics::ColliderComponent>();
-    ground_col.shape.type = KanVerse::Physics::ColliderType::Box;
-    ground_col.shape.box.half_extents = KanVerse::Math::Vec3{5.0f, 0.05f, 5.0f};
-    ground_col.offset = KanVerse::Math::Vec3{0.0f, -0.05f, 0.0f};
-  }
-
-  Entity sphere = m_registry.create_entity("Sphere");
-  sphere.add<TransformComponent>(KanVerse::Math::Vec3{-2.5f, 1.2f, -2.5f});
-  sphere.add<MeshRendererComponent>(
-    m_sphere_mesh->get_vertex_buffer(),
-    m_sphere_mesh->get_index_buffer(),
-    m_sphere_mesh->get_index_count(),
-    KanVerse::Math::Vec4{0.3f, 0.9f, 0.5f, 1.0f},
-    true,
-    m_checkerboard_texture);
-  {
-    auto& sphere_rb = sphere.add<KanVerse::Physics::RigidBody3DComponent>();
-    sphere_rb.type = KanVerse::Physics::BodyType::Dynamic;
-    sphere_rb.set_mass(1.0f);
-    sphere_rb.use_gravity = true;
-    sphere_rb.restitution = 0.45f;
-    auto& sphere_col = sphere.add<KanVerse::Physics::ColliderComponent>();
-    sphere_col.shape.type = KanVerse::Physics::ColliderType::Sphere;
-    sphere_col.shape.sphere.radius = 0.6f;
-  }
-
-  Entity torus = m_registry.create_entity("Torus");
-  torus.add<TransformComponent>(KanVerse::Math::Vec3{2.5f, 0.0f, -2.5f});
-  torus.add<MeshRendererComponent>(
-    m_torus_mesh->get_vertex_buffer(),
-    m_torus_mesh->get_index_buffer(),
-    m_torus_mesh->get_index_count(),
-    KanVerse::Math::Vec4{0.95f, 0.4f, 0.7f, 1.0f},
-    true,
-    m_white_texture);
-
-  Entity cylinder = m_registry.create_entity("Cylinder");
-  cylinder.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, -0.2f, -3.5f});
-  cylinder.add<MeshRendererComponent>(
-    m_cylinder_mesh->get_vertex_buffer(),
-    m_cylinder_mesh->get_index_buffer(),
-    m_cylinder_mesh->get_index_count(),
-    KanVerse::Math::Vec4{0.95f, 0.6f, 0.25f, 1.0f},
-    true,
-    m_checkerboard_texture);
-
-  Entity dir_sun = m_registry.create_entity("Directional Sun");
-  dir_sun.add<DirectionalLightComponent>(
-    KanVerse::Math::Vec3{-0.5f, -1.0f, -0.4f},
-    KanVerse::Math::Vec3{1.0f, 0.98f, 0.92f},
-    1.1f);
-
-  Entity red_light = m_registry.create_entity("Red Point Light");
-  red_light.add<TransformComponent>(KanVerse::Math::Vec3{-2.5f, 1.4f, 1.0f});
-  red_light.add<PointLightComponent>(
-    KanVerse::Math::Vec3{1.0f, 0.2f, 0.2f},
-    3.0f,
-    10.0f,
-    0.8f);
-
-  Entity cyan_light = m_registry.create_entity("Cyan Point Light");
-  cyan_light.add<TransformComponent>(KanVerse::Math::Vec3{2.5f, 1.4f, 1.0f});
-  cyan_light.add<PointLightComponent>(
-    KanVerse::Math::Vec3{0.2f, 0.9f, 1.0f},
-    3.0f,
-    10.0f,
-    0.8f);
-
-  KV_LOG_INFO("Active Lights: 1 Directional, 2 Point Lights");
-
-  m_scene_graph.update_transforms();
-  KV_LOG_INFO("HierarchyTransformSolver: Recomputed {} dirty transforms.",
-              m_scene_graph.get_last_recomputed_count());
+  clear_active_scene();
 
   if (m_console_panel != nullptr) {
     m_console_panel->push_log(
@@ -921,15 +801,72 @@ void KreatorLayer::on_imgui_render() {
   if (m_title_bar != nullptr) {
     m_title_bar->render(
       m_active_project_name,
-      "Untitled.kan",
-      false,
+      m_active_scene_name,
+      m_is_scene_dirty,
       fps,
       m_command_history.get());
+
+    if (m_title_bar->consume_new_scene_request()) {
+      clear_active_scene();
+      m_active_scene_path.clear();
+      m_active_scene_name = "Untitled.kan";
+    }
+    if (m_title_bar->consume_open_scene_request()) {
+      open_scene_dialog();
+    }
+    if (m_title_bar->consume_save_scene_request()) {
+      save_scene();
+    }
+    if (m_title_bar->consume_save_scene_as_request()) {
+      save_scene_as();
+    }
   }
 
   if (m_show_welcome_screen && m_welcome_screen != nullptr) {
     m_welcome_screen->render();
     return;
+  }
+
+  if (!ImGui::GetIO().WantTextInput) {
+    using KanVerse::Platform::Input;
+    using KanVerse::Platform::KeyCode;
+
+    const bool hw_cmd =
+      Input::is_key_pressed(KeyCode::LeftCommand) ||
+      Input::is_key_pressed(KeyCode::RightCommand);
+    const bool hw_shift =
+      Input::is_key_pressed(KeyCode::LeftShift) ||
+      Input::is_key_pressed(KeyCode::RightShift);
+
+    const bool hw_s = Input::is_key_pressed(KeyCode::S);
+    static bool s_hw_cmd_s_was_down = false;
+    const bool hw_cmd_s = hw_cmd && hw_s;
+    const bool hw_cmd_s_triggered = hw_cmd_s && !s_hw_cmd_s_was_down;
+    s_hw_cmd_s_was_down = hw_cmd_s;
+
+    const bool hw_o = Input::is_key_pressed(KeyCode::O);
+    static bool s_hw_cmd_o_was_down = false;
+    const bool hw_cmd_o = hw_cmd && hw_o;
+    const bool hw_cmd_o_triggered = hw_cmd_o && !s_hw_cmd_o_was_down;
+    s_hw_cmd_o_was_down = hw_cmd_o;
+
+    const bool imgui_save =
+      ImGui::IsKeyChordPressed(ImGuiMod_Super | ImGuiKey_S) ||
+      ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_S);
+    const bool imgui_save_as =
+      ImGui::IsKeyChordPressed(ImGuiMod_Super | ImGuiMod_Shift | ImGuiKey_S) ||
+      ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_S);
+    const bool imgui_open =
+      ImGui::IsKeyChordPressed(ImGuiMod_Super | ImGuiKey_O) ||
+      ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_O);
+
+    if (imgui_save_as || (hw_cmd_s_triggered && hw_shift)) {
+      save_scene_as();
+    } else if (imgui_save || (hw_cmd_s_triggered && !hw_shift)) {
+      save_scene();
+    } else if (imgui_open || hw_cmd_o_triggered) {
+      open_scene_dialog();
+    }
   }
 
   if (m_command_history != nullptr && !ImGui::GetIO().WantTextInput) {
@@ -957,9 +894,13 @@ void KreatorLayer::on_imgui_render() {
       ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y);
 
     if (imgui_redo || (hw_cmd_z_triggered && hw_shift)) {
-      m_command_history->redo();
+      if (m_command_history->redo()) {
+        m_is_scene_dirty = true;
+      }
     } else if (imgui_undo || (hw_cmd_z_triggered && !hw_shift)) {
-      m_command_history->undo();
+      if (m_command_history->undo()) {
+        m_is_scene_dirty = true;
+      }
     }
   }
 
@@ -1372,6 +1313,289 @@ void KreatorLayer::sync_physics_to_ecs() {
     });
 
   m_scene_graph.update_transforms();
+}
+
+void KreatorLayer::clear_active_scene() {
+  m_suppress_dirty_tracking = true;
+
+  KanVerse::ECS::Systems::NativeScriptSystem::on_destroy(m_registry);
+
+  std::vector<KanVerse::ECS::EntityID> all_entities;
+  m_registry.view<KanVerse::ECS::TagComponent>().each(
+    [&](KanVerse::ECS::EntityID id, const KanVerse::ECS::TagComponent& /*tag*/) {
+      all_entities.push_back(id);
+    });
+  for (const KanVerse::ECS::EntityID id : all_entities) {
+    if (m_registry.is_valid(id)) {
+      m_registry.destroy(id);
+    }
+  }
+  m_registry.flush_deferred();
+
+  if (m_selection_manager != nullptr) {
+    m_selection_manager->clear_selection();
+  }
+  if (m_command_history != nullptr) {
+    m_command_history->clear();
+  }
+  if (m_physics_world != nullptr) {
+    m_physics_world->clear();
+  }
+
+  m_is_scene_dirty = false;
+  m_suppress_dirty_tracking = false;
+}
+
+void KreatorLayer::populate_physics_playground_scene() {
+  using namespace KanVerse::ECS;
+
+  Entity sun = m_registry.create_entity("Sun");
+  sun.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, 0.0f, 0.0f});
+  sun.add<MeshRendererComponent>(
+    m_cube_mesh->get_vertex_buffer(),
+    m_cube_mesh->get_index_buffer(),
+    m_cube_mesh->get_index_count(),
+    KanVerse::Math::Vec4{1.0f, 0.85f, 0.2f, 1.0f},
+    true,
+    m_checkerboard_texture);
+
+  Entity earth = m_registry.create_entity("Earth");
+  earth.add<TransformComponent>(
+    KanVerse::Math::Vec3{3.0f, 0.0f, 0.0f},
+    KanVerse::Math::Vec3{0.5f, 0.5f, 0.5f});
+  earth.add<MeshRendererComponent>(
+    m_cube_mesh->get_vertex_buffer(),
+    m_cube_mesh->get_index_buffer(),
+    m_cube_mesh->get_index_count(),
+    KanVerse::Math::Vec4{0.2f, 0.6f, 1.0f, 1.0f},
+    true,
+    m_white_texture);
+
+  Entity moon = m_registry.create_entity("Moon");
+  moon.add<TransformComponent>(
+    KanVerse::Math::Vec3{1.2f, 0.0f, 0.0f},
+    KanVerse::Math::Vec3{0.3f, 0.3f, 0.3f});
+  moon.add<MeshRendererComponent>(
+    m_cube_mesh->get_vertex_buffer(),
+    m_cube_mesh->get_index_buffer(),
+    m_cube_mesh->get_index_count(),
+    KanVerse::Math::Vec4{0.8f, 0.8f, 0.85f, 1.0f},
+    true,
+    m_white_texture);
+
+  m_scene_graph.set_parent(earth, sun);
+  m_scene_graph.set_parent(moon, earth);
+  sun.add<NativeScriptComponent>().bind<RotatorScript>();
+
+  Entity ground = m_registry.create_entity("Ground Plane");
+  ground.add<TransformComponent>(KanVerse::Math::Vec3{0.0f, -1.5f, 0.0f});
+  ground.add<MeshRendererComponent>(
+    m_plane_mesh->get_vertex_buffer(),
+    m_plane_mesh->get_index_buffer(),
+    m_plane_mesh->get_index_count(),
+    KanVerse::Math::Vec4{1.0f, 1.0f, 1.0f, 1.0f},
+    true,
+    m_checkerboard_texture);
+  {
+    auto& ground_rb = ground.add<KanVerse::Physics::RigidBody3DComponent>();
+    ground_rb.type = KanVerse::Physics::BodyType::Static;
+    ground_rb.set_mass(0.0f);
+    ground_rb.use_gravity = false;
+    ground_rb.restitution = 0.3f;
+    auto& ground_col = ground.add<KanVerse::Physics::ColliderComponent>();
+    ground_col.shape.type = KanVerse::Physics::ColliderType::Box;
+    ground_col.shape.box.half_extents = KanVerse::Math::Vec3{5.0f, 0.05f, 5.0f};
+    ground_col.offset = KanVerse::Math::Vec3{0.0f, -0.05f, 0.0f};
+  }
+
+  Entity sphere = m_registry.create_entity("Sphere");
+  sphere.add<TransformComponent>(KanVerse::Math::Vec3{-2.5f, 1.2f, -2.5f});
+  sphere.add<MeshRendererComponent>(
+    m_sphere_mesh->get_vertex_buffer(),
+    m_sphere_mesh->get_index_buffer(),
+    m_sphere_mesh->get_index_count(),
+    KanVerse::Math::Vec4{0.3f, 0.9f, 0.5f, 1.0f},
+    true,
+    m_checkerboard_texture);
+  {
+    auto& sphere_rb = sphere.add<KanVerse::Physics::RigidBody3DComponent>();
+    sphere_rb.type = KanVerse::Physics::BodyType::Dynamic;
+    sphere_rb.set_mass(1.0f);
+    sphere_rb.use_gravity = true;
+    sphere_rb.restitution = 0.45f;
+    auto& sphere_col = sphere.add<KanVerse::Physics::ColliderComponent>();
+    sphere_col.shape.type = KanVerse::Physics::ColliderType::Sphere;
+    sphere_col.shape.sphere.radius = 0.6f;
+  }
+
+  Entity dir_sun = m_registry.create_entity("Directional Sun");
+  dir_sun.add<DirectionalLightComponent>(
+    KanVerse::Math::Vec3{-0.5f, -1.0f, -0.4f},
+    KanVerse::Math::Vec3{1.0f, 0.98f, 0.92f},
+    1.1f);
+
+  m_scene_graph.update_transforms();
+}
+
+void KreatorLayer::rebind_loaded_meshes() {
+  m_registry.view<KanVerse::ECS::MeshRendererComponent>().each(
+    [this](KanVerse::ECS::EntityID id, KanVerse::ECS::MeshRendererComponent& mr) {
+      if (mr.vertex_buffer != nullptr && mr.index_buffer != nullptr) {
+        return;
+      }
+
+      std::shared_ptr<KanVerse::Renderer::Mesh::Mesh> mesh = m_cube_mesh;
+      if (mr.index_count == m_plane_mesh->get_index_count()) {
+        mesh = m_plane_mesh;
+      } else if (mr.index_count == m_sphere_mesh->get_index_count()) {
+        mesh = m_sphere_mesh;
+      } else if (mr.index_count == m_torus_mesh->get_index_count()) {
+        mesh = m_torus_mesh;
+      } else if (mr.index_count == m_cylinder_mesh->get_index_count()) {
+        mesh = m_cylinder_mesh;
+      } else if (m_registry.has<KanVerse::ECS::TagComponent>(id)) {
+        const std::string& tag = m_registry.get<KanVerse::ECS::TagComponent>(id).tag;
+        if (tag.find("Sphere") != std::string::npos) {
+          mesh = m_sphere_mesh;
+        } else if (tag.find("Plane") != std::string::npos ||
+                   tag.find("Ground") != std::string::npos) {
+          mesh = m_plane_mesh;
+        } else if (tag.find("Torus") != std::string::npos) {
+          mesh = m_torus_mesh;
+        } else if (tag.find("Cylinder") != std::string::npos) {
+          mesh = m_cylinder_mesh;
+        }
+      }
+
+      if (mesh != nullptr) {
+        mr.vertex_buffer = mesh->get_vertex_buffer();
+        mr.index_buffer = mesh->get_index_buffer();
+        mr.index_count = mesh->get_index_count();
+      }
+      if (mr.texture == nullptr) {
+        mr.texture = m_white_texture;
+      }
+    });
+}
+
+void KreatorLayer::open_project(const ProjectMetadata& project) {
+  m_active_project_name = project.name;
+  m_active_project_root = std::filesystem::path(project.path).parent_path();
+  m_show_welcome_screen = false;
+
+  if (!m_active_project_root.empty()) {
+    std::error_code ec;
+    std::filesystem::current_path(m_active_project_root, ec);
+  }
+
+  std::filesystem::path scene_path =
+    KanVerse::Serialization::resolve_virtual_path(
+      project.startup_scene, m_active_project_root);
+  if (scene_path.is_relative() && !m_active_project_root.empty()) {
+    scene_path = m_active_project_root / scene_path;
+  }
+
+  clear_active_scene();
+
+  if (project.is_newly_created &&
+      project.template_type == ProjectTemplate::PhysicsPlayground) {
+    m_suppress_dirty_tracking = true;
+    populate_physics_playground_scene();
+    m_suppress_dirty_tracking = false;
+
+    m_active_scene_path = scene_path;
+    m_active_scene_name = scene_path.filename().string();
+    save_scene();
+    return;
+  }
+
+  m_suppress_dirty_tracking = true;
+  const auto res = KanVerse::Serialization::load_scene(
+    scene_path, m_registry, m_active_project_root);
+  if (res.success) {
+    rebind_loaded_meshes();
+    m_scene_graph.update_transforms();
+    m_active_scene_path = scene_path;
+    m_active_scene_name = scene_path.filename().string();
+    m_is_scene_dirty = false;
+    KV_LOG_INFO("Loaded project '{}' scene '{}' ({} entities).",
+                project.name,
+                scene_path.string(),
+                m_registry.get_alive_count());
+  } else {
+    KV_LOG_ERROR("Failed to load startup scene '{}': {}",
+                 scene_path.string(),
+                 res.error_message);
+    m_active_scene_path = scene_path;
+    m_active_scene_name = scene_path.filename().string();
+    m_is_scene_dirty = false;
+  }
+  m_suppress_dirty_tracking = false;
+}
+
+void KreatorLayer::save_scene() {
+  if (m_active_scene_path.empty()) {
+    save_scene_as();
+    return;
+  }
+
+  const auto res = KanVerse::Serialization::save_scene(
+    m_registry, m_active_scene_path, m_active_project_root);
+  if (res.success) {
+    m_is_scene_dirty = false;
+    m_active_scene_name = m_active_scene_path.filename().string();
+    KV_LOG_INFO("Saved scene '{}' ({} entities).",
+                m_active_scene_path.string(),
+                m_registry.get_alive_count());
+  } else {
+    KV_LOG_ERROR("Failed to save scene '{}': {}",
+                 m_active_scene_path.string(),
+                 res.error_message);
+  }
+}
+
+void KreatorLayer::save_scene_as() {
+  const std::string chosen =
+    KanVerse::Platform::PlatformDialogs::save_file_dialog("kan");
+  if (chosen.empty()) {
+    return;
+  }
+
+  m_active_scene_path = std::filesystem::path{chosen};
+  if (m_active_scene_path.extension().empty()) {
+    m_active_scene_path.replace_extension(".kan");
+  }
+  save_scene();
+}
+
+void KreatorLayer::open_scene_dialog() {
+  const std::string chosen =
+    KanVerse::Platform::PlatformDialogs::open_file_dialog("kan");
+  if (chosen.empty()) {
+    return;
+  }
+
+  const std::filesystem::path scene_path{chosen};
+  clear_active_scene();
+
+  m_suppress_dirty_tracking = true;
+  const auto res = KanVerse::Serialization::load_scene(
+    scene_path, m_registry, m_active_project_root);
+  if (res.success) {
+    rebind_loaded_meshes();
+    m_scene_graph.update_transforms();
+    m_active_scene_path = scene_path;
+    m_active_scene_name = scene_path.filename().string();
+    m_is_scene_dirty = false;
+    KV_LOG_INFO("Opened scene '{}' ({} entities).",
+                scene_path.string(),
+                m_registry.get_alive_count());
+  } else {
+    KV_LOG_ERROR("Failed to open scene '{}': {}",
+                 scene_path.string(),
+                 res.error_message);
+  }
+  m_suppress_dirty_tracking = false;
 }
 
 } // namespace KanVerse::Kreator

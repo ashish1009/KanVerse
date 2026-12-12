@@ -164,7 +164,8 @@ std::shared_ptr<Texture2D> Texture2D::load_from_file(Metal::MetalDevice& device,
       8,
       static_cast<std::size_t>(width) * 4UZ,
       color_space,
-      kCGImageAlphaPremultipliedLast | kCGBitmapByteOrder32Big);
+      static_cast<CGBitmapInfo>(kCGImageAlphaPremultipliedLast) |
+        static_cast<CGBitmapInfo>(kCGBitmapByteOrder32Big));
     CGColorSpaceRelease(color_space);
 
     if (context == nil) {

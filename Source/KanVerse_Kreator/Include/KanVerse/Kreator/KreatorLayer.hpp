@@ -36,7 +36,9 @@
 #include <KanVerse/Renderer/Renderer2D.hpp>
 
 #include <cstdint>
+#include <filesystem>
 #include <memory>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -60,6 +62,7 @@ class InspectorPanel;
 class ModeManager;
 class NodeEditorPanel;
 class ProfilerPanel;
+struct ProjectMetadata;
 class SceneHierarchyPanel;
 class SelectionManager;
 class TransformGizmo;
@@ -150,6 +153,13 @@ public:
   void on_event(KanVerse::Core::Events::Event& event) override;
 
 private:
+  void clear_active_scene();
+  void populate_physics_playground_scene();
+  void rebind_loaded_meshes();
+  void open_project(const ProjectMetadata& project);
+  void save_scene();
+  void save_scene_as();
+  void open_scene_dialog();
   void sync_ecs_to_physics();
   void sync_physics_to_ecs();
 
@@ -282,6 +292,21 @@ private:
 
   /// Active project display name shown in EditorTitleBar.
   std::string m_active_project_name{"KanVerse Kreator"};
+
+  /// Active project root directory on disk.
+  std::filesystem::path m_active_project_root{};
+
+  /// Active `.kan` scene path on disk (empty if unsaved).
+  std::filesystem::path m_active_scene_path{};
+
+  /// Active scene display filename shown in EditorTitleBar.
+  std::string m_active_scene_name{"MainScene.kan"};
+
+  /// True when the active scene has unsaved edits.
+  bool m_is_scene_dirty{false};
+
+  /// Suppresses dirty-flag marking while clearing or deserializing scenes.
+  bool m_suppress_dirty_tracking{false};
 
   /// Controls whether the Studio Welcome Screen modal is displayed.
   bool m_show_welcome_screen{true};

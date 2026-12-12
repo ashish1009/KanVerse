@@ -44,6 +44,15 @@ struct ProjectMetadata {
 
   /// KanVerse engine version string.
   std::string engine_version{"0.1.0"};
+
+  /// Relative or virtual path to the startup scene (e.g. `Scenes/MainScene.kan`).
+  std::string startup_scene{"Scenes/MainScene.kan"};
+
+  /// Template selected when creating this project.
+  ProjectTemplate template_type{ProjectTemplate::Empty3D};
+
+  /// True only immediately after ProjectManager::create_project().
+  bool is_newly_created{false};
 };
 
 /**

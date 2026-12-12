@@ -207,13 +207,13 @@ private:
   Math::Vec3 m_focal_point{Math::Vec3::zero()};
 
   /// Scalar orbital distance from focal point in meters.
-  float m_distance{5.0f};
+  float m_distance{7.0f};
 
   /// Latitude angle in radians, clamped to [-89 deg, +89 deg].
-  float m_pitch{0.0f};
+  float m_pitch{Math::radians(22.0f)};
 
   /// Longitude angle in radians.
-  float m_yaw{0.0f};
+  float m_yaw{Math::radians(25.0f)};
 
   /// Previous frame cursor position for frame-to-frame drag delta calculation.
   Math::Vec2 m_initial_mouse_position{Math::Vec2::zero()};

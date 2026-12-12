@@ -162,7 +162,7 @@ private:
   float m_far_clip{1000.0f};
 
   /// World-space eye position.
-  Math::Vec3 m_position{0.0f, 0.0f, 5.0f};
+  Math::Vec3 m_position{0.0f, 2.5f, 6.0f};
 
   /// Normalized forward look vector.
   Math::Vec3 m_forward{0.0f, 0.0f, -1.0f};
@@ -177,7 +177,7 @@ private:
   float m_yaw{-Math::HALF_PI};
 
   /// Vertical Euler pitch angle in radians, clamped to [-89 deg, +89 deg].
-  float m_pitch{0.0f};
+  float m_pitch{Math::radians(-20.0f)};
 
   /// Base flight movement speed in meters per second.
   float m_speed{5.0f};

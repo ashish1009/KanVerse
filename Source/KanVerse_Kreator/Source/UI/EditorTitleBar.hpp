@@ -82,6 +82,34 @@ private:
 
   /// Simulation pause toggle state.
   bool m_is_paused{false};
+
+  /// One-shot File menu action flags consumed by KreatorLayer.
+  bool m_new_scene_requested{false};
+  bool m_open_scene_requested{false};
+  bool m_save_scene_requested{false};
+  bool m_save_scene_as_requested{false};
+
+public:
+  [[nodiscard]] bool consume_new_scene_request() noexcept {
+    const bool r = m_new_scene_requested;
+    m_new_scene_requested = false;
+    return r;
+  }
+  [[nodiscard]] bool consume_open_scene_request() noexcept {
+    const bool r = m_open_scene_requested;
+    m_open_scene_requested = false;
+    return r;
+  }
+  [[nodiscard]] bool consume_save_scene_request() noexcept {
+    const bool r = m_save_scene_requested;
+    m_save_scene_requested = false;
+    return r;
+  }
+  [[nodiscard]] bool consume_save_scene_as_request() noexcept {
+    const bool r = m_save_scene_as_requested;
+    m_save_scene_as_requested = false;
+    return r;
+  }
 };
 
 } // namespace KanVerse::Kreator::UI
