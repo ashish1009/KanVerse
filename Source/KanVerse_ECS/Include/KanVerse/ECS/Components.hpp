@@ -208,11 +208,49 @@ struct MeshRendererComponent {
   /// Optional albedo Texture2D bound to fragment slot 0.
   std::shared_ptr<Renderer::Texture2D> texture{};
 
+  /// Optional tangent-space normal Texture2D.
+  std::shared_ptr<Renderer::Texture2D> normal_texture{};
+
+  /// Optional metallic Texture2D.
+  std::shared_ptr<Renderer::Texture2D> metallic_texture{};
+
+  /// Optional roughness Texture2D.
+  std::shared_ptr<Renderer::Texture2D> roughness_texture{};
+
+  /// Optional ambient occlusion Texture2D.
+  std::shared_ptr<Renderer::Texture2D> ao_texture{};
+
+  /// Optional height/depth Texture2D for parallax/displacement.
+  std::shared_ptr<Renderer::Texture2D> depth_texture{};
+
+  /// Virtual/disk paths for serialized PBR texture slots.
+  std::string albedo_path{};
+  std::string normal_path{};
+  std::string metallic_path{};
+  std::string roughness_path{};
+  std::string ao_path{};
+  std::string depth_path{};
+
   /// Number of indices to draw from index_buffer.
   std::uint32_t index_count{0};
 
   /// Linear RGBA surface tint color.
   Math::Vec4 color{1.0f, 1.0f, 1.0f, 1.0f};
+
+  /// Scalar PBR metallic factor in [0, 1] (used when metallic_texture is null).
+  float metallic{0.0f};
+
+  /// Scalar PBR roughness factor in [0.04, 1] (used when roughness_texture is null).
+  float roughness{0.5f};
+
+  /// Scalar ambient occlusion factor in [0, 1] (used when ao_texture is null).
+  float ao{1.0f};
+
+  /// Parallax depth scale when depth_texture is bound.
+  float depth_scale{0.05f};
+
+  /// Uniform UV tiling multiplier.
+  float tiling{1.0f};
 
   /// Controls whether this mesh is submitted during rendering.
   bool is_visible{true};

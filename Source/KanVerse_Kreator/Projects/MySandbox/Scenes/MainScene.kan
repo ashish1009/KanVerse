@@ -1,4 +1,19 @@
 {
-  "entities": [],
+  "entities": [
+    {
+      "id": "4294967296",
+      "mesh_renderer": {
+        "color": [0.850000024, 0.850000024, 0.899999976, 1],
+        "index_count": 36,
+        "is_visible": true
+      },
+      "name": "Cube",
+      "transform": {
+        "position": [0, 0, 0],
+        "rotation": [0, 0, 0, 1],
+        "scale": [1, 1, 1]
+      }
+    }
+  ],
   "version": 1
 }

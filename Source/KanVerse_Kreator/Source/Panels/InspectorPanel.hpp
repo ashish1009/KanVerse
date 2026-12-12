@@ -62,6 +62,9 @@ private:
   /// Transform edit undo snapshot captured on slider activation or reset click.
   ECS::EntityID m_transform_editing_entity{ECS::k_null_entity};
   TransformSnapshot m_transform_snapshot{};
+
+  /// Live search filter buffer for the + Add Component popup.
+  char m_component_search[64]{};
 };
 
 } // namespace KanVerse::Kreator

@@ -1099,7 +1099,8 @@ void KreatorLayer::on_imgui_render() {
           m_plane_mesh,
           m_torus_mesh,
           m_cylinder_mesh,
-          m_white_texture
+          m_white_texture,
+          &m_device
         },
         viewport_focused,
         m_command_history.get());
@@ -1116,7 +1117,8 @@ void KreatorLayer::on_imgui_render() {
           m_plane_mesh,
           m_torus_mesh,
           m_cylinder_mesh,
-          m_white_texture
+          m_white_texture,
+          &m_device
         },
         m_command_history.get());
     }
@@ -1533,8 +1535,26 @@ void KreatorLayer::rebind_loaded_meshes() {
         mr.index_buffer = mesh->get_index_buffer();
         mr.index_count = mesh->get_index_count();
       }
+      if (!mr.albedo_path.empty()) {
+        mr.texture = KanVerse::Renderer::Texture2D::load_from_file(m_device, mr.albedo_path);
+      }
       if (mr.texture == nullptr) {
         mr.texture = m_white_texture;
+      }
+      if (!mr.normal_path.empty()) {
+        mr.normal_texture = KanVerse::Renderer::Texture2D::load_from_file(m_device, mr.normal_path);
+      }
+      if (!mr.metallic_path.empty()) {
+        mr.metallic_texture = KanVerse::Renderer::Texture2D::load_from_file(m_device, mr.metallic_path);
+      }
+      if (!mr.roughness_path.empty()) {
+        mr.roughness_texture = KanVerse::Renderer::Texture2D::load_from_file(m_device, mr.roughness_path);
+      }
+      if (!mr.ao_path.empty()) {
+        mr.ao_texture = KanVerse::Renderer::Texture2D::load_from_file(m_device, mr.ao_path);
+      }
+      if (!mr.depth_path.empty()) {
+        mr.depth_texture = KanVerse::Renderer::Texture2D::load_from_file(m_device, mr.depth_path);
       }
     });
 }

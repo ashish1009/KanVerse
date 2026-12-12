@@ -254,6 +254,17 @@ void write_quat(std::ofstream& out, const Math::Quat& q) {
         mr_obj.emplace("color", JsonValue{std::move(col_arr)});
         mr_obj.emplace("is_visible", JsonValue{mr.is_visible});
         mr_obj.emplace("index_count", JsonValue{mr.index_count});
+        mr_obj.emplace("metallic", JsonValue{sanitize_float(mr.metallic, 0.0f)});
+        mr_obj.emplace("roughness", JsonValue{sanitize_float(mr.roughness, 0.5f)});
+        mr_obj.emplace("ao", JsonValue{sanitize_float(mr.ao, 1.0f)});
+        mr_obj.emplace("depth_scale", JsonValue{sanitize_float(mr.depth_scale, 0.05f)});
+        mr_obj.emplace("tiling", JsonValue{sanitize_float(mr.tiling, 1.0f)});
+        mr_obj.emplace("albedo_path", JsonValue{mr.albedo_path});
+        mr_obj.emplace("normal_path", JsonValue{mr.normal_path});
+        mr_obj.emplace("metallic_path", JsonValue{mr.metallic_path});
+        mr_obj.emplace("roughness_path", JsonValue{mr.roughness_path});
+        mr_obj.emplace("ao_path", JsonValue{mr.ao_path});
+        mr_obj.emplace("depth_path", JsonValue{mr.depth_path});
         ent.emplace("mesh_renderer", JsonValue{std::move(mr_obj)});
       }
 
@@ -514,6 +525,27 @@ void write_quat(std::ofstream& out, const Math::Quat& q) {
       if (const JsonValue* v = mr_val->find("index_count")) {
         mr.index_count = static_cast<std::uint32_t>(v->as_uint64(0ULL));
       }
+      if (const JsonValue* v = mr_val->find("metallic")) {
+        mr.metallic = v->as_float(0.0f);
+      }
+      if (const JsonValue* v = mr_val->find("roughness")) {
+        mr.roughness = v->as_float(0.5f);
+      }
+      if (const JsonValue* v = mr_val->find("ao")) {
+        mr.ao = v->as_float(1.0f);
+      }
+      if (const JsonValue* v = mr_val->find("depth_scale")) {
+        mr.depth_scale = v->as_float(0.05f);
+      }
+      if (const JsonValue* v = mr_val->find("tiling")) {
+        mr.tiling = v->as_float(1.0f);
+      }
+      if (const JsonValue* v = mr_val->find("albedo_path")) { mr.albedo_path = v->as_string(); }
+      if (const JsonValue* v = mr_val->find("normal_path")) { mr.normal_path = v->as_string(); }
+      if (const JsonValue* v = mr_val->find("metallic_path")) { mr.metallic_path = v->as_string(); }
+      if (const JsonValue* v = mr_val->find("roughness_path")) { mr.roughness_path = v->as_string(); }
+      if (const JsonValue* v = mr_val->find("ao_path")) { mr.ao_path = v->as_string(); }
+      if (const JsonValue* v = mr_val->find("depth_path")) { mr.depth_path = v->as_string(); }
     }
 
     if (const JsonValue* dl_val = ent_val.find("directional_light")) {

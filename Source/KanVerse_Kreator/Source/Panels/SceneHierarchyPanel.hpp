@@ -27,6 +27,10 @@
 #include <unordered_set>
 #include <vector>
 
+namespace KanVerse::Renderer::Metal {
+class MetalDevice;
+} // namespace KanVerse::Renderer::Metal
+
 namespace KanVerse::Kreator {
 
 /**
@@ -51,6 +55,9 @@ struct HierarchyCreationMeshes {
 
   /// Fallback 1x1 white albedo texture.
   std::shared_ptr<Renderer::Texture2D> white_texture;
+
+  /// Non-owning MetalDevice pointer for loading PBR textures in InspectorPanel.
+  Renderer::Metal::MetalDevice* metal_device{nullptr};
 };
 
 /**

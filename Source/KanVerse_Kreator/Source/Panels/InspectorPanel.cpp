@@ -11,18 +11,33 @@
 #include <KanVerse/ECS/Components.hpp>
 #include <KanVerse/ECS/Entity.hpp>
 #include <KanVerse/Math/MathCommon.hpp>
+#include <KanVerse/Platform/PlatformDialogs.hpp>
+#include <KanVerse/Renderer/Metal/MetalTexture.hpp>
 #include <KanVerse/UI/Theme.hpp>
 
 #include <imgui.h>
 
 #include <algorithm>
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <filesystem>
+#include <format>
 #include <string>
+#include <string_view>
 
 namespace KanVerse::Kreator {
 
 namespace {
+
+[[nodiscard]] std::string to_lower_copy(std::string_view sv) {
+  std::string out(sv);
+  std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) {
+    return static_cast<char>(std::tolower(c));
+  });
+  return out;
+}
 
 [[nodiscard]] Math::Vec3 quat_to_euler_rad(const Math::Quat& q_in) noexcept {
   const Math::Quat q = q_in.normalized();
@@ -175,6 +190,8 @@ void InspectorPanel::on_imgui_render(
   CommandHistory* command_history) {
   ImGui::Begin("Inspector");
 
+  const auto& palette = UI::ThemeManager::Get().GetPalette();
+
   const ECS::Entity primary = selection.get_primary_selection();
   if (!primary.is_valid()) {
     const ImVec2 avail = ImGui::GetContentRegionAvail();
@@ -182,7 +199,7 @@ void InspectorPanel::on_imgui_render(
     const ImVec2 text_size = ImGui::CalcTextSize(empty_msg);
     ImGui::SetCursorPosX(std::max(12.0f, (avail.x - text_size.x) * 0.5f));
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + std::max(24.0f, avail.y * 0.35f));
-    ImGui::TextColored(ImVec4(0.55f, 0.55f, 0.58f, 1.0f), "%s", empty_msg);
+    ImGui::TextColored(palette.textMuted, "%s", empty_msg);
     ImGui::End();
     return;
   }
@@ -191,19 +208,19 @@ void InspectorPanel::on_imgui_render(
   const std::size_t selection_count = selection.get_selected_entities().size();
   if (selection_count > 1U) {
     ImGui::TextColored(
-      ImVec4(0.227f, 0.510f, 0.965f, 1.0f),
+      palette.accentPrimary,
       "Primary Entity (+%zu selected)",
       selection_count - 1U);
   }
 
-  // Header row: editable Tag/Name + read-only JetBrains Mono Entity ID pill.
+  // Header row: editable Tag/Name + read-only JetBrains Mono Entity ID pill with copy menu.
   if (registry.has<ECS::TagComponent>(entity_id)) {
     auto& tag_comp = registry.get<ECS::TagComponent>(entity_id);
     char tag_buf[128]{};
     std::snprintf(tag_buf, sizeof(tag_buf), "%s", tag_comp.tag.c_str());
 
     const float avail_w = ImGui::GetContentRegionAvail().x;
-    const float id_pill_w = 136.0f;
+    const float id_pill_w = 148.0f;
     ImGui::SetNextItemWidth(std::max(100.0f, avail_w - id_pill_w - 8.0f));
     if (ImGui::InputText("##EntityTag", tag_buf, sizeof(tag_buf))) {
       tag_comp.tag = tag_buf;
@@ -221,18 +238,24 @@ void InspectorPanel::on_imgui_render(
     }
 
     ImGui::SameLine();
+    const std::string hex_uuid =
+      std::format("0x{:016X}", static_cast<unsigned long long>(entity_id));
     if (ImFont* mono = UI::Theme::get_mono_font(); mono != nullptr) {
       ImGui::PushFont(mono);
-      ImGui::TextColored(
-        ImVec4(0.55f, 0.55f, 0.58f, 1.0f),
-        "0x%016llX",
-        static_cast<unsigned long long>(entity_id));
+      ImGui::TextColored(palette.textMuted, "%s", hex_uuid.c_str());
       ImGui::PopFont();
     } else {
-      ImGui::TextColored(
-        ImVec4(0.55f, 0.55f, 0.58f, 1.0f),
-        "0x%016llX",
-        static_cast<unsigned long long>(entity_id));
+      ImGui::TextColored(palette.textMuted, "%s", hex_uuid.c_str());
+    }
+    if (ImGui::BeginPopupContextItem("UUIDContextMenu")) {
+      if (ImGui::MenuItem("Copy UUID (Hex)")) {
+        ImGui::SetClipboardText(hex_uuid.c_str());
+      }
+      if (ImGui::MenuItem("Copy UUID (Decimal)")) {
+        const std::string dec_uuid = std::to_string(static_cast<unsigned long long>(entity_id));
+        ImGui::SetClipboardText(dec_uuid.c_str());
+      }
+      ImGui::EndPopup();
     }
   }
 
@@ -328,6 +351,38 @@ void InspectorPanel::on_imgui_render(
       static ECS::EntityID s_mesh_edit_id = ECS::k_null_entity;
       static ECS::MeshRendererComponent s_mesh_before{};
 
+      // Mesh Asset primitive selector
+      const char* mesh_names[] = {"Cube", "Sphere", "Plane", "Torus", "Cylinder", "Custom"};
+      const std::shared_ptr<Renderer::Mesh::Mesh> mesh_ptrs[] = {
+        creation_meshes.cube,
+        creation_meshes.sphere,
+        creation_meshes.plane,
+        creation_meshes.torus,
+        creation_meshes.cylinder
+      };
+      int current_mesh_idx = 5;
+      for (int i = 0; i < 5; ++i) {
+        if (mesh_ptrs[i] != nullptr &&
+            mesh.vertex_buffer != nullptr &&
+            mesh.vertex_buffer.get() == mesh_ptrs[i]->get_vertex_buffer().get()) {
+          current_mesh_idx = i;
+          break;
+        }
+      }
+      if (ImGui::Combo("Mesh Asset", &current_mesh_idx, mesh_names, 6) &&
+          current_mesh_idx < 5 &&
+          mesh_ptrs[current_mesh_idx] != nullptr &&
+          mesh_ptrs[current_mesh_idx]->is_valid()) {
+        mesh.vertex_buffer = mesh_ptrs[current_mesh_idx]->get_vertex_buffer();
+        mesh.index_buffer = mesh_ptrs[current_mesh_idx]->get_index_buffer();
+        mesh.index_count = mesh_ptrs[current_mesh_idx]->get_index_count();
+        if (command_history != nullptr) {
+          command_history->push_executed(
+            std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+              registry, entity_id, before_frame, mesh, "Change Mesh Asset"));
+        }
+      }
+
       if (ImGui::Checkbox("Visible", &mesh.is_visible) && command_history != nullptr) {
         command_history->push_executed(
           std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
@@ -345,10 +400,110 @@ void InspectorPanel::on_imgui_render(
           std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
             registry, entity_id, s_mesh_before, mesh, "Edit Albedo"));
       }
-      ImGui::TextDisabled(
-        "Indices: %u | Texture: %s",
-        mesh.index_count,
-        (mesh.texture != nullptr) ? "Bound" : "Default White");
+
+      auto draw_pbr_texture_slot = [&](const char* label,
+                                       std::shared_ptr<Renderer::Texture2D>& tex,
+                                       std::string& path_str) {
+        ImGui::PushID(label);
+        const float line_h = 26.0f;
+        void* tex_id = (tex != nullptr) ? tex->get_native_texture() : nullptr;
+        if (tex_id != nullptr) {
+          ImGui::Image(reinterpret_cast<ImTextureID>(tex_id), ImVec2(line_h, line_h));
+        } else {
+          ImGui::Button("##EmptyTex", ImVec2(line_h, line_h));
+        }
+        ImGui::SameLine();
+
+        const std::string display_name = path_str.empty()
+          ? std::string{"None"}
+          : std::filesystem::path{path_str}.filename().string();
+        ImGui::AlignTextToFramePadding();
+        ImGui::Text("%s: %s", label, display_name.c_str());
+        ImGui::SameLine();
+
+        if (ImGui::SmallButton("Browse") && creation_meshes.metal_device != nullptr) {
+          const std::string chosen = Platform::PlatformDialogs::open_file_dialog("png");
+          if (!chosen.empty()) {
+            if (auto loaded = Renderer::Texture2D::load_from_file(*creation_meshes.metal_device, chosen)) {
+              tex = std::move(loaded);
+              path_str = chosen;
+              if (command_history != nullptr) {
+                command_history->push_executed(
+                  std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+                    registry, entity_id, before_frame, mesh, "Assign PBR Texture"));
+              }
+            }
+          }
+        }
+        if (tex != nullptr || !path_str.empty()) {
+          ImGui::SameLine();
+          if (ImGui::SmallButton("Clear")) {
+            tex.reset();
+            path_str.clear();
+            if (command_history != nullptr) {
+              command_history->push_executed(
+                std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+                  registry, entity_id, before_frame, mesh, "Clear PBR Texture"));
+            }
+          }
+        }
+        ImGui::PopID();
+      };
+
+      ImGui::Separator();
+      ImGui::TextColored(palette.textSecondary, "PBR Material Maps & Factors");
+
+      draw_pbr_texture_slot("Albedo Map", mesh.texture, mesh.albedo_path);
+      draw_pbr_texture_slot("Normal Map", mesh.normal_texture, mesh.normal_path);
+
+      draw_pbr_texture_slot("Metallic Map", mesh.metallic_texture, mesh.metallic_path);
+      if (mesh.metallic_texture == nullptr) {
+        ImGui::SliderFloat("Metallic", &mesh.metallic, 0.0f, 1.0f, "%.2f");
+        if (ImGui::IsItemActivated()) { s_mesh_edit_id = entity_id; s_mesh_before = before_frame; }
+        if (ImGui::IsItemDeactivatedAfterEdit() && command_history != nullptr && s_mesh_edit_id == entity_id) {
+          command_history->push_executed(std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+            registry, entity_id, s_mesh_before, mesh, "Edit Metallic"));
+        }
+      }
+
+      draw_pbr_texture_slot("Roughness Map", mesh.roughness_texture, mesh.roughness_path);
+      if (mesh.roughness_texture == nullptr) {
+        ImGui::SliderFloat("Roughness", &mesh.roughness, 0.04f, 1.0f, "%.2f");
+        if (ImGui::IsItemActivated()) { s_mesh_edit_id = entity_id; s_mesh_before = before_frame; }
+        if (ImGui::IsItemDeactivatedAfterEdit() && command_history != nullptr && s_mesh_edit_id == entity_id) {
+          command_history->push_executed(std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+            registry, entity_id, s_mesh_before, mesh, "Edit Roughness"));
+        }
+      }
+
+      draw_pbr_texture_slot("AO Map", mesh.ao_texture, mesh.ao_path);
+      if (mesh.ao_texture == nullptr) {
+        ImGui::SliderFloat("AO", &mesh.ao, 0.0f, 1.0f, "%.2f");
+        if (ImGui::IsItemActivated()) { s_mesh_edit_id = entity_id; s_mesh_before = before_frame; }
+        if (ImGui::IsItemDeactivatedAfterEdit() && command_history != nullptr && s_mesh_edit_id == entity_id) {
+          command_history->push_executed(std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+            registry, entity_id, s_mesh_before, mesh, "Edit AO"));
+        }
+      }
+
+      draw_pbr_texture_slot("Depth Map", mesh.depth_texture, mesh.depth_path);
+      if (mesh.depth_texture != nullptr) {
+        ImGui::SliderFloat("Depth Scale", &mesh.depth_scale, 0.0f, 0.2f, "%.3f");
+        if (ImGui::IsItemActivated()) { s_mesh_edit_id = entity_id; s_mesh_before = before_frame; }
+        if (ImGui::IsItemDeactivatedAfterEdit() && command_history != nullptr && s_mesh_edit_id == entity_id) {
+          command_history->push_executed(std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+            registry, entity_id, s_mesh_before, mesh, "Edit Depth Scale"));
+        }
+      }
+
+      ImGui::DragFloat("UV Tiling", &mesh.tiling, 0.05f, 0.01f, 64.0f, "%.2f");
+      if (ImGui::IsItemActivated()) { s_mesh_edit_id = entity_id; s_mesh_before = before_frame; }
+      if (ImGui::IsItemDeactivatedAfterEdit() && command_history != nullptr && s_mesh_edit_id == entity_id) {
+        command_history->push_executed(std::make_unique<PropertyCommand<ECS::MeshRendererComponent>>(
+          registry, entity_id, s_mesh_before, mesh, "Edit UV Tiling"));
+      }
+
+      ImGui::TextDisabled("Indices: %u", mesh.index_count);
     });
 
   draw_component<ECS::CameraComponent>(
@@ -587,60 +742,160 @@ void InspectorPanel::on_imgui_render(
     });
 
   ImGui::Spacing();
-  const float button_w = ImGui::GetContentRegionAvail().x;
-  if (ImGui::Button("+ Add Component", ImVec2(button_w, 28.0f))) {
+  ImGui::Separator();
+  ImGui::Spacing();
+
+  const float avail_w = ImGui::GetContentRegionAvail().x;
+  constexpr float k_add_btn_w = 168.0f;
+  ImGui::SetCursorPosX(ImGui::GetCursorPosX() + std::max(0.0f, (avail_w - k_add_btn_w) * 0.5f));
+  ImGui::PushStyleColor(ImGuiCol_Button, palette.accentPrimary);
+  ImGui::PushStyleColor(ImGuiCol_ButtonHovered, palette.accentPrimaryHover);
+  ImGui::PushStyleColor(ImGuiCol_ButtonActive, palette.accentPrimaryActive);
+  ImGui::PushStyleColor(ImGuiCol_Border, palette.borderAccent);
+  ImGui::PushStyleColor(ImGuiCol_Text, palette.textOnAccent);
+  ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 5.0f);
+  ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+  if (ImGui::Button("+ Add Component", ImVec2(k_add_btn_w, 28.0f))) {
+    std::memset(m_component_search, 0, sizeof(m_component_search));
     ImGui::OpenPopup("AddComponentPopup");
   }
+  ImGui::PopStyleVar(2);
+  ImGui::PopStyleColor(5);
 
+  SceneHierarchyPanel::push_context_menu_style();
   if (ImGui::BeginPopup("AddComponentPopup")) {
-    if (!registry.has<ECS::MeshRendererComponent>(entity_id)) {
-      if (ImGui::MenuItem("Mesh Renderer")) {
-        if (creation_meshes.cube != nullptr && creation_meshes.cube->is_valid()) {
-          registry.emplace<ECS::MeshRendererComponent>(
-            entity_id,
-            creation_meshes.cube->get_vertex_buffer(),
-            creation_meshes.cube->get_index_buffer(),
-            creation_meshes.cube->get_index_count(),
-            Math::Vec4{0.85f, 0.85f, 0.90f, 1.0f},
-            true,
-            creation_meshes.white_texture);
-        } else {
-          registry.emplace<ECS::MeshRendererComponent>(entity_id);
-        }
+    ImGui::SetNextItemWidth(208.0f);
+    ImGui::InputTextWithHint("##CompSearch", "Search components...",
+                             m_component_search, sizeof(m_component_search));
+    ImGui::Separator();
+
+    const std::string filter = to_lower_copy(m_component_search);
+    auto matches_filter = [&filter](std::string_view label, std::string_view cat) {
+      if (filter.empty()) {
+        return true;
       }
-    }
-    if (!registry.has<ECS::CameraComponent>(entity_id)) {
-      if (ImGui::MenuItem("Camera")) {
+      return to_lower_copy(label).find(filter) != std::string::npos ||
+             to_lower_copy(cat).find(filter) != std::string::npos;
+    };
+
+    auto add_mesh_renderer = [&]() {
+      if (creation_meshes.cube != nullptr && creation_meshes.cube->is_valid()) {
+        registry.emplace<ECS::MeshRendererComponent>(
+          entity_id,
+          creation_meshes.cube->get_vertex_buffer(),
+          creation_meshes.cube->get_index_buffer(),
+          creation_meshes.cube->get_index_count(),
+          Math::Vec4{0.85f, 0.85f, 0.90f, 1.0f},
+          true,
+          creation_meshes.white_texture);
+      } else {
+        registry.emplace<ECS::MeshRendererComponent>(entity_id);
+      }
+    };
+
+    auto add_collider_preset = [&](Physics::ColliderType shape_type) {
+      auto& col = registry.emplace<Physics::ColliderComponent>(entity_id);
+      col.shape.type = shape_type;
+      col.shape.box.half_extents = Math::Vec3{0.5f, 0.5f, 0.5f};
+      col.shape.sphere.radius = 0.5f;
+      col.shape.plane.normal = Math::Vec3::up();
+    };
+
+    if (filter.empty()) {
+      const bool has_rendering = !registry.has<ECS::MeshRendererComponent>(entity_id) ||
+                                 !registry.has<ECS::CameraComponent>(entity_id);
+      if (has_rendering && ImGui::BeginMenu("Rendering")) {
+        if (!registry.has<ECS::MeshRendererComponent>(entity_id) && ImGui::MenuItem("Mesh Renderer")) {
+          add_mesh_renderer();
+        }
+        if (!registry.has<ECS::CameraComponent>(entity_id) && ImGui::MenuItem("Camera")) {
+          registry.emplace<ECS::CameraComponent>(entity_id);
+        }
+        ImGui::EndMenu();
+      }
+
+      const bool has_lighting = !registry.has<ECS::DirectionalLightComponent>(entity_id) ||
+                                !registry.has<ECS::PointLightComponent>(entity_id);
+      if (has_lighting && ImGui::BeginMenu("Lighting")) {
+        if (!registry.has<ECS::DirectionalLightComponent>(entity_id) && ImGui::MenuItem("Directional Light")) {
+          registry.emplace<ECS::DirectionalLightComponent>(entity_id);
+        }
+        if (!registry.has<ECS::PointLightComponent>(entity_id) && ImGui::MenuItem("Point Light")) {
+          registry.emplace<ECS::PointLightComponent>(entity_id);
+        }
+        ImGui::EndMenu();
+      }
+
+      const bool has_physics = !registry.has<Physics::RigidBody3DComponent>(entity_id) ||
+                               !registry.has<Physics::ColliderComponent>(entity_id);
+      if (has_physics && ImGui::BeginMenu("Physics 3D")) {
+        if (!registry.has<Physics::RigidBody3DComponent>(entity_id) && ImGui::MenuItem("RigidBody 3D")) {
+          auto& rb = registry.emplace<Physics::RigidBody3DComponent>(entity_id);
+          rb.type = Physics::BodyType::Dynamic;
+          rb.set_mass(1.0f);
+          rb.use_gravity = true;
+        }
+        if (!registry.has<Physics::ColliderComponent>(entity_id)) {
+          if (ImGui::MenuItem("Box Collider")) {
+            add_collider_preset(Physics::ColliderType::Box);
+          }
+          if (ImGui::MenuItem("Sphere Collider")) {
+            add_collider_preset(Physics::ColliderType::Sphere);
+          }
+          if (ImGui::MenuItem("Plane Collider")) {
+            add_collider_preset(Physics::ColliderType::Plane);
+          }
+        }
+        ImGui::EndMenu();
+      }
+    } else {
+      if (!registry.has<ECS::MeshRendererComponent>(entity_id) &&
+          matches_filter("Mesh Renderer", "Rendering") &&
+          ImGui::MenuItem("Mesh Renderer (Rendering)")) {
+        add_mesh_renderer();
+      }
+      if (!registry.has<ECS::CameraComponent>(entity_id) &&
+          matches_filter("Camera", "Rendering") &&
+          ImGui::MenuItem("Camera (Rendering)")) {
         registry.emplace<ECS::CameraComponent>(entity_id);
       }
-    }
-    if (!registry.has<ECS::DirectionalLightComponent>(entity_id)) {
-      if (ImGui::MenuItem("Directional Light")) {
+      if (!registry.has<ECS::DirectionalLightComponent>(entity_id) &&
+          matches_filter("Directional Light", "Lighting") &&
+          ImGui::MenuItem("Directional Light (Lighting)")) {
         registry.emplace<ECS::DirectionalLightComponent>(entity_id);
       }
-    }
-    if (!registry.has<ECS::PointLightComponent>(entity_id)) {
-      if (ImGui::MenuItem("Point Light")) {
+      if (!registry.has<ECS::PointLightComponent>(entity_id) &&
+          matches_filter("Point Light", "Lighting") &&
+          ImGui::MenuItem("Point Light (Lighting)")) {
         registry.emplace<ECS::PointLightComponent>(entity_id);
       }
-    }
-    if (!registry.has<Physics::RigidBody3DComponent>(entity_id)) {
-      if (ImGui::MenuItem("RigidBody3D")) {
+      if (!registry.has<Physics::RigidBody3DComponent>(entity_id) &&
+          matches_filter("RigidBody 3D", "Physics 3D") &&
+          ImGui::MenuItem("RigidBody 3D (Physics 3D)")) {
         auto& rb = registry.emplace<Physics::RigidBody3DComponent>(entity_id);
         rb.type = Physics::BodyType::Dynamic;
         rb.set_mass(1.0f);
         rb.use_gravity = true;
       }
-    }
-    if (!registry.has<Physics::ColliderComponent>(entity_id)) {
-      if (ImGui::MenuItem("Collider")) {
-        auto& col = registry.emplace<Physics::ColliderComponent>(entity_id);
-        col.shape.type = Physics::ColliderType::Box;
-        col.shape.box.half_extents = Math::Vec3{0.5f, 0.5f, 0.5f};
+      if (!registry.has<Physics::ColliderComponent>(entity_id)) {
+        if (matches_filter("Box Collider", "Physics 3D") &&
+            ImGui::MenuItem("Box Collider (Physics 3D)")) {
+          add_collider_preset(Physics::ColliderType::Box);
+        }
+        if (matches_filter("Sphere Collider", "Physics 3D") &&
+            ImGui::MenuItem("Sphere Collider (Physics 3D)")) {
+          add_collider_preset(Physics::ColliderType::Sphere);
+        }
+        if (matches_filter("Plane Collider", "Physics 3D") &&
+            ImGui::MenuItem("Plane Collider (Physics 3D)")) {
+          add_collider_preset(Physics::ColliderType::Plane);
+        }
       }
     }
+
     ImGui::EndPopup();
   }
+  SceneHierarchyPanel::pop_context_menu_style();
 
   ImGui::End();
 }
