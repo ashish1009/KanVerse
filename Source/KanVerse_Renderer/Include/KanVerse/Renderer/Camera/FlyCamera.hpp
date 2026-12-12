@@ -70,6 +70,14 @@ public:
   void set_position(const Math::Vec3& position) noexcept;
 
   /**
+   * @brief Aligns FlyCamera position and orientation to match an external camera view.
+   *
+   * @param position World-space eye position.
+   * @param forward World-space forward look direction.
+   */
+  void sync_from_view(const Math::Vec3& position, const Math::Vec3& forward) noexcept;
+
+  /**
    * @brief Sets the base linear flight speed in meters per second.
    *
    * @param speed Base movement speed in m/s.

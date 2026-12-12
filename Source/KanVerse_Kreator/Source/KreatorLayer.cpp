@@ -461,6 +461,11 @@ void KreatorLayer::on_update(KanVerse::Core::TimeStep ts) {
     (m_transform_gizmo != nullptr) && m_transform_gizmo->is_using();
 
   if (!gizmo_using && (viewport_active || m_fly_camera.is_active())) {
+    if (!m_fly_camera.is_active() && !m_use_fly_camera) {
+      m_fly_camera.sync_from_view(
+        m_camera.get_position(),
+        m_camera.get_forward_direction());
+    }
     m_fly_camera.on_update(ts);
 
     const bool alt_pressed =

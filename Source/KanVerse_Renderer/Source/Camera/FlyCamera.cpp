@@ -69,6 +69,8 @@ void FlyCamera::on_update(Core::TimeStep ts) noexcept {
   if (!m_active) {
     m_active = true;
     Input::set_cursor_locked(true);
+    // Discard stale pre-lock mouse delta so the first right-click frame never jumps.
+    (void)Input::get_mouse_delta();
     KV_LOG_TRACE("Hardware cursor locked for FlyCamera navigation.");
   }
 
@@ -125,6 +127,21 @@ void FlyCamera::on_event(Core::Events::Event& e) noexcept {
 
 void FlyCamera::set_position(const Math::Vec3& position) noexcept {
   m_position = position;
+  recalculate_view();
+}
+
+void FlyCamera::sync_from_view(const Math::Vec3& position,
+                               const Math::Vec3& forward) noexcept {
+  m_position = position;
+  const Math::Vec3 f = (forward.length_squared() > Math::EPSILON)
+    ? forward.normalized()
+    : Math::Vec3{0.0f, 0.0f, -1.0f};
+  const float max_pitch_rad = Math::radians(k_max_pitch_deg);
+  m_pitch = Math::clamp(std::asin(Math::clamp(f.y, -0.999f, 0.999f)),
+                        -max_pitch_rad,
+                        max_pitch_rad);
+  m_yaw = std::atan2(f.z, f.x);
+  update_camera_vectors();
   recalculate_view();
 }
 
