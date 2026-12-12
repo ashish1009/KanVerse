@@ -247,7 +247,7 @@ This document is the master **100% vertical-slice execution plan** for the **Kan
 - [x] **Step 10.3:** Content Browser Panel & Native macOS File Dialogs
   - *Target:* `Source/KanVerse_Kreator/Source/Panels/ContentBrowserPanel.hpp/.cpp`
   - *Verification:* Browses project `Assets/` & `Scenes/` with memory/VRAM badges; double-clicking `.kan` or dragging `.obj`/`.png` loads directly into the viewport.
-- [ ] **Step 10.4:** Live `.metal` Shader Hot-Reloading & File Watcher
+- [x] **Step 10.4:** Live `.metal` Shader Hot-Reloading & File Watcher
   - *Target:* `Source/KanVerse_Asset/Include/KanVerse/Asset/ShaderWatcher.hpp/.cpp`, `MetalPipeline.mm`
   - *Verification:* Editing and saving a `.metal` file on disk recompiles the PSO live without restarting `KanVerse_Kreator` (retaining the previous valid PSO on syntax error).
 - [ ] **Step 10.5:** Visual Material Graph & Metal Shading Language Transpiler
