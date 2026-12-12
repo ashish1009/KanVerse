@@ -25,7 +25,7 @@ namespace KanVerse::UI {
 class Dockspace final {
 public:
   /// Height of the bottom status bar in logical points.
-  static constexpr float k_status_bar_height{24.0f};
+  static constexpr float k_status_bar_height{20.0f};
 
   Dockspace() = delete;
 
