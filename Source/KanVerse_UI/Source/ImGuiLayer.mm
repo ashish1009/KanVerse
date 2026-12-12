@@ -18,6 +18,7 @@
 #import <Cocoa/Cocoa.h>
 #import <Metal/Metal.h>
 
+#include <cstdlib>
 #include <filesystem>
 #include <string>
 
@@ -102,6 +103,7 @@ namespace {
 struct ImGuiLayer::Impl {
   NSWindow* window{nil};
   id<MTLDevice> device{nil};
+  std::string ini_path{};
   bool initialized{false};
 };
 
@@ -130,13 +132,27 @@ void ImGuiLayer::on_attach() {
   io.ConfigFlags |= ImGuiConfigFlags_DockingEnable;
   io.BackendFlags |= ImGuiBackendFlags_HasMouseCursors;
 
+  namespace fs = std::filesystem;
+  fs::path ini_file = fs::path("Config/editor_layout.ini");
+  if (const char* home = std::getenv("HOME"); home != nullptr && home[0] != '\0') {
+    ini_file = fs::path(home) / "Library/Application Support/KanVerse/editor_layout.ini";
+  }
+  std::error_code ini_ec;
+  if (ini_file.has_parent_path()) {
+    fs::create_directories(ini_file.parent_path(), ini_ec);
+  }
+  m_impl->ini_path = ini_file.string();
+  io.IniFilename = m_impl->ini_path.c_str();
+  if (fs::exists(ini_file, ini_ec)) {
+    ImGui::LoadIniSettingsFromDisk(io.IniFilename);
+  }
+
   ImGui::StyleColorsDark();
   ImGuiStyle& style = ImGui::GetStyle();
   style.WindowRounding = 6.0f;
   style.FrameRounding = 4.0f;
 
   // Load studio typography from Assets/Fonts/ if available.
-  namespace fs = std::filesystem;
   const fs::path candidate_dirs[] = {
     fs::path("Assets/Fonts"),
     fs::path("Source/KanVerse_Kreator/Assets/Fonts")
@@ -184,6 +200,9 @@ void ImGuiLayer::on_detach() {
   }
 
   @autoreleasepool {
+    if (ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().IniFilename != nullptr) {
+      ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+    }
     ImGui_ImplMetal_Shutdown();
     ImGui::DestroyContext();
     m_impl->initialized = false;

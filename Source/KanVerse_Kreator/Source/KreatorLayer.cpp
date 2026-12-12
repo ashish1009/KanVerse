@@ -437,6 +437,9 @@ void KreatorLayer::on_attach() {
 }
 
 void KreatorLayer::on_detach() {
+  if (ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().IniFilename != nullptr) {
+    ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+  }
   KanVerse::ECS::Systems::NativeScriptSystem::on_destroy(m_registry);
   m_viewport_framebuffer.shutdown();
   KanVerse::UI::IconAtlas::shutdown();
@@ -1491,6 +1494,9 @@ void KreatorLayer::rebind_loaded_meshes() {
 }
 
 void KreatorLayer::open_project(const ProjectMetadata& project) {
+  if (ImGui::GetCurrentContext() != nullptr && ImGui::GetIO().IniFilename != nullptr) {
+    ImGui::SaveIniSettingsToDisk(ImGui::GetIO().IniFilename);
+  }
   m_active_project_name = project.name;
   m_active_project_root = std::filesystem::path(project.path).parent_path();
   m_show_welcome_screen = false;

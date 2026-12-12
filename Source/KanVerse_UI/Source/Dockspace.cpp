@@ -13,6 +13,8 @@
 #include <imgui.h>
 #include <imgui_internal.h>
 
+#include <filesystem>
+
 namespace KanVerse::UI {
 
 namespace {
@@ -75,7 +77,13 @@ void Dockspace::begin(float top_inset) {
   const ImGuiID dockspace_id = ImGui::GetID("KanVerseWorkspaceDock");
   if (!g_checked_initial_layout) {
     g_checked_initial_layout = true;
-    if (ImGui::DockBuilderGetNode(dockspace_id) == nullptr) {
+    const ImGuiDockNode* existing_node = ImGui::DockBuilderGetNode(dockspace_id);
+    const bool has_split = (existing_node != nullptr) && existing_node->IsSplitNode();
+    const char* ini_path = io.IniFilename;
+    std::error_code ec;
+    const bool has_saved_ini =
+      (ini_path != nullptr && ini_path[0] != '\0' && std::filesystem::exists(ini_path, ec));
+    if (!has_split && !has_saved_ini) {
       g_reset_requested = true;
     }
   }
